@@ -1,0 +1,6 @@
+FROM php:8.4-apache
+RUN docker-php-ext-install -j2 mysqli \
+    && a2enmod proxy proxy_http headers \
+    && mkdir -p /var/www/empty
+COPY deploy/apache-container.conf /etc/apache2/sites-available/000-default.conf
+RUN printf 'display_errors=Off\nlog_errors=On\nexpose_php=Off\n' > /usr/local/etc/php/conf.d/baborace.ini

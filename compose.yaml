@@ -1,0 +1,71 @@
+name: baborace-test
+
+services:
+  db:
+    image: mariadb:11
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: baboracex
+      MARIADB_USER: baborace
+      MARIADB_PASSWORD: ${BABORACE_DB_PASSWORD:?Run deploy/prepare.sh first}
+      MARIADB_ROOT_PASSWORD: ${BABORACE_DB_ROOT_PASSWORD:?Run deploy/prepare.sh first}
+    volumes:
+      - database:/var/lib/mysql
+      - ./deploy/seed.sql:/docker-entrypoint-initdb.d/01-baborace.sql:ro
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  websocket:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.websocket
+    restart: unless-stopped
+    environment:
+      BABORACE_DB_HOST: db
+      BABORACE_DB_NAME: baboracex
+      BABORACE_DB_USER: baborace
+      BABORACE_DB_PASSWORD: ${BABORACE_DB_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:9980/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+    user: node
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+
+  web:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.web
+    restart: unless-stopped
+    ports:
+      - 127.0.0.1:18096:80
+    environment:
+      BABORACE_DB_HOST: db
+      BABORACE_DB_NAME: baboracex
+      BABORACE_DB_USER: baborace
+      BABORACE_DB_PASSWORD: ${BABORACE_DB_PASSWORD}
+    volumes:
+      - ./html:/var/www/baborace/html:ro
+      - ./php:/var/www/baborace/php:ro
+      - ./fantasias:/var/www/baborace/fantasias:ro
+      - ./favicon.ico:/var/www/baborace/favicon.ico:ro
+    depends_on:
+      websocket:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, php, -r, "exit(@file_get_contents('http://127.0.0.1/baborace/php/busca_lista_de_usuarios.php') === false ? 1 : 0);"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  database:

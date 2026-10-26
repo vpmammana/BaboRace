@@ -1,44 +1,33 @@
 <?php
-if(isset($_GET["id_usuario"])){
-  $id_usuario = $_GET["id_usuario"];
-} else { echo "falhou_falta_id_usuario"; return;}
+require __DIR__ . '/conexao.php';
 
-if(isset($_GET["operacao"])){
-  $operacao = $_GET["operacao"];
-} else { echo "falhou_faltou_operacao"; return;}
-
-if(isset($_GET["cookie"])){
-  $cookie = $_GET["cookie"];
-} else { echo "faltou_cookie"; return;}
-
-
-include "atomo.php";
-$database="baboracex";
-
-$conn= new mysqli("localhost", $username, $pass, $database);
-
-
-
-$sql="update registrados set id_on_line = (select id_chave_tipo_operacao_on_line from tipos_operacoes_on_line where nome_on_line ='".$operacao."'), cookie='".$cookie."' where id_chave_registrado = ".$id_usuario;
-
-echo $sql;
-
-if ($conn->query($sql)===true){ 
-	//echo   $conn->insert_id;
-	echo "sucesso";
-} else 
-{echo "<br> Deu problema com o sql: ".$sql." erro:".$conn->error; echo "update_falhou"; return;}
-
-$sql="insert into operacoes_on_line (id_registrado, id_operacao) values ('".$id_usuario."',(select id_chave_tipo_operacao_on_line from tipos_operacoes_on_line where nome_on_line = '".$operacao."'));"; 
-
-if ($conn->query($sql)===true)
-	{// echo   $conn->insert_id; 
-	//	echo "sucesso"; return;
-	} else 
-	{
-		echo "<br> Deu problema com o sql: ".$sql." erro:".$conn->error; 
-//		echo "insert_falhou"; return;
-	}
-
-?>
-
+$id = filter_var($_GET['id_usuario'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+$operation = $_GET['operacao'] ?? '';
+$cookie = $_COOKIE['BaboRace'] ?? '';
+if (!$id || !in_array($operation, ['in', 'out'], true) || !preg_match('/^[a-f0-9]{10}$/D', $cookie)) {
+    baborace_error(400, 'Dados de entrada inválidos.');
+}
+$conn = baborace_db();
+$conn->begin_transaction();
+$query = $conn->prepare('SELECT r.cookie, t.nome_on_line FROM registrados r JOIN tipos_operacoes_on_line t ON t.id_chave_tipo_operacao_on_line = r.id_on_line WHERE r.id_chave_registrado = ? FOR UPDATE');
+$query->bind_param('i', $id);
+$query->execute();
+$player = $query->get_result()->fetch_assoc();
+if (!$player) baborace_error(404, 'Carrinho não encontrado.');
+if ($player['nome_on_line'] === 'in' && $player['cookie'] !== $cookie) {
+    baborace_error(409, 'Este carrinho já está em uso. Escolha outro.');
+}
+if ($operation === 'out' && $player['cookie'] !== $cookie) {
+    $conn->rollback();
+    echo json_encode(['sucesso' => true]);
+    exit;
+}
+$newCookie = $operation === 'in' ? $cookie : 'sem_cookie';
+$query = $conn->prepare('UPDATE registrados SET id_on_line = (SELECT id_chave_tipo_operacao_on_line FROM tipos_operacoes_on_line WHERE nome_on_line = ?), cookie = ? WHERE id_chave_registrado = ?');
+$query->bind_param('ssi', $operation, $newCookie, $id);
+$query->execute();
+$query = $conn->prepare('INSERT INTO operacoes_on_line (id_registrado, id_operacao) VALUES (?, (SELECT id_chave_tipo_operacao_on_line FROM tipos_operacoes_on_line WHERE nome_on_line = ?))');
+$query->bind_param('is', $id, $operation);
+$query->execute();
+$conn->commit();
+echo json_encode(['sucesso' => true]);

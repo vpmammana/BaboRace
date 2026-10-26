@@ -1,10 +1,10 @@
 <?php
 
 
-include "atomo.php";
+require __DIR__ . '/conexao.php';
 $database="baboracex";
 
-$conn= new mysqli("localhost", $username, $pass, $database);
+$conn = baborace_db();
 $arr=array();
 
 $sql="select id_chave_registrado, nome_registrado, x_inicial, y_inicial, cookie, apelido, id_chave_movel, nome_movel, nome_on_line, id_fantasia, nome_fantasia, photo_filename_fantasia, ordem from fantasias as f, moveis as m, registrados as r, moveis_fantasias as mf, tipos_operacoes_on_line where id_chave_movel = r.id_movel and mf.id_movel = id_chave_movel and mf.id_fantasia = id_chave_fantasia and id_on_line=id_chave_tipo_operacao_on_line order by nome_registrado, ordem
@@ -29,7 +29,7 @@ if ($result->num_rows >0) {
       $ordem = $row["ordem"];
       $x_inicial = $row["x_inicial"];
       $y_inicial = $row["y_inicial"];
-      $cookie = $row["cookie"];
+      $cookie = '';
       
    array_push($arr,array('id_usuario' => $id_usuario, 'nome_registrado' => $nome_registrado, 'apelido' => $apelido , 'id_movel'=> $id_movel , 'nome_movel' => $nome_movel, 'online' => $online, 'id_fantasia' => $id_fantasia ,'nome_fantasia' => $nome_fantasia, 'imagem'=> $imagem, 'ordem' => $ordem, 'x_inicial' => $x_inicial, 'y_inicial' => $y_inicial, 'cookie' => $cookie));
     }
@@ -37,5 +37,5 @@ if ($result->num_rows >0) {
 $final = array('lista' => $arr);
 
 echo json_encode($arr);
-} else {echo 'Deu Problema: Numero de linhas deveria ser 1 e é '.$result->num_rows.' além disso retornou: '.$conn->error;}
+} else { echo '[]'; }
 ?>

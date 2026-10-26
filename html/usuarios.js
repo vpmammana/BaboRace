@@ -10,7 +10,7 @@ constructor(apelido){
 carrega_dados_usuario(apelido){
 
 var resposta = "";
-var url = '../php/busca_usuario.php?usuario='+apelido;
+var url = '../php/busca_usuario.php?usuario='+encodeURIComponent(apelido);
 var oReq = new XMLHttpRequest();
 let that=this;
 oReq.open("GET", url, false);
@@ -109,26 +109,31 @@ oReq.send();
 login(){
 
 var resposta = "";
-var url = '../php/login_usuario.php?id_usuario='+this.usuario_local.id+'&operacao=in&cookie='+this.cookie;
+var url = '../php/login_usuario.php?id_usuario='+this.usuario_local.id+'&operacao=in';
 var oReq = new XMLHttpRequest();
 let that=this;
 oReq.open("GET", url, false);
 oReq.onload = function (e) {
           resposta = oReq.responseText;
-	
+    if (oReq.status !== 200) {
+        alert(JSON.parse(resposta).erro || 'Não foi possível entrar.');
+        window.location.replace('./index.html');
+        return;
+    }
 	that.websocket.msg_login(that.usuarios[that.usuario_local.id].apelido, that.usuarios[that.usuario_local.id].id_usuario);
 
 //	  if (resposta=="sucesso") { return true;}
 //	  else { return false;}
           }
 oReq.send();
+return oReq.status === 200;
 }
 
 logout(){
 
 
 var resposta = "";
-var url = '../php/login_usuario.php?id_usuario='+this.usuario_local.id+'&operacao=out&cookie=sem_cookie';
+var url = '../php/login_usuario.php?id_usuario='+this.usuario_local.id+'&operacao=out';
 var oReq = new XMLHttpRequest();
 let that=this;
 oReq.open("GET", url, false);

@@ -224,57 +224,32 @@ constructor (div){
 	this.url_retorna;
 }
 
-cria_moveis_dos_usuarios (){
-let i=0;
-let objeto_em_cena;
-for (let key in this.usuarios.usuarios)
-{
- if (Object.prototype.hasOwnProperty.call(this.usuarios.usuarios, key)) {
- if (key != "length") {
-//              let objeto_em_cena = window.controle.objetos_em_cena[i];
-                let userman = this.usuarios.usuarios[key];
-//console.log("userman");
-//console.log(userman);
-//                if (userman.online == "in") 
-//{
-                let primeira_fantasia = userman.id_fantasia;
-                if (userman.id_usuario == this.usuarios.usuario_local.id) 
-                        { 
-                                objeto_em_cena = new movel("movel_"+userman.id, userman.imagem, userman.nome_fantasia, this, "movel", "img","falta_algoritmo_para_sofre_colisao");
-                                //objeto_em_cena.usuario=
-                                this.selecionado = objeto_em_cena; 
-                                this.central = objeto_em_cena;  
-                        }
-                        else
-                        {
-                                objeto_em_cena = new movel("remoto_"+userman.id, userman.imagem, userman.nome_fantasia, this, "remoto", "img","falta_algoritmo_para_sofre_colisao");
-                        }
-                objeto_em_cena.usuario = userman.nome_registrado;
-                objeto_em_cena.id_fantasia = userman.id_fantasia;
-                objeto_em_cena.id_usuario = userman.id_usuario;
-                //objeto_em_cena.largura_percentual = this.largura_inicial_percentual;
-                //objeto_em_cena.altura_percentual = this.altura_inicial_percentual;
-		objeto_em_cena.proporcao = this.proporcao_inicial;
-		objeto_em_cena.posicao_percentual_x = userman.x_inicial;
-		objeto_em_cena.posicao_percentual_y = userman.y_inicial;
-
-                for (let key2 in this.usuarios.lista_de_fantasias[userman.id_usuario]){
-                         if (Object.prototype.hasOwnProperty.call(this.usuarios.lista_de_fantasias[userman.id_usuario], key2)) {
-                         if (key2 != "length") {
-                                let fantasy =   this.usuarios.lista_de_fantasias[userman.id_usuario][key2];
-                                if (fantasy.id_fantasia != primeira_fantasia) {objeto_em_cena.acrescenta_fantasia(fantasy.imagem, fantasy.nome_fantasia);}
-                         }
-                }
-                i++;
- }
-//}
+cria_moveis_dos_usuarios(){
+    const carregando = [];
+    for (const [key, usuario] of Object.entries(this.usuarios.usuarios)) {
+        if (key === "length") continue;
+        const local = usuario.id_usuario == this.usuarios.usuario_local.id;
+        const objeto = new movel("movel_" + usuario.id_usuario, usuario.imagem, usuario.nome_fantasia,
+            this, local ? "movel" : "remoto", "img", "falta_algoritmo_para_sofre_colisao");
+        if (local) {
+            this.selecionado = objeto;
+            this.central = objeto;
+        }
+        objeto.usuario = usuario.nome_registrado;
+        objeto.id_fantasia = usuario.id_fantasia;
+        objeto.id_usuario = usuario.id_usuario;
+        objeto.proporcao = this.proporcao_inicial;
+        objeto.posicao_percentual_x = usuario.x_inicial;
+        objeto.posicao_percentual_y = usuario.y_inicial;
+        for (const fantasia of this.usuarios.lista_de_fantasias[usuario.id_usuario]) {
+            if (fantasia.id_fantasia != usuario.id_fantasia) {
+                objeto.acrescenta_fantasia(fantasia.imagem, fantasia.nome_fantasia);
+            }
+        }
+        carregando.push(objeto.aguarda_carregamento());
+    }
+    return Promise.all(carregando);
 }
-
-}
-}
-} // cria_moveis_dos_usuarios
-
-
 
 set central(objeto){
 	this.guarda_central = objeto;
@@ -291,9 +266,11 @@ correcao_de_palco(){
 }
 
 inicia_animacao(){
+	if (!this.central) throw new Error("Carrinho não encontrado.");
 	let that=this;
 	this.sistema_de_colisao.preenche_matriz_x();
 	this.sistema_de_colisao.preenche_matriz_y();
+	this.pronto_para_animar = true;
 
 	//this.animacao = setInterval(function () { that.animar();}, that.delta_t_animacao);
 	this.animar(this);
@@ -391,10 +368,9 @@ constructor (div, movel_central, controle) {
 	
 	this.tabuleiro = div;
 	this.central = movel_central;
-	this.borda_scroll_x = 25; // percentual da tela proibida para o movel ficar (e portanto eh preciso fazer scroll)
-	this.borda_scroll_y = 15;
-	this.tabuleiro.style.top = 0 + "px";
-	this.tabuleiro.style.left = 0 + "px";
+	this.borda_scroll_x = 5; // percentual da tela proibida para o movel ficar (e portanto eh preciso fazer scroll)
+	this.borda_scroll_y = 5;
+	this.viewport = div.parentElement;
 	this.controle = controle;
 	this.cenario_json = null;
 	
@@ -403,6 +379,7 @@ constructor (div, movel_central, controle) {
 
 
 carrega_objetos_cenario(){ // carrega os objetos do cenario a partir do json que foi lido no servidor. Estes objetos nao serao animados (serao fixos)
+const carregando = [];
 var i;
 for (i=0; i<this.cenario_json.pontos.length; i++){
 	var ponto=this.cenario_json.pontos[i];
@@ -414,25 +391,16 @@ for (i=0; i<this.cenario_json.pontos.length; i++){
 	objeto_do_cenario.posicao_percentual_y = parseFloat(ponto.top_percentual) + parseFloat(altura) /2;
 	objeto_do_cenario.largura_percentual = parseFloat(largura) ;
 	objeto_do_cenario.altura_percentual =  parseFloat(altura);
-	
+	carregando.push(objeto_do_cenario.aguarda_carregamento());
 }
+return Promise.all(carregando);
 }
 
-carrega_json_cenario(){
-
-
-var resposta="";
-var url='../php/read_json.php?arquivo=mapa_gigante_percentual.json';
-
-let that = this;
-var oReq=new XMLHttpRequest();
-           oReq.open("GET", url, false);
-           oReq.onload = function (e) {
-                     that.cenario_json=JSON.parse(oReq.responseText);
-		     setTimeout(function () {that.carrega_objetos_cenario();}, 100);
-                     }
-           oReq.send();
-
+async carrega_json_cenario(){
+    const resposta = await fetch('../php/read_json.php?arquivo=mapa_gigante_percentual.json');
+    if (!resposta.ok) throw new Error('Não foi possível carregar o mapa.');
+    this.cenario_json = await resposta.json();
+    return this.carrega_objetos_cenario();
 }
 
 adiciona_event_listeners(){
@@ -455,89 +423,30 @@ adiciona_event_listeners(){
 }
 
 
-corrige_palco(x_itz, y_itz) {
+corrige_palco(x, y) {
+    if (!this.central?.fantasia_pronta()) return;
+    const imagem = this.central.lista_de_fantasias[this.central.fantasia - 1];
+    imagem.style.left = x + "px";
+    imagem.style.top = y + "px";
 
-	if (this.central == null) { console.log("corrige_palco nao estah rodando porque o central nao foi definido"); return;}
-	if (this.central.lista_de_fantasias.length < 1) {console.log("O central nao tem fantasias."); return;}
-	var dx = 0;
-	var dy = 0;
-	
-	var largura_tela = document.body.clientWidth;  
-	var  altura_tela = document.body.clientHeight - this.controle.espacamento_superior; // para descontar o menu horizontal no topo da pagina 
-	//alert("largura: "+largura_tela+"altura_tela: "+altura_tela);
-	var mobile = this.central.lista_de_fantasias[this.central.fantasia - 1];
-//	mobile.style.transition = "none";
-// as posicoes  abaixo se referem aa posicao do movel
-	var posicao_no_div_x_left =   parseInt(x_itz); 
-	var posicao_no_div_x_right =  parseInt(x_itz) + mobile.width; 
-	var posicao_no_div_y_top =    parseInt(y_itz); 
-	var posicao_no_div_y_bottom = parseInt(y_itz) + mobile.height; 
+    const area = this.viewport;
+    const margemX = Math.min(48, area.clientWidth * this.borda_scroll_x / 100, Math.max(0, (area.clientWidth - imagem.width) / 2));
+    const margemY = Math.min(48, area.clientHeight * this.borda_scroll_y / 100, Math.max(0, (area.clientHeight - imagem.height) / 2));
+    const esquerda = this.tabuleiro.offsetLeft + x;
+    const topo = this.tabuleiro.offsetTop + y;
+    let rolagemX = area.scrollLeft;
+    let rolagemY = area.scrollTop;
+    if (esquerda < rolagemX + margemX) rolagemX = esquerda - margemX;
+    else if (esquerda + imagem.width > rolagemX + area.clientWidth - margemX) rolagemX = esquerda + imagem.width + margemX - area.clientWidth;
+    if (topo < rolagemY + margemY) rolagemY = topo - margemY;
+    else if (topo + imagem.height > rolagemY + area.clientHeight - margemY) rolagemY = topo + imagem.height + margemY - area.clientHeight;
+    area.scrollLeft = Math.max(0, Math.min(rolagemX, area.scrollWidth - area.clientWidth));
+    area.scrollTop = Math.max(0, Math.min(rolagemY, area.scrollHeight - area.clientHeight));
 
-	var posicao_na_tela_x_left  =  posicao_no_div_x_left +   parseInt( this.tabuleiro.style.left.replace("px","")); 
-	var posicao_na_tela_x_right =  posicao_no_div_x_right +  parseInt( this.tabuleiro.style.left.replace("px","")); 
-	var posicao_na_tela_y_top =    posicao_no_div_y_top +    parseInt( this.tabuleiro.style.top.replace("px","")); 
-	var posicao_na_tela_y_bottom = posicao_no_div_y_bottom + parseInt( this.tabuleiro.style.top.replace("px","")); 
-	var borda_proibida_x =  Math.round(largura_tela * this.borda_scroll_x/100);
-	var borda_proibida_y =  Math.round( altura_tela * this.borda_scroll_y/100);
-
-	if ( posicao_na_tela_x_left < borda_proibida_x ) {dx = ( borda_proibida_x - posicao_na_tela_x_left );}
-	if ( posicao_na_tela_x_right > largura_tela - borda_proibida_x ) {dx = ( (largura_tela - borda_proibida_x) - posicao_na_tela_x_right );}
-
-	if ( posicao_na_tela_y_top < borda_proibida_y + this.controle.espacamento_superior ) {dy = ( (borda_proibida_y + this.controle.espacamento_superior) - posicao_na_tela_y_top );}
-	if ( posicao_na_tela_y_bottom > altura_tela - borda_proibida_y ) {dy = ( (altura_tela - borda_proibida_y) - posicao_na_tela_y_bottom );}
-
-	if (dx !=0 ) {
-		this.tabuleiro.style.left = parseInt(this.tabuleiro.style.left.replace("px","")) + dx + "px";
-		}
-		
-
-	
-	if (dy !=0  ) {
-		this.tabuleiro.style.top = parseInt(this.tabuleiro.style.top.replace("px","")) + dy + "px";
-		}
-	let that=this;	
-		window.requestAnimationFrame(
-		function (){
-			mobile.style.top  = y_itz + "px";
-			mobile.style.left = x_itz + "px" ;
-
-// o if abaixo foi a melhor configuracao que consegui para tentar animar as rodinhas do carrinho, usando puxando uma fantasia depois da outra. Mas estava ficava imprevisivel para velocidades muito altas - ficaremos sem a animacao das rodinhas
-//		if (
-//
-//( Math.abs(parseInt(mobile.style.top.replace("px","")) -that.central.velho_y)> 1 ||   Math.abs(parseInt(mobile.style.left.replace("px","")) - that.central.velho_x)>1 ) &&
-//( Math.abs(parseInt(mobile.style.top.replace("px","")) -that.central.velho_y)<3) &&  ( Math.abs(parseInt(mobile.style.left.replace("px","")) - that.central.velho_x)<3 )
-// 
-////(Math.abs(that.central.guarda_vx) >0.5 || Math.abs(that.central.guarda_vy) > 0.5) 
-//// && ( (that.controle.conta_frames % that.controle.intervalo_frames_troca_fantasia == 0)) 
-//	) {
-//	console.log(" frames: " + that.controle.conta_frames);
-//
-//	that.central.velho_fantasia=that.central.fantasia;
-//	that.central.fantasia++;
-//
-//	if (that.central.fantasia > that.central.lista_de_fantasias.length) {that.central.fantasia = 1;} // verificar isso aqui. nao testado
-//	that.central.lista_de_fantasias[that.central.fantasia -1].style.top = mobile.style.top; 
-//	that.central.lista_de_fantasias[that.central.fantasia -1].style.left = mobile.style.left; 
-//	mobile.style.visibility = "hidden";
-//	that.central.lista_de_fantasias[that.central.fantasia - 1].style.visibility = "visible";
-//}
-
-	that.controle.conta_frames++;
-			that.central.img_imagem_thrust.style.top    = parseInt(y_itz) + parseInt(that.central.correcao_thrust_y) + "px";
-			//console.log("thrust y: "+that.central.img_imagem_thrust.style.top); 
-			that.central.img_imagem_thrust.style.left   = parseInt(x_itz + parseInt(that.central.correcao_thrust_x)) + "px"; 
-			//console.log("thrust x: "+ that.central.img_imagem_thrust.style.top); 
-
-		});
-		
-		
-
-
-
-		//this.tabuleiro.style.top  = parseInt(this.tabuleiro.style.top.replace("px","") )  + dy + "px";
-	
-//mobile.style.visibility="visible";
-
+    const fogo = this.central.img_imagem_thrust;
+    fogo.style.left = (x + (this.central.correcao_thrust_x || 0)) + "px";
+    fogo.style.top = (y + (this.central.correcao_thrust_y || 0)) + "px";
+    this.controle.conta_frames++;
 }
 
 }
@@ -577,12 +486,9 @@ constructor (id, arquivo, nome_fantasia, controle, tipo_objeto, tipo_tag, sofre_
 	this.guarda_Fx=0;
 	this.guarda_Fy=0;
 		
-	this.max_tentativas_de_definir_tamanho = 30;
-	this.tentativas_de_definir_tamanho = 0;	
-	this.max_tentativas_de_definir_proporcao = 30;
-	this.tentativas_de_definir_proporcao = 0;	
-	this.max_tentativas_de_definir_posicao = 30;
-	this.tentativas_de_definir_posicao = 0;	
+	this.carregamentos = [];
+	this.estado = "carregando";
+	this.modo_tamanho = tipo_objeto === "fixo" ? "percentual" : "proporcional";
 
 	this.img_imagem_thrust = null;
 	this.lista_de_detecao=[];
@@ -626,7 +532,8 @@ constructor (id, arquivo, nome_fantasia, controle, tipo_objeto, tipo_tag, sofre_
 							this.id_colisao  = temp - 1;
 							}
 	else {this.id_colisao = -1000;}
-	this.acrescenta_imagem_thrust(this.controle.nome_imagem_thrust, arquivo, nome_fantasia);
+	this.acrescenta_imagem_thrust(this.controle.nome_imagem_thrust);
+	this.acrescenta_fantasia(arquivo, nome_fantasia);
 
 }
 
@@ -785,8 +692,28 @@ get posicao_percentual_y (){
 	return this.guarda_posicao_percentual_y;
 }
 
-achou_imagem(){
-	this.estado="sucesso";
+async aguarda_carregamento(){
+    try {
+        await Promise.all(this.carregamentos);
+        this.aplica_medidas();
+        this.estado = "sucesso";
+    } catch (erro) {
+        this.estado = "falhou";
+        throw erro;
+    }
+}
+
+fantasia_pronta(){
+    const imagem = this.lista_de_fantasias[this.fantasia - 1];
+    return imagem && imagem.complete && imagem.naturalWidth > 0 && imagem.naturalHeight > 0;
+}
+
+aplica_medidas(){
+    if (this.modo_tamanho === "percentual") {
+        this.tamanho_percentual(this.guarda_largura_percentual, this.guarda_altura_percentual);
+    } else {
+        this.tamanho_proporcional(this.guarda_proporcao);
+    }
 }
 
 check_entrou_pelo_sul(indice, x_in, y_in, x_out, y_out){ // x/y_in -> ponto que penetrou o obstaculo ; x/y_out -> ponto que nao penetrou o obstaculo
@@ -902,18 +829,12 @@ return {kx: 1, ky: 1};
 
 }
 
-nao_achou_imagem(){
-	this.estado="falhou";
-	alert("Nao conseguiu carregar imagem.");
-}
-
 rotaciona (graus){
 	this.lista_de_fantasias[this.fantasia - 1].style.transform="rotate(" + graus + "deg)";
 	this.atualiza_fantasia();
 }
 
 posiciona_percentual(x,y){
-//console.log("Tentativa: " + this.tentativas_de_definir_posicao);
 	// talvez fosse legal pegar de novo o valor da largura do container caso o usuario mude o tamanho da janela depois que o jogo comecou
 	if (this.largura_container >= this.altura_container) {
 		var fator_x = 100;
@@ -928,16 +849,23 @@ posiciona_percentual(x,y){
 	this.guarda_posicao_percentual_x=x;
 	this.guarda_posicao_percentual_y=y;
 
-if (this.lista_de_fantasias.length > 0) {
+if (this.fantasia_pronta()) {
 
 	let largura_itz = this.lista_de_fantasias[this.fantasia - 1].width;
 	let  altura_itz = this.lista_de_fantasias[this.fantasia - 1].height;
 
 	let x_itz = Math.round(this.largura_container * x/fator_x - largura_itz/2);
 	let y_itz = Math.round(((this.altura_container) - (this.altura_container) * y/ fator_y ) - altura_itz/2);
+    if (this.tipo_objeto !== "fixo") {
+        const limitadoX = Math.max(0, Math.min(x_itz, this.largura_container - largura_itz));
+        const limitadoY = Math.max(0, Math.min(y_itz, this.altura_container - altura_itz));
+        if (limitadoX !== x_itz) this.guarda_posicao_percentual_x = (limitadoX + largura_itz / 2) / this.largura_container * fator_x;
+        if (limitadoY !== y_itz) this.guarda_posicao_percentual_y = (this.altura_container - limitadoY - altura_itz / 2) / this.altura_container * fator_y;
+        x_itz = limitadoX;
+        y_itz = limitadoY;
+    }
 	
 //	if (this.tipo_objeto == "movel") {this.lista_de_fantasias[this.fantasia - 1].style.transition = "all 0.05s linear";} // se o objeto eh fixo e demora para carregar, essa animacao dah problema... 
-	this.tentativas_de_definir_posicao = 0;
 	
 	if (this == this.controle.central && this != null && this != undefined && this !="undefined" ) { // esse if eh para evitar que o movel fique chacoalhando quando bate no final da tela. Talvez com a requestAnimationFrame recem incluido, não precise mais disso (2021_10_14)
 // XXX		this.lista_de_fantasias[this.fantasia - 1].style.transition = "all 0.05s linear";
@@ -957,70 +885,49 @@ if (this.lista_de_fantasias.length > 0) {
 	this.baixo    = y_itz + altura_itz;
 
 	this.atualiza_fantasia();
-} else {
-	this.tentativas_de_definir_posicao++; // caso a lista de fantasias esteja vazia, pode ser por conta de demorar para carregar do servidor, entao tem que tentar + 1 vez
-	if (this.tentativas_de_definir_posicao < this.max_tentativas_de_definir_posicao) { let that=this; setTimeout(function () {that.posiciona_percentual(x,y);}, 100)}
-	else {alert("Nao foi possivel definir a posicao da fantasia. Provavelmente o tempo de carga da fantasia estah muito longo.");}
 }
 
 }
 
 tamanho_proporcional(proporcao){
-	this.guarda_proporcao = proporcao;
+    this.modo_tamanho = "proporcional";
+    this.guarda_proporcao = proporcao;
+    if (!this.fantasia_pronta()) return;
 
-	if (this.fantasia > 0) {
-	this.largura_container=document.getElementById("principal").clientWidth;
-	this.altura_container=document.getElementById("principal").clientHeight;
-
-	this.largura = this.lista_de_fantasias[this.fantasia - 1].width;                         
-	this.altura  = this.lista_de_fantasias[this.fantasia - 1].height;
-	this.razao_de_aspecto = this.largura / this.altura;
-
-	this.tentativas_de_definir_proporcao = 0;
-	this.lista_de_fantasias[this.fantasia - 1].height = Math.round(this.altura_container * proporcao/100 );
-	this.lista_de_fantasias[this.fantasia - 1].width  = Math.round(this.altura_container * proporcao/100) * this.razao_de_aspecto;
-
-	this.guarda_largura_percentual  = (this.lista_de_fantasias[this.fantasia - 1].width / this.largura_container)*100;                          
-	this.guarda_altura_percentual   = (this.lista_de_fantasias[this.fantasia - 1].height / this.altura_container)*100;                        	
-
-	this.img_imagem_thrust.height       = this.lista_de_fantasias[this.fantasia - 1].height * this.controle.fator_thrust_height;
-	this.img_imagem_thrust.width        = this.lista_de_fantasias[this.fantasia - 1].width  * this.controle.fator_thrust_width ;
-	this.posiciona_percentual(this.posicao_percentual_x, this.posicao_percentual_y);
-	this.atualiza_fantasia();
+    this.largura_container = this.controle.tabuleiro.clientWidth;
+    this.altura_container = this.controle.tabuleiro.clientHeight;
+    for (const imagem of this.lista_de_fantasias) {
+        if (!imagem.naturalWidth || !imagem.naturalHeight) continue;
+        imagem.height = Math.round(this.altura_container * proporcao / 100);
+        imagem.width = Math.round(imagem.height * imagem.naturalWidth / imagem.naturalHeight);
+    }
+    const imagem = this.lista_de_fantasias[this.fantasia - 1];
+    this.razao_de_aspecto = imagem.naturalWidth / imagem.naturalHeight;
+    this.guarda_largura_percentual = imagem.width / this.largura_container * 100;
+    this.guarda_altura_percentual = imagem.height / this.altura_container * 100;
+    this.img_imagem_thrust.height = imagem.height * this.controle.fator_thrust_height;
+    this.img_imagem_thrust.width = imagem.width * this.controle.fator_thrust_width;
+    this.posiciona_percentual(this.posicao_percentual_x, this.posicao_percentual_y);
+    this.atualiza_fantasia();
 }
-else {
-	this.tentativas_de_definir_proporcao++;
-	if (this.tentativas_de_definir_proporcao < this.max_tentativas_de_definir_proporcao) { let that=this; setTimeout(function () {that.tamanho_proporcional(proporcao);}, 100)}
-	else {alert("Nao foi possivel definir o tamanho da fantasia. Provavelmente o tempo de carga da fantasia estah muito longo.");}
-}
-
-}
-
 
 tamanho_percentual(x,y){
-//console.log("tentativa tamanho: "+ this.tentativas_de_definir_tamanho);
-	this.guarda_largura_percentual=x;
-	this.guarda_altura_percentual=y;
-	//console.log(this.lista_de_fantasias[0]);
-	//console.log(this.fantasia);
-if (this.fantasia > 0) {
-	this.largura_container=document.getElementById("principal").clientWidth;
-	this.altura_container=document.getElementById("principal").clientHeight;
+    this.modo_tamanho = "percentual";
+    this.guarda_largura_percentual = x;
+    this.guarda_altura_percentual = y;
+    if (!this.fantasia_pronta()) return;
 
-	this.tentativas_de_definir_tamanho = 0;
-	this.lista_de_fantasias[this.fantasia - 1].height = Math.round(this.altura_container * y/100 );
-	this.lista_de_fantasias[this.fantasia - 1].width  = Math.round(this.largura_container * x/100);
-	this.img_imagem_thrust.height       = this.lista_de_fantasias[this.fantasia - 1].height * this.controle.fator_thrust_height;
-	this.img_imagem_thrust.width        = this.lista_de_fantasias[this.fantasia - 1].width  * this.controle.fator_thrust_width ;
-	this.posiciona_percentual(this.posicao_percentual_x, this.posicao_percentual_y);
-	this.atualiza_fantasia();
-}
-else {
-	this.tentativas_de_definir_tamanho++;
-	if (this.tentativas_de_definir_tamanho < this.max_tentativas_de_definir_tamanho) { let that=this; setTimeout(function () {that.tamanho_percentual(x,y);}, 100)}
-	else {alert("Nao foi possivel definir o tamanho da fantasia. Provavelmente o tempo de carga da fantasia estah muito longo.");}
-}
-
+    this.largura_container = this.controle.tabuleiro.clientWidth;
+    this.altura_container = this.controle.tabuleiro.clientHeight;
+    for (const imagem of this.lista_de_fantasias) {
+        imagem.height = Math.round(this.altura_container * y / 100);
+        imagem.width = Math.round(this.largura_container * x / 100);
+    }
+    const imagem = this.lista_de_fantasias[this.fantasia - 1];
+    this.img_imagem_thrust.height = imagem.height * this.controle.fator_thrust_height;
+    this.img_imagem_thrust.width = imagem.width * this.controle.fator_thrust_width;
+    this.posiciona_percentual(this.posicao_percentual_x, this.posicao_percentual_y);
+    this.atualiza_fantasia();
 }
 
 gira(delta_graus, giros){
@@ -1106,70 +1013,41 @@ proxima_fantasia(){
 	console.log(this.lista_de_fantasias[this.fantasia -1]);
 }
 
-acrescenta_imagem_thrust(arquivo, arquivo_fantasia, nome_fantasia){
-	let thr = document.createElement("img");
-	thr.style.pai = this;
-	thr.style.visibility = "hidden";
-	document.getElementById("principal").appendChild(thr);
-	thr.id = this.id + "_thrust";
-	thr.style.display = "block";
-	thr.style.position = "absolute";
-	let that = this;
-	thr.onerror= function () {that.nao_achou_imagem();}        
-//	thr.onload= function () {that.achou_imagem();}
-	thr.src=arquivo;
-	thr.alt = "erro: " + arquivo + " nao encontrado.";
-	thr.addEventListener("load"	,
-function (){
-	that.achou_imagem();
-	that.img_imagem_thrust = thr;	
-	that.acrescenta_fantasia(arquivo_fantasia, nome_fantasia);
+carrega_imagem(imagem, arquivo){
+    imagem.src = arquivo;
+    return imagem.decode().catch(() => {
+        throw new Error('Não foi possível carregar a imagem: ' + arquivo);
+    });
 }
-	,true)
+
+acrescenta_imagem_thrust(arquivo){
+    const imagem = document.createElement("img");
+    imagem.style.pai = this;
+    imagem.style.visibility = "hidden";
+    imagem.style.display = "block";
+    imagem.style.position = "absolute";
+    imagem.id = this.id + "_thrust";
+    imagem.alt = "";
+    this.img_imagem_thrust = imagem;
+    this.controle.tabuleiro.appendChild(imagem);
+    this.carregamentos.push(this.carrega_imagem(imagem, arquivo));
 }
 
 acrescenta_fantasia(arquivo, nome){
-
-	let fantasy=document.createElement("img");
-	fantasy.style.pai = this;
-	//fantasy.style.transition="all 0.05s linear";
-	//fantasy.style.transitionTimingFunction="linear";	
-	fantasy.style.visibility="hidden";
-	document.getElementById("principal").appendChild(fantasy);
-	fantasy.id=this.id + "_" + nome;
-	fantasy.style.display="block";
-	fantasy.style.position = "absolute";
-	let that = this;
-	fantasy.onerror=function (){that.nao_achou_imagem()}
-	fantasy.onload=function (){that.achou_imagem();}
-
-	fantasy.src=arquivo;
-
-//fantasy.addEventListener("click", ()=> {
-//	controle.selecionado = that;
-//	controle.central = that;
-//        }, true);
-
-
-	fantasy.alt="erro: "+arquivo+" não encontrado";
-
-    fantasy.addEventListener("load", function () {
-
-	that.controle.pronto_para_animar = true; // isso aqui provavelmente estah errado porque refere-se apenas aa fantasia corrente do presente movel. Tem muitos moveis. (resposta: Eh que basta um estar pronto para animar, portanto nao precisa esperar todos)
-	that.lista_de_fantasias.push(fantasy);
-	that.velho_fantasia = that.fantasia;
-	that.fantasia = that.lista_de_fantasias.length;
-
-
-
-		that.controle.largura_inicial_percentual = that.razao_de_aspecto * that.controle.altura_inicial_percentual;
-		that.guarda_largura_percentual = that.razao_de_aspecto * that.guarda_altura_percentual;
-		if (that.tipo_objeto == "fixo") {		
-		that.tamanho_percentual(that.guarda_largura_percentual, that.guarda_altura_percentual);
-		}
-		else {  that.tamanho_proporcional(that.guarda_proporcao);}
-},false);
-
+    const imagem = document.createElement("img");
+    imagem.style.pai = this;
+    imagem.style.visibility = "hidden";
+    imagem.style.display = "block";
+    imagem.style.position = "absolute";
+    imagem.id = this.id + "_" + nome;
+    imagem.alt = nome;
+    this.controle.tabuleiro.appendChild(imagem);
+    // Keep the requested order even when another image finishes loading first.
+    this.lista_de_fantasias.push(imagem);
+    if (this.fantasia === 0) this.fantasia = 1;
+    const carregamento = this.carrega_imagem(imagem, arquivo).then(() => this.aplica_medidas());
+    this.carregamentos.push(carregamento);
+    return carregamento;
 }
 
 

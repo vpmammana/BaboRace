@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="pt-br">
 	<head>
+		<meta charset="utf-8">
+        <link rel="icon" href="../favicon.ico">
 		<title>
 Babo Race - Corrida da Babolina
 		</title>
@@ -52,7 +54,7 @@ document.body.style.width = document.body.style.clientWidth + "px";
 
 var websocket_aberto = false;
 
-const conn_websocket = new WebSocket("ws://34.95.214.164:9980");
+const conn_websocket = new WebSocket(new URL("../ws", location.href).href.replace(/^http/, "ws"));
 
 conn_websocket.onopen = function (e) {
 	websocket_aberto = true;

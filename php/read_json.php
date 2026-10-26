@@ -1,15 +1,10 @@
 <?php
-
-if(isset($_GET["arquivo"])){
-  $arquivo = $_GET["arquivo"];
-} else {$arquivo="mapa_aristeu_percentual.json";}
-
-
-$fs_mapa=fopen($arquivo,"r");
-while(!feof($fs_mapa)){
-	$linha=fgets($fs_mapa);
-	echo $linha;
-	if (feof($fs_mapa)){break;}
+header('Content-Type: application/json; charset=utf-8');
+$file = $_GET['arquivo'] ?? 'mapa_aristeu_percentual.json';
+$allowed = ['mapa_aristeu_percentual.json', 'mapa_gigante_percentual.json', 'mapa_astros.json'];
+if (!in_array($file, $allowed, true)) {
+    http_response_code(404);
+    echo json_encode(['erro' => 'Mapa não encontrado.']);
+    exit;
 }
-
-?>
+readfile(__DIR__ . '/' . $file);

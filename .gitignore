@@ -2,5 +2,6 @@ php/atomo.php
 php/atomo2.php
 php/autophp/atomo.php
 php/autophp/atomo2.php
-php/retorna.php
-php/direciona.php
+.env
+node_modules/
+runtime/

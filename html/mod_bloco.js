@@ -15,6 +15,7 @@ for (i=0; i < lista.length; i++) {
 
 export class configuracoes {
 constructor(elemento_pai, valor_parametro_de_tamanho, valor_parametro_de_largura){
+	this.percentual_de_bordas = 0.05;
 	this.guarda_parametro_de_tamanho = valor_parametro_de_tamanho;
 	this.guarda_parametro_de_largura = valor_parametro_de_largura;
 //window.config.topo=parseInt(document.getElementById("comandos").getBoundingClientRect().height) * 0.001; // usando comandos como escala
@@ -26,7 +27,6 @@ constructor(elemento_pai, valor_parametro_de_tamanho, valor_parametro_de_largura
 	this.parametro_de_tamanho = valor_parametro_de_tamanho;
 	this.parametro_de_largura = valor_parametro_de_largura;
 	this.posicao_seta_selecao = 0;
-	this.percentual_de_bordas = 0.05;
 	this.fator_reducao = 0.83;
 	this.delta_t_blink = 300;
 	this.color_nome = "black";
@@ -78,7 +78,7 @@ set parametro_de_largura(valor){
 }
 
 get parametro_de_largura(){
-	return guarda_paramentro_de_largura;
+	return this.guarda_parametro_de_largura;
 }
 set parametro_de_tamanho(valor){
 	this.guarda_parametro_de_tamanho = valor;
@@ -95,7 +95,7 @@ set parametro_de_tamanho(valor){
 }
 
 get parametro_de_tamanho(){
-	return guarda_paramentro_de_tamanho;
+	return this.guarda_parametro_de_tamanho;
 }
 
 avanca_seta_selecao(){
@@ -109,12 +109,15 @@ retorna_seta_selecao(){
 }
 
 move_seta_selecao(){
-	let img = this.seta_selecao;
-	img.style.visibility = "visible";
-	let objeto = this.lista_de_exemplos[this.posicao_seta_selecao].face;
-	img.style.top = parseInt(objeto.style.top.replace("px","")) + objeto.clientHeight + "px";
-	img.style.left = parseInt(objeto.style.left.replace("px","")) + objeto.clientWidth/2 - img.clientWidth / 2 + "px";
-	
+    const imagem = this.seta_selecao;
+    const objeto = this.lista_de_exemplos[this.posicao_seta_selecao]?.face;
+    if (!imagem || !objeto) return;
+    const area = this.elemento_pai;
+    if (objeto.offsetLeft < area.scrollLeft) area.scrollLeft = objeto.offsetLeft;
+    else if (objeto.offsetLeft + objeto.offsetWidth > area.scrollLeft + area.clientWidth) area.scrollLeft = objeto.offsetLeft + objeto.offsetWidth - area.clientWidth;
+    imagem.style.visibility = "visible";
+    imagem.style.top = (objeto.offsetTop + objeto.offsetHeight + 2) + "px";
+    imagem.style.left = (objeto.offsetLeft + objeto.offsetWidth / 2 - imagem.offsetWidth / 2) + "px";
 }
 
 insere_bloco_apontado_pela_seta_selecao(){
@@ -144,6 +147,9 @@ constructor (esquerda, topo, largura, altura, elemento_pai, configuracoes){
 
 
 mostra(baixo){
+    this.guarda_largura = Math.max(0, this.elemento_pai.face.clientWidth - 2 * this.configuracoes.tab - 8);
+    this.face.style.width = this.guarda_largura + "px";
+    this.face.style.left = this.configuracoes.tab + "px";
 	this.elemento_pai.face.appendChild(this.face);
 	this.face.style.top = baixo + "px";
 	return parseInt(this.face.style.height.replace("px",""));
@@ -168,7 +174,8 @@ retorna_face(){
 	div.style.borderRadius = this.configuracoes.borderradius_insercao;
 	div.style.border = this.configuracoes.borda_insercao;
 	div.style.top = this.topo + "px";
-	div.innerHTML = "&#x25BC Insira/edite/apague &#x25BC";
+	div.innerHTML = "&#x25BC Inserir aqui";
+	div.title = "Insira, edite ou apague comandos nesta posição.";
 	div.style.fontSize = this.configuracoes.font_ponto_insercao + "px";
 	div.style.left = this.esquerda + "px" ;
 	div.style.width  = this.guarda_largura + "px";
@@ -448,7 +455,15 @@ monta_executavel(objetonics){
 let i;
 let j;
 let repeticoes = 1;
-if (objetonics.tipo == "principal"){ objetonics.configuracoes.executavel.length =0;}
+if (objetonics.tipo == "principal") {
+    const invalido = [...objetonics.face.querySelectorAll('input.entrada')].find(input => input.value.trim() === '' || !Number.isFinite(Number(input.value)));
+    if (invalido) {
+        alert('Informe um número válido nos comandos antes de executar.');
+        invalido.focus();
+        return;
+    }
+    objetonics.configuracoes.executavel.length = 0;
+}
 
 if (objetonics.tipo == "repeticao") { repeticoes = parseInt(document.getElementById(objetonics.funcao_parametro.parametro).value);}
 if (objetonics.tipo == "delay") { repeticoes = parseInt(document.getElementById(objetonics.funcao_parametro.parametro).value);}
@@ -475,9 +490,12 @@ console.log(objetonics.configuracoes.executavel);
 
 if (objetonics.tipo == "principal" && objetonics.configuracoes.executavel.length >0){
 
-this.configuracoes.pc=0;
+if (this.configuracoes.intervalo_execucao) clearInterval(this.configuracoes.intervalo_execucao);
+this.configuracoes.pc = 0;
+this.configuracoes.reset = false;
+this.configuracoes.em_execucao = true;
 let that=this;
-let executa = setInterval (
+let executa = this.configuracoes.intervalo_execucao = setInterval (
 function () {
 that.configuracoes.em_execucao = true;
 if (that.configuracoes.reset) { that.configuracoes.reset = false;   clearInterval(executa); that.configuracoes.em_execucao = false; return;}
@@ -488,7 +506,7 @@ if (that.configuracoes.reset) { that.configuracoes.reset = false;   clearInterva
 	if (instrucao.funcao == "Fy") { carro.Fy =  parseFloat(document.getElementById(instrucao.parametro).value);}
 	if (instrucao.funcao == "va_para_x") { carro.guarda_vx=0; carro.guarda_vy=0; carro.posicao_percentual_x =   parseInt(document.getElementById(instrucao.parametro).value);}
 	if (instrucao.funcao == "va_para_y") { carro.guarda_vx=0; carro.guarda_vy=0;carro.posicao_percentual_y =  parseInt(document.getElementById(instrucao.parametro).value);}
-	if (instrucao.funcao == "va_para_x" || instrucao.funcao == "va_para_y") {carro.controle.socket.msg_posicao(carro.usuario, carro.id_usuario,  carro.lista_de_fantasias[carro.fantasia - 1], carro.posicao_percentual_x,carro.posicao_percentual_y);}
+	if (instrucao.funcao == "va_para_x" || instrucao.funcao == "va_para_y") {carro.controle.socket.msg_posicao(carro.usuario, carro.id_usuario, carro.id_fantasia, carro.posicao_percentual_x,carro.posicao_percentual_y);}
    	console.log("PC "+that.configuracoes.pc);	
 	let itz = instrucao.id.style.border; 
 	instrucao.id.style.border = "5px solid red";
@@ -504,6 +522,10 @@ if (that.configuracoes.reset) { that.configuracoes.reset = false;   clearInterva
 
 
 lista_instrucoes(){
+const largura_pai = this.tipo === "principal" ? this.elemento_pai.clientWidth : this.elemento_pai.face.clientWidth;
+this.guarda_largura = Math.round(largura_pai * this.configuracoes.fator_reducao);
+this.face.style.width = this.guarda_largura + "px";
+if (this.tipo === "principal") this.face.style.left = this.configuracoes.esquerda + "px";
 
 let div_nome = this.face.style.titulo;
 
@@ -546,8 +568,8 @@ retorna_face(){
 	div.style.top = this.topo + "px";
 	div.style.left = this.esquerda + "px";
 	if (this.tipo == "principal") {
-		div.style.width =  Math.round(parseInt(this.elemento_pai.style.width.replace("px","")) * this.configuracoes.fator_reducao ) +"px"  ;
-		div.style.height = Math.round(parseInt(this.elemento_pai.style.height.replace("px","")) * this.configuracoes.fator_reducao) +"px" ;
+		div.style.width =  Math.round(this.elemento_pai.clientWidth * this.configuracoes.fator_reducao ) +"px"  ;
+		div.style.height = Math.round(this.elemento_pai.clientHeight * this.configuracoes.fator_reducao) +"px" ;
 		//alert(this.elemento_pai.style.width);
 	}
 	if (["delay","va_para_x","va_para_y","Fy","Fx","repeticao","desvio", "freio"].includes(this.tipo)) {
@@ -579,24 +601,19 @@ retorna_face(){
 	let that=this;
 
 	if (["delay","va_para_x","va_para_y","Fy","Fx","repeticao","desvio", "freio"].includes(this.tipo)) {
-	setTimeout(function () // verifiquei mais de uma vez e esse timing é necessário
-		{
-			that.edit_box =  document.getElementById(that.funcao_parametro.parametro); 	
-			console.log(that.edit_box);
-			that.edit_box.addEventListener("keydown",
-				function (e) {
-						let apertou_ctrl = e.ctrlKey;
-						if ((e.key == "ArrowRight" && (that.edit_box.selectionStart == that.edit_box.value.length)) || e.key == "ArrowDown" ) {document.getElementById("principal").focus(); entra_no_bloco();}
-						if (e.keyCode == 32 ) { habilita_comandos(programa, comandos);}
-				});
-			 that.edit_box.addEventListener("focus",
-				function (e) {
-						that.edit_box.selectionStart = 0;
-						that.edit_box.selectionEnd = 0;
-				});
+        this.edit_box = div_nome.querySelector('input.entrada');
+        this.edit_box.addEventListener("keydown", function (e) {
+            if ((e.key === "ArrowRight" && that.edit_box.selectionStart === that.edit_box.value.length) || e.key === "ArrowDown") {
+                document.getElementById("programa").focus({preventScroll: true});
+                entra_no_bloco();
+            }
+            if (e.key === " ") habilita_comandos(programa, comandos);
+        });
+        this.edit_box.addEventListener("focus", function () {
+            that.edit_box.select();
+        });
+    }
 
-		}, 500);
-	}
 	return div;
 }
 

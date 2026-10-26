@@ -1,30 +1,21 @@
-class config_socket{
-	
-constructor(){
-	this.ip = "34.95.214.164";
-	this.port = "9980"; // firewall do google cloud tem que liberar essa porta
-	
-}
-}
-
-
 export class websocketa{
 
 constructor (){
 	this.websocket_aberto = false;
 	this.mensagem_de_falha_mostrada = false;
 	this.controle = null;
-	this.config_socket = new config_socket();
-	this.conn_websocket = new WebSocket("ws://"+this.config_socket.ip+":"+this.config_socket.port);
+	this.pendentes = [];
+	this.conn_websocket = new WebSocket(new URL("../ws", location.href).href.replace(/^http/, "ws"));
 	let that=this;
 	this.conn_websocket.onopen = function (e) {
 		that.websocket_aberto = true;
+		for (const message of that.pendentes.splice(0)) that.conn_websocket.send(message);
 		console.log("Conexão estabelecida");
 	}
+	this.conn_websocket.onclose = function () { that.websocket_aberto = false; };
 	this.conn_websocket.onmessage = function(event) {
 		console.log("recebeu mensagem -> "+ event.data);
-		that.mensagem_recebida = event.data;
-		that.trata_mensagem();
+		that.trata_mensagem(event.data);
 	}
 
 } // fim constructor websocketa
@@ -43,8 +34,14 @@ for (i=0; i < this.controle.objetos_remotos.length; i++){
 
 }
 
-trata_mensagem(){
-	let msg_json = JSON.parse(this.mensagem_recebida);
+trata_mensagem(data){
+    if (!this.controle?.central || !this.controle?.usuarios) {
+        setTimeout(() => this.trata_mensagem(data), 100);
+        return;
+    }
+    let msg_json;
+    try { msg_json = JSON.parse(data); } catch { return; }
+    if (!this.controle.usuarios.usuarios[msg_json.id_u]) return;
 	if (msg_json.tipo == "outro") {
 		let that=this;
 		setTimeout(function () {that.posiciona(msg_json.id_u, msg_json.x, msg_json.y); }, 500);
@@ -66,6 +63,10 @@ trata_mensagem(){
 } // fim trata_mensagem
 
 manda_mensagem(mensagem){
+    if (this.conn_websocket.readyState === WebSocket.CONNECTING) {
+        this.pendentes.push(mensagem);
+        return;
+    }
 	if (this.websocket_aberto) {console.log("vou mandar:"+mensagem); this.conn_websocket.send(mensagem);} 
 	else 
 		{ 

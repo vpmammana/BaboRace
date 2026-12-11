@@ -80,7 +80,7 @@ input[type="text"] { font-size: 1em; line-height: 1em; padding: 0; border: 1px s
         <img id="seta" src="../php/imagens/seta_boa.png" alt="Comando selecionado">
     </div>
     <div id="acoes">
-        <input id="help" type="button" value="Ajuda" onclick="alert('Clique nos comandos para montar o programa. A e D selecionam comandos; S insere. As setas movem o ponto de inserção; seta à direita edita o bloco e seta à esquerda sai dele. Delete apaga o comando seguinte. Enter executa o programa. Os botões + e − ajustam apenas o zoom do labirinto, centrado no seu carrinho; 100% restaura o tamanho original. Cada jogador tem seu próprio zoom. Use as barras de rolagem da área do jogo para explorar o tabuleiro. O comando se ainda não está disponível.')">
+        <input id="help" type="button" value="Ajuda" onclick="alert('Clique nos comandos para montar o programa. A e D selecionam comandos; S insere. As setas movem o ponto de inserção; seta à direita edita o bloco e seta à esquerda sai dele. Delete apaga o comando seguinte. Enter executa o programa. Os botões + e − ajustam apenas o zoom do labirinto; 100% restaura o tamanho original. A câmera mantém seu carrinho visível conforme o modo definido pela administração. Cada jogador tem seu próprio zoom. Use as barras de rolagem da área do jogo para explorar o tabuleiro. O comando se ainda não está disponível.')">
         <input id="sair" type="button" value="Sair" onclick="window.usuarios.logout(); window.open(url_retorna, '_self')">
     </div>
 </div>
@@ -96,7 +96,7 @@ input[type="text"] { font-size: 1em; line-height: 1em; padding: 0; border: 1px s
         <button id="zoom_diminuir" type="button" aria-label="Diminuir zoom do labirinto" title="Diminuir zoom do labirinto">−</button>
         <output id="nivel_zoom" aria-live="polite" aria-atomic="true" aria-label="Zoom atual">100%</output>
         <button id="zoom_aumentar" type="button" aria-label="Aumentar zoom do labirinto" title="Aumentar zoom do labirinto">+</button>
-        <button id="zoom_restaurar" type="button" aria-label="Restaurar zoom do labirinto para 100%" title="Restaurar 100% e centralizar no seu carrinho">100%</button>
+        <button id="zoom_restaurar" type="button" aria-label="Restaurar zoom do labirinto para 100%" title="Restaurar 100% e enquadrar seu carrinho">100%</button>
     </div>
 </div>
 <script>
@@ -481,10 +481,15 @@ if (!window.usuarios.login()) return;
 //window.conexao_socket.manda_mensagem(mensagem_login);
 window.usuarios.usuarios[window.usuarios.usuario_local.id].online = "in";
 
-await Promise.all([
+const [, , configuracaoCamera] = await Promise.all([
     window.controle.palco.carrega_json_cenario(),
     window.controle.cria_moveis_dos_usuarios(),
+    fetch('./configuracoes.php', { cache: 'no-store' }).then(resposta => {
+        if (!resposta.ok) throw new Error('Configuração indisponível.');
+        return resposta.json();
+    }).catch(() => null),
 ]);
+window.controle.palco.define_configuracao_camera(configuracaoCamera);
 
 	window.controle.inicia_animacao();
 

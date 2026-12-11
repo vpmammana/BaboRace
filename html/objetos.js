@@ -1,5 +1,7 @@
 // BaboRace - Desenvolvido por Victor Pellegrini Mammana - 2021_10_16
 
+import { normaliza_camera } from './configuracao_camera.js';
+
 // é preciso avaliar se transitio="all 0.05s linear" eh realmente necessario para o this.controle.central... serah que eh? 
 // cuidado quando coloca animacao em objetos fixos. Por algum motivo corrompe o posicionamento. Eu acredito que seja um problema de timing
 // cuidado com o timing de acrescenta_objeto_x
@@ -373,15 +375,17 @@ constructor (div, movel_central, controle) {
 	this.zoom = 1;
 	this.zoom_minimo = 0.25;
 	this.zoom_maximo = 2;
+	this.configuracao_camera = normaliza_camera();
 	this.controle = controle;
 	this.cenario_json = null;
 	this.redimensiona();
 }
 
 redimensiona() {
-    // A margem de meia tela permite centralizar o carrinho até nas bordas do mapa.
-    this.margem_x = this.viewport.clientWidth / 2;
-    this.margem_y = this.viewport.clientHeight / 2;
+    // Só a prioridade do carrinho permite mostrar área externa ao mapa.
+    const centralizar = this.configuracao_camera.limite === 'carrinho';
+    this.margem_x = centralizar ? this.viewport.clientWidth / 2 : 0;
+    this.margem_y = centralizar ? this.viewport.clientHeight / 2 : 0;
     this.superficie.style.width = (this.tabuleiro.clientWidth * this.zoom + 2 * this.margem_x) + 'px';
     this.superficie.style.height = (this.tabuleiro.clientHeight * this.zoom + 2 * this.margem_y) + 'px';
     this.tabuleiro.style.left = this.margem_x + 'px';
@@ -392,7 +396,17 @@ redimensiona() {
 
 define_zoom(valor) {
     if (!Number.isFinite(valor)) return;
+    const centroX = (this.viewport.scrollLeft + this.viewport.clientWidth / 2 - this.margem_x) / this.zoom;
+    const centroY = (this.viewport.scrollTop + this.viewport.clientHeight / 2 - this.margem_y) / this.zoom;
     this.zoom = Math.max(this.zoom_minimo, Math.min(this.zoom_maximo, valor));
+    this.redimensiona();
+    this.viewport.scrollLeft = this.margem_x + centroX * this.zoom - this.viewport.clientWidth / 2;
+    this.viewport.scrollTop = this.margem_y + centroY * this.zoom - this.viewport.clientHeight / 2;
+    if (this.central?.fantasia_pronta()) this.controle.correcao_de_palco();
+}
+
+define_configuracao_camera(valor) {
+    this.configuracao_camera = normaliza_camera(valor);
     this.redimensiona();
     if (this.central?.fantasia_pronta()) this.controle.correcao_de_palco();
 }
@@ -449,8 +463,24 @@ corrige_palco(x, y) {
     imagem.style.top = y + "px";
 
     const area = this.viewport;
-    const rolagemX = this.margem_x + (x + imagem.width / 2) * this.zoom - area.clientWidth / 2;
-    const rolagemY = this.margem_y + (y + imagem.height / 2) * this.zoom - area.clientHeight / 2;
+    const config = this.configuracao_camera;
+    const esquerda = this.margem_x + x * this.zoom;
+    const topo = this.margem_y + y * this.zoom;
+    const largura = imagem.width * this.zoom;
+    const altura = imagem.height * this.zoom;
+    let rolagemX = esquerda + largura / 2 - area.clientWidth / 2;
+    let rolagemY = topo + altura / 2 - area.clientHeight / 2;
+    if (config.movimento === 'margem' && config.limite === 'labirinto') {
+        // Reduz a margem quando o carrinho ocupa quase toda a área visível.
+        const margemX = Math.min(area.clientWidth * config.margem_x / 100, Math.max(0, (area.clientWidth - largura) / 2));
+        const margemY = Math.min(area.clientHeight * config.margem_y / 100, Math.max(0, (area.clientHeight - altura) / 2));
+        rolagemX = area.scrollLeft;
+        rolagemY = area.scrollTop;
+        if (esquerda < rolagemX + margemX) rolagemX = esquerda - margemX;
+        else if (esquerda + largura > rolagemX + area.clientWidth - margemX) rolagemX = esquerda + largura + margemX - area.clientWidth;
+        if (topo < rolagemY + margemY) rolagemY = topo - margemY;
+        else if (topo + altura > rolagemY + area.clientHeight - margemY) rolagemY = topo + altura + margemY - area.clientHeight;
+    }
     area.scrollLeft = Math.max(0, Math.min(rolagemX, area.scrollWidth - area.clientWidth));
     area.scrollTop = Math.max(0, Math.min(rolagemY, area.scrollHeight - area.clientHeight));
 

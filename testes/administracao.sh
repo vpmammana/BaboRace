@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Fresh, private database and capture-only SMTP; never uses production mail or data.
+set -euo pipefail
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
+export BABORACE_TEST_PROJECT="baborace-admin-test-$(date +%s)-$$"
+export BABORACE_TEST_ENV_FILE="runtime/${BABORACE_TEST_PROJECT}.env"
+export NODE_PATH="${NODE_PATH:-$PWD/runtime/browser/node_modules}"
+node -e "require('playwright')"
+umask 077
+mkdir -p runtime
+python3 - <<'PY'
+import os, secrets
+from pathlib import Path
+project = os.environ['BABORACE_TEST_PROJECT']
+smtp = Path('runtime', project + '-msmtprc').resolve()
+smtp.write_text('defaults\nauth off\ntls off\ntimeout 5\naccount default\nhost smtp\nport 1025\nfrom admin@example.test\n')
+# The web worker must be able to read the capture configuration (no credentials).
+smtp.chmod(0o644)
+Path(os.environ['BABORACE_TEST_ENV_FILE']).write_text(
+    'BABORACE_DB_PASSWORD=' + secrets.token_hex(24) + '\n'
+    'BABORACE_DB_ROOT_PASSWORD=' + secrets.token_hex(24) + '\n'
+    'BABORACE_PUBLIC_URL=http://127.0.0.1:18106/baborace\n'
+    'BABORACE_MAIL_FROM=admin@example.test\nBABORACE_ADMIN_EMAILS=admin@example.test\n'
+    'BABORACE_MSMTP_CONFIG=' + str(smtp) + '\nBABORACE_TEST_PROJECT=' + project + '\n')
+PY
+compose=(docker compose --env-file "$BABORACE_TEST_ENV_FILE" -p "$BABORACE_TEST_PROJECT" -f compose.yaml -f testes/compose-admin.yaml)
+cleanup() {
+    "${compose[@]}" down -v --remove-orphans
+    rm -f -- "$BABORACE_TEST_ENV_FILE" "runtime/${BABORACE_TEST_PROJECT}-msmtprc"
+}
+trap cleanup EXIT
+"${compose[@]}" up -d --build --wait --wait-timeout 180
+node testes/administracao.cjs
+export BABORACE_TEST_URL=http://127.0.0.1:18106/baborace
+export BABORACE_TEST_PLAYERS=babolina2,babolina3
+export BABORACE_TEST_PLAYER=babolina4
+for suite in camera zoom smoke enquadramento carregamento; do
+    node "testes/$suite.cjs"
+done

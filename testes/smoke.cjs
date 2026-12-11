@@ -46,7 +46,7 @@ async function main() {
   try {
     const page1 = await newPage();
     await page1.goto(`${base}/`);
-    assert.equal(await page1.locator('a').count(), 6);
+    assert.equal(await page1.locator('a.carrinho').count(), 6);
     await page1.screenshot({ path: 'runtime/menu.png' });
     await page1.locator('a').filter({ hasText: players[0].nome_movel }).click();
     await ready(page1);
@@ -82,7 +82,8 @@ async function main() {
     await contexts[1].close();
     await waitUntil(async () => await playerStatus(nicknames[1]) === 'out', 'Closing the browser did not release the car');
 
-    const paths = ['/.env', '/.git/config', '/php/conexao.php', '/php/autophp/backoffice.html', '/sql/gera_sql_vigla.sql', '/php/read_json.php?arquivo=../../.env'];
+    const paths = ['/.env', '/.git/config', '/php/conexao.php', '/php/autophp/backoffice.html', '/sql/gera_sql_vigla.sql',
+      '/php/admin.php', '/php/admin_cli.php', '/php/migrar.php', '/sql/migrations/001_admin_camera.sql', '/php/read_json.php?arquivo=../../.env'];
     for (const path of paths) {
       const response = await fetch(base + path);
       assert.ok([403, 404].includes(response.status), `Unexpected access to ${path}`);

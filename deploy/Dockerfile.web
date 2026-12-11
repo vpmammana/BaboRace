@@ -1,6 +1,14 @@
 FROM php:8.4-apache
-RUN docker-php-ext-install -j2 mysqli \
+RUN apt-get update && apt-get install -y --no-install-recommends msmtp ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && docker-php-ext-install -j2 mysqli \
     && a2enmod proxy proxy_http headers \
-    && mkdir -p /var/www/empty
+    && mkdir -p /var/www/empty /var/log/msmtp \
+    && chown www-data:www-data /var/log/msmtp
 COPY deploy/apache-container.conf /etc/apache2/sites-available/000-default.conf
-RUN printf 'display_errors=Off\nlog_errors=On\nexpose_php=Off\n' > /usr/local/etc/php/conf.d/baborace.ini
+COPY sql/migrations/ /var/www/baborace/sql/migrations/
+COPY deploy/web-entrypoint.sh /usr/local/bin/baborace-entrypoint
+RUN chmod 755 /usr/local/bin/baborace-entrypoint \
+    && printf 'display_errors=Off\nlog_errors=On\nexpose_php=Off\nsendmail_path="/usr/bin/msmtp -t"\n' > /usr/local/etc/php/conf.d/baborace.ini
+ENTRYPOINT ["baborace-entrypoint"]
+CMD ["apache2-foreground"]

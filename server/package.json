@@ -4,6 +4,6 @@
   "private": true,
   "dependencies": {
     "mysql2": "3.24.6",
-    "ws": "8.22.0"
+    "ws": "8.23.2"
   }
 }

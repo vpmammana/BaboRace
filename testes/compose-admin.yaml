@@ -1,0 +1,17 @@
+# Isolated fresh-install/authentication tests. No public SMTP delivery.
+services:
+  web:
+    container_name: ${BABORACE_TEST_PROJECT:?Set an isolated test project}-web
+    ports: !override
+      - 127.0.0.1:18106:80
+  smtp:
+    image: node:22-bookworm-slim
+    command: [node, /app/smtp.cjs]
+    volumes:
+      - ./testes/smtp.cjs:/app/smtp.cjs:ro
+    ports:
+      - 127.0.0.1:18107:8025
+    read_only: true
+    user: node
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]

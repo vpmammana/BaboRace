@@ -1,173 +1,193 @@
-# Handoff do BaboRace
+# Handoff — BaboRace, 11 de dezembro de 2026
 
-Estado em 11 de dezembro de 2026. O aplicativo está disponível para testes em
-https://host.simserv.com.br/baborace/. Esta entrega reúne o ambiente de execução,
-as correções no carregamento das fantasias, o ajuste do enquadramento do tabuleiro
-e o zoom local centrado no carrinho de cada jogador.
+## Objetivo e entrega atual
 
-## Repositório e branch
+O jogo está publicado em https://host.simserv.com.br/baborace/. A administração
+fica em https://host.simserv.com.br/baborace/html/admin.php. Somente
+`vpmammana@gmail.com` está autorizado neste servidor.
 
-- Diretório neste servidor: `/srv/baborace`.
-- Origem: `https://github.com/vpmammana/baborace.git`.
-- Base desta mudança: `9fa4d447aae0628604e51e617b01676282d771c7`, no branch
-  `codex/ambiente-teste-e-enquadramento`.
-- Branch do zoom: `codex/zoom-local-do-labirinto`.
-- Ponto de retorno anterior ao zoom: `rollback/antes-zoom-20261211`.
-- Commit da entrega do zoom: tag `entrega/zoom-local-20261211`.
+O usuário pediu zoom local e, depois, dois comportamentos de câmera e prioridade
+entre mostrar o máximo do mapa e manter o carrinho no centro. Pediu também que os
+flags fossem administráveis, com acesso exclusivo de administradores, login por
+link de e-mail semelhante ao orch3 e DDL que permita instalar do zero.
 
-O usuário pediu zoom independente dos painéis e do outro jogador, centrado no
-carrinho local, com possibilidade de voltar à versão anterior. A mudança de zoom
-fica em um único commit. O `main` permanece em `bddbb50`; esta entrega não inclui
-merge. Consulte `git log -1` e `git status --short --branch` na próxima sessão.
+A entrega adiciona:
 
-Já existiam ajustes locais em `compose.yaml` (nome do container web) e
-`deploy/seed.sql` (nomes dos jogadores), além de
-`compose.yaml.bak-20261028-171453`. Eles foram preservados e não fazem parte do
-commit de zoom. Há uma cópia local dos arquivos anteriores e do diff preexistente
-em `runtime/antes-zoom-20261211/`.
+- Movimento `acompanhar` ou `margem`, com percentuais horizontal e vertical.
+- Prioridade `labirinto` (preso às bordas) ou `carrinho` (sempre no centro, prevalece
+  sobre o modo por margem). Mapas menores ficam alinhados à esquerda e ao topo.
+- Painel administrativo, autenticação por e-mail e autorização conferida no
+  servidor a cada solicitação. Selecionar um carrinho não concede privilégios.
+- Migrações automáticas, versionadas e aditivas; instalação e atualização usam o
+  mesmo DDL. Nenhum dado existente é apagado.
+- Teste completo com banco vazio e SMTP de captura, sem enviar e-mails reais.
 
-Para desfazer somente o zoom, execute `git revert entrega/zoom-local-20261211` e
-recarregue as páginas do jogo. Esse procedimento restaura a câmera anterior,
-mantendo os dados do banco e os ajustes locais de infraestrutura. O botão 100%
-da interface restaura apenas a escala visual.
+O padrão é `acompanhar` + `labirinto`, com margens armazenadas em 10%/10%.
+As margens são percentuais da área visível do jogo, descontando os painéis.
+Salvar no painel grava no banco; recarregar cada jogo aplica os valores.
+Zoom e posição da câmera continuam locais, seguindo somente o carrinho daquela
+tela. Escala visual de 25% a 200%, sem alterar física ou colisões.
 
-## Ambiente em funcionamento
+## Git e retorno
 
-O projeto Docker Compose se chama `baborace-test`. Na última conferência, os três
-serviços estavam em execução e saudáveis:
+Repositório: `/srv/baborace`, origem `https://github.com/vpmammana/baborace.git`.
+O `main` permanece em `bddbb50fbc6297abc0c88fac7d1cc7a43a44ac2b`, sem merge.
+
+| Entrega | Branch / referência |
+| --- | --- |
+| Ambiente e enquadramento inicial | `codex/ambiente-teste-e-enquadramento`, commit `9fa4d447aae0628604e51e617b01676282d771c7` |
+| Zoom local | `codex/zoom-local-do-labirinto`, commit `e28374802e1a9375cf9be684cfe234f6a1cc3572`, tag `entrega/zoom-local-20261211` |
+| Câmera e administração | `codex/modos-camera-configuracao`, tag `entrega/camera-administracao-20261211` |
+| Retorno anterior à entrega atual | `rollback/antes-modos-camera-20261211` → `e283748` |
+| Retorno anterior ao zoom | `rollback/antes-zoom-20261211` → `9fa4d44` |
+
+Para desfazer somente a entrega atual:
+
+```bash
+cd /srv/baborace
+bash deploy/revert-camera-admin.sh
+```
+
+O script guarda temporariamente os ajustes locais de Compose/seed, faz o revert,
+reaplica os ajustes e reconstrói os serviços. Recusa outros trabalhos pendentes.
+`--sem-reiniciar` executa somente a parte Git, para conferência em clone isolado.
+As tabelas adicionais permanecem preservadas no banco, sem uso na versão antiga.
+A reconstrução é necessária para restaurar também as imagens Docker. Recarregue
+os jogos; reiniciar o WebSocket encerra as conexões e libera os carrinhos.
+O botão 100% restaura apenas a escala. O botão Restaurar padrão no painel só
+preenche o formulário e precisa ser seguido de Salvar configurações.
+
+Havia alterações locais anteriores: `container_name: baborace-publico-web` em
+`compose.yaml`, nomes abreviados de Victor/Victoria em `deploy/seed.sql` e o arquivo
+`compose.yaml.bak-20261028-171453`. Elas continuam preservadas e fora do commit.
+As cópias anteriores, o diff preexistente e o backup do banco estão em
+`runtime/antes-modos-camera-20261211/`; arquivos com segredos têm permissão 600.
+Não versionar `.env`, configuração SMTP, backups ou tokens.
+
+## Infraestrutura
+
+Projeto Compose: `baborace-test`. Volume persistente: `baborace-test_database`.
 
 | Serviço | Implementação | Acesso |
 | --- | --- | --- |
-| `web` | PHP 8.4 e Apache com mysqli | `127.0.0.1:18096` |
-| `db` | MariaDB 11, banco `baboracex` | Rede interna do Compose |
-| `websocket` | Node.js 22, ws e mysql2 | Porta interna 9980 |
+| web | PHP 8.4 / Apache / mysqli / msmtp | `127.0.0.1:18096` |
+| db | MariaDB 11, banco baboracex | Somente rede interna |
+| websocket | Node 22, ws 8.23.2 e mysql2 | Porta interna 9980 |
 
-O Apache do host encaminha `/baborace/` para o serviço web. A configuração está
-ativada em `/etc/apache2/conf-enabled/baborace.conf`, com origem versionada em
-`deploy/apache-host.conf`. O WebSocket usa `/baborace/ws` no mesmo domínio,
-inclusive por HTTPS. O endereço local é `http://127.0.0.1:18096/baborace/`.
+`ws` foi atualizado para corrigir a vulnerabilidade de esgotamento de memória no
+tratamento de mensagens pong; o audit da árvore final não apontou vulnerabilidades.
 
-As credenciais estão somente no `.env` local, ignorado pelo Git, com permissão
-600. O banco usa o volume persistente `baborace-test_database`. O seed é aplicado
-somente na criação de um volume vazio e contém os seis carrinhos do projeto.
-`runtime/` também é ignorado pelo Git e contém capturas dos testes.
+O Apache do host encaminha `/baborace/`, inclusive `/baborace/ws`, ao container.
+Configuração ativa: `/etc/apache2/conf-enabled/baborace.conf`; modelo versionado:
+`deploy/apache-host.conf`. Não houve alteração no Apache do host nesta entrega.
+O agente tem acesso ao Docker, mas não a sudo sem senha.
 
-O HTML, o PHP e as imagens são montados diretamente do checkout; mudanças nesses
-arquivos entram em vigor ao recarregar a página. Alterações no servidor WebSocket
-ou nas imagens Docker exigem reconstruir o serviço correspondente. A inicialização
-do WebSocket libera os carrinhos no banco e interrompe sessões anteriores.
+HTML, PHP e imagens são montados do checkout, somente para leitura. Alterações
+nesses arquivos entram em vigor ao recarregar. Dockerfiles, DDL e WebSocket são
+copiados para as imagens e exigem reconstrução. A inicialização do web executa
+as migrações antes de iniciar o Apache; falha de DDL impede a inicialização.
 
-Comandos de operação a partir de `/srv/baborace`:
+O SMTP usa o `/etc/msmtprc` já existente neste host, montado somente para leitura.
+O orch3 em `/var/www/html/orch3` foi consultado para entender o fluxo de login;
+não foi alterado. Credenciais e outros administradores do orch3 não foram
+copiados para o repositório nem adicionados ao BaboRace.
 
 ```bash
 docker compose ps
 docker compose logs --tail 50 web websocket
+docker compose exec -T web php /var/www/baborace/php/migrar.php
 ```
 
-Para preparar outro ambiente, use `bash deploy/prepare.sh`. Para instalar a rota
-no Apache deste host, use `sudo bash deploy/publish-apache.sh`; ela já está
-instalada. Nesta sessão o agente teve acesso ao Docker, mas não a sudo sem senha.
-O comando `docker compose down -v` remove os dados persistentes e não deve ser
-usado para uma reinicialização comum.
+Não use `docker compose down -v` neste projeto: isso remove o banco persistente.
+A instalação do zero, variáveis de ambiente e configuração SMTP estão no README.
 
-## Correções entregues
+## Autenticação, configuração e DDL
 
-- **Execução e publicação:** Compose, imagens Docker, seed isolado e proxy Apache.
-  As rotas publicadas cobrem o jogo, suas imagens e os endpoints necessários;
-  arquivos administrativos antigos, SQL e credenciais não são publicados.
-- **Integração:** conexão PHP configurada por ambiente, redirecionamentos relativos,
-  cookies de sessão e WebSocket no mesmo domínio. O servidor valida a sessão antes
-  de retransmitir posições e libera o carrinho ao encerrar a conexão.
-- **Fantasias:** o início da animação aguarda o carregamento e a decodificação das
-  imagens. A ordem das fantasias não depende da ordem dos downloads, e posições
-  recebidas durante o carregamento são preservadas. Falhas exibem uma mensagem com
-  nova tentativa e liberam o carrinho.
-- **Tabuleiro:** `#area_jogo` controla a rolagem, considerando o espaço ocupado
-  pelo editor. A câmera respeita os limites do mapa; o redimensionamento não
-  reposiciona o tabuleiro arbitrariamente. Em janelas estreitas o editor fica
-  abaixo do jogo. O mapa continua com 3000 por 3000 pixels e pode ser percorrido
-  pelas barras de rolagem.
-- **Zoom local:** botões −, + e 100%, com escala de 25% a 200% em passos de 25%.
-  Somente `#principal` recebe a transformação visual. `#superficie_jogo` representa
-  o tamanho escalado e inclui meia tela de margem externa, permitindo centralizar
-  o carrinho até nos cantos. A câmera acompanha `controle.central`, definido pelo
-  usuário daquela página. Zoom e câmera não são enviados pelo WebSocket nem
-  compartilhados entre abas. Coordenadas, dimensões da simulação e colisões
-  permanecem nas unidades originais. O zoom reinicia em 100% em uma nova página.
-- **Programação:** blocos dimensionados pela área efetiva do editor, inserção e
-  edição por teclado corrigidas, campos numéricos validados e proteção contra
-  execução duplicada por Enter rápido. Ajuda e saída funcionam pelo teclado.
+Não existe cadastro público. `BABORACE_ADMIN_EMAILS` cria somente contas ausentes;
+não reativa contas revogadas nem modifica perfis existentes. Para manutenção pelo
+operador do servidor, `php/admin_cli.php autorizar|revogar EMAIL` altera o acesso
+e invalida sessões e links anteriores. Exemplo de comando está no README.
 
-Arquivos principais para continuar o trabalho:
+Links têm 32 bytes aleatórios, hash SHA-256 no banco e prazo de 30 minutos. GET e
+HEAD não os consomem; o usuário confirma por POST com CSRF. O token usa fragmento
+na URL e é retirado da barra de endereços pelo JavaScript. Confirmação é atômica e
+rejeita uso repetido. Falhas de entrega invalidam o token e geram auditoria.
+
+A sessão administrativa é separada da sessão do jogo, com HttpOnly, SameSite=Lax
+e Secure no HTTPS. Perfis, atividade e versão da sessão são conferidos no banco.
+Expiração por inatividade: uma hora; prazo absoluto: oito horas. Pedidos de link
+são limitados por e-mail e IP, com resposta genérica para e-mails desconhecidos.
+As gravações usam CSRF e revisão para evitar sobrescrever uma edição concorrente.
+
+DDL base: `deploy/seed.sql`, aplicado pelo MariaDB somente no volume vazio.
+DDL adicional: `sql/migrations/001_admin_camera.sql`, aplicado por `php/migrar.php`.
+O migrador usa lock e registra versão/checksum em `schema_migrations`. A migração
+cria `admin_usuarios`, `admin_magic_tokens`, `admin_limites`, `admin_eventos` e
+`configuracoes_camera`. Reaplicar não sobrescreve os valores existentes.
+Para próximas mudanças, crie uma nova migração; não edite a 001 já instalada.
+
+## Arquivos para continuidade
 
 | Arquivo | Responsabilidade |
 | --- | --- |
-| `html/game.php` | Layout, controles de zoom, inicialização, teclado e redimensionamento |
-| `html/objetos.js` | Fantasias, posições, limites dos objetos, escala visual e câmera |
-| `html/mod_bloco.js` | Editor, blocos e execução dos comandos |
-| `html/usuarios.js` e `html/websocketa.js` | Sessão e comunicação do navegador |
-| `php/conexao.php` e endpoints em `php/` | Banco, login e dados do jogo |
-| `server/websocket.cjs` | Comunicação entre jogadores e encerramento das sessões |
-| `compose.yaml` e `deploy/` | Ambiente de execução e publicação |
+| `html/game.php`, `html/objetos.js`, `html/configuracao_camera.js` | Câmera, zoom, carregamento da configuração e layout |
+| `html/admin*.php`, `html/admin.js`, `html/admin.css` | Login, confirmação e painel |
+| `php/admin.php`, `php/admin_cli.php` | Sessão, autorização, tokens, envio e administração pelo operador |
+| `html/configuracoes.php`, `php/configuracao.php` | Leitura pública dos flags e validação no servidor |
+| `php/migrar.php`, `sql/migrations/` | Instalação e atualização do esquema |
+| `compose.yaml`, `deploy/` | Containers, SMTP e preparação |
+| `server/websocket.cjs` | Sincronização dos jogadores; origem autorizada inclui BABORACE_PUBLIC_URL |
 
-## Validação realizada
+O backoffice legado em `php/autophp/` não tem autenticação adequada, não está
+publicado e não deve ser exposto. O novo painel cobre as configurações da câmera.
 
-As quatro suítes passaram em 11 de dezembro de 2026, usando Chrome e Playwright.
-`smoke.cjs` e `zoom.cjs` passaram pelo endereço público; `enquadramento.cjs` e
-`carregamento.cjs` passaram pelo endereço local.
+## Verificação e testes
 
-- `testes/smoke.cjs`: entrada de dois jogadores, imagens, execução de comandos,
-  sincronização das posições, recarga, saída e liberação dos carrinhos. Também
-  verifica bloqueio de arquivos privados e entrada inválida na busca de usuário.
-- `testes/carregamento.cjs`: imagens com atrasos de 3,5 a 5,5 segundos, downloads
-  fora de ordem, preservação da posição e recuperação após falha de imagem.
-- `testes/enquadramento.cjs`: quatro cantos e centro do mapa, rolagem manual,
-  redimensionamento, separação do editor, colisão com a parede esquerda, comandos
-  básicos, repetição, edição por teclado, entrada inválida, ajuda e saída.
-- `testes/zoom.cjs`: escala de paredes e carrinhos, painéis fixos, centralização
-  nos quatro cantos e no centro em oito tamanhos de janela, retorno a 100%,
-  controles pelo teclado, colisões em escalas diferentes e independência entre
-  zoom e câmera de dois jogadores em abas do mesmo navegador. A execução pública
-  incluiu barras de rolagem visíveis. As colisões tiveram resultados idênticos em
-  25%, 100% e 200%.
+Em 11/12/2026, as seis suítes passaram no ambiente isolado criado do zero.
+`smoke.cjs` e `camera.cjs` passaram também pela URL pública após a publicação.
+No HTTPS, foram verificados o cookie administrativo Secure/HttpOnly/SameSite,
+o bloqueio de gravações anônimas e a ausência de acesso HTTP aos arquivos privados.
+Os três serviços ficaram saudáveis, a migração foi reaplicada sem alterações e
+o banco público contém somente o administrador autorizado e os seis carrinhos.
+Sintaxe PHP/JavaScript/shell, `git diff --check` e `npm audit` passaram.
 
-O teste de enquadramento da entrega anterior passou também pelo endereço público,
-nas resoluções
-1366×768, 1920×1080, 1024×768, 800×600, 390×844, 320×568, 844×390 e 3840×2160.
-As capturas estão em `runtime/enquadramento-*.png` neste servidor.
-As capturas do zoom estão em `runtime/zoom-jogador-1.png`,
-`runtime/zoom-jogador-2.png` e `runtime/zoom-celular.png`.
-
-As verificações de sintaxe dos arquivos PHP/JavaScript alterados e
-`git diff --check` passaram.
-
-Para reproduzir no ambiente atual:
+Com Playwright instalado em `runtime/browser`, execute:
 
 ```bash
-cd /srv/baborace
 npm install --prefix runtime/browser --no-audit --no-fund playwright@1.56.1
-NODE_PATH=/srv/baborace/runtime/browser/node_modules BABORACE_TEST_PLAYERS=babolina2,babolina3 node testes/smoke.cjs
-NODE_PATH=/srv/baborace/runtime/browser/node_modules BABORACE_TEST_PLAYER=babolina node testes/carregamento.cjs
-NODE_PATH=/srv/baborace/runtime/browser/node_modules BABORACE_TEST_PLAYER=babolina4 node testes/enquadramento.cjs
-NODE_PATH=/srv/baborace/runtime/browser/node_modules node testes/zoom.cjs
+bash testes/administracao.sh
 ```
 
-Esses comandos usam Playwright em `runtime/browser/` e o Chrome
-em `/opt/google/chrome/chrome`. Em outro ambiente, instale Playwright e ajuste
-`NODE_PATH` e `CHROME_PATH`. Os testes recusam iniciar se os carrinhos escolhidos
-estiverem ocupados. Escolha carrinhos livres e execute as suítes em sequência.
+O script cria um projeto `baborace-admin-test-*`, banco vazio e SMTP de captura
+nas portas locais 18106/18107. Não usa dados nem SMTP de produção. Testa instalação,
+login, perfil comum, CSRF, links expirados/usados, logout, revogação, falha de envio,
+limites, persistência e idempotência do DDL. Depois executa todas as suítes do jogo.
+O trap remove somente os containers, volume e arquivos temporários desse projeto.
 
-## Limitações e continuidade
+| Suíte | Cobertura |
+| --- | --- |
+| `administracao.cjs` | Banco vazio, autorização, fluxo de e-mail e configurações |
+| `camera.cjs` | Quatro combinações, oito telas, quatro escalas, margens e bordas |
+| `zoom.cjs` | Controles, centro absoluto, física idêntica e independência entre abas |
+| `smoke.cjs` | Dois jogadores, comandos, sincronização, saída e arquivos privados |
+| `enquadramento.cjs` | Oito telas, editor, colisões, teclado e comandos |
+| `carregamento.cjs` | Imagens lentas/fora de ordem, falhas e recuperação |
 
-O comando condicional `se` já não tinha implementação no código original. A
-inserção agora informa que o comando está indisponível, tanto pelo mouse quanto
-pelo teclado. Implementá-lo permanece um trabalho separado.
+As suítes do jogo aceitam `BABORACE_TEST_URL`; selecione carrinhos livres com
+`BABORACE_TEST_PLAYER` ou `BABORACE_TEST_PLAYERS`. Elas recusam carrinhos ocupados.
+`NODE_PATH` e `CHROME_PATH` permitem ajustar Playwright e Chrome. O teste isolado
+usa o endereço local 18106 e o administrador fictício `admin@example.test`.
 
-A rolagem manual permite inspecionar o mapa; o próximo movimento do carrinho,
-ajuste de zoom ou redimensionamento volta a centralizar a câmera no carrinho local.
+Capturas e logs de execução ficam em `runtime/`, fora do Git. E-mails reais não
+foram disparados pelo agente; o teste de fluxo usa somente SMTP de captura.
+A entrega na caixa postal real precisa ser observada no pedido de acesso do usuário.
+A conexão SMTP/TLS foi conferida pelo usuário `www-data` do container usando
+`msmtp --serverinfo`, sem envio de mensagem.
 
-O usuário relatou primeiro um erro no carregamento das fantasias e depois parte
-do tabuleiro escondida à esquerda. Ambos foram corrigidos e cobertos pelos testes
-descritos acima. Ainda cabe confirmar a experiência no navegador do usuário; se
-houver novo relato, reproduzir o tamanho da janela, o carrinho e a sequência de
-comandos antes de alterar a câmera novamente.
+## Limitações conhecidas
+
+O comando condicional `se` continua indisponível, como na entrega anterior.
+As configurações globais entram em vigor ao recarregar cada jogo. Se o mapa for
+menor que a área visível, sobra espaço à direita/embaixo; ele continua alinhado ao
+topo/esquerda no modo preso às bordas. No modo de centro absoluto, espaço externo
+ao mapa é intencional. O zoom não altera o tamanho dos painéis de programação.

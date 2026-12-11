@@ -23,7 +23,8 @@ os resultados dos testes e as limitações conhecidas para continuar o trabalho.
 
 O ambiente usa Docker Compose, PHP/Apache, MariaDB e um serviço WebSocket.
 O banco fica em um volume exclusivo, inicializado com os seis carrinhos do projeto.
-As credenciais locais são geradas em `.env`, fora do Git.
+As credenciais locais ficam em `.env`, fora do Git. Antes da primeira execução,
+configure o envio de e-mail e o administrador conforme a seção de instalação.
 
 ```bash
 cd /srv/baborace
@@ -52,14 +53,88 @@ todas as bordas do mapa; o acompanhamento automático respeita os limites dessa
 
 Os controles **−**, **+** e **100%**, no canto superior direito da área do jogo,
 ajustam apenas o labirinto entre 25% e 200%, em passos de 25%. O carrinho do
-usuário daquela tela fica no centro ao mover-se, mudar o zoom ou redimensionar a
-janela. Os painéis de programação mantêm o tamanho, e cada tela tem seu próprio
-zoom. O botão **100%** restaura a escala original e centraliza novamente no
-carrinho. Uma nova página começa em 100%.
+usuário daquela tela permanece visível ao mover-se, mudar o zoom ou redimensionar
+a janela. Os painéis de programação mantêm o tamanho, e cada tela tem seu próprio
+zoom. O botão **100%** restaura a escala original. Uma nova página começa em 100%.
 
-Perto das bordas, a margem externa ao mapa permite manter o carrinho no centro.
-A rolagem manual continua disponível para explorar; o acompanhamento retorna
-quando o carrinho se move ou um controle de zoom é acionado.
+O padrão acompanha o carrinho até atingir uma borda do mapa, mostrando o máximo
+do labirinto. Se o mapa couber inteiro em um eixo, fica alinhado ao início desse
+eixo (esquerda ou topo). O espaço restante à direita ou embaixo é inevitável.
+A rolagem manual continua disponível; o acompanhamento retorna quando o carrinho
+se move, o zoom muda ou a janela é redimensionada.
+
+## Administração e modos da câmera
+
+Abra [a administração](https://host.simserv.com.br/baborace/html/admin.php), também
+disponível na página de escolha dos carrinhos. Neste servidor, somente
+`vpmammana@gmail.com` está autorizado. Solicite o link por e-mail, abra-o e confirme
+a entrada. Ele vale por 30 minutos e permite uma única entrada. Não há senha nem
+cadastro público de administradores; escolher um carrinho não concede acesso.
+
+O painel permite combinar duas opções:
+
+| Opção | Valores e comportamento |
+| --- | --- |
+| Movimento da câmera | **Acompanhar o carrinho** ou **Rolar ao chegar à margem**. No segundo modo, o carrinho se move dentro da tela e o mapa começa a rolar ao alcançar a faixa configurada. |
+| Prioridade do enquadramento | **Prender o labirinto às bordas** ou **Manter o carrinho sempre no centro**. A prioridade do carrinho permite espaço externo ao mapa e prevalece sobre o movimento por margem. |
+| Margens horizontal e vertical | De 0% a 40% da largura e altura visíveis da área do jogo. Padrão: 10% em cada eixo. O carrinho só entra na faixa ao atingir o limite do mapa; em telas muito pequenas a faixa diminui para caber o carrinho inteiro. |
+
+**Salvar configurações** grava os valores no banco. Recarregue as páginas do jogo
+para aplicar. **Restaurar padrão** preenche o formulário; é preciso salvar para
+efetivar. As opções são globais, mas cada tela acompanha apenas o próprio carrinho.
+O zoom continua independente entre jogadores.
+
+## Instalar do zero e atualizar o DDL
+
+Requisitos: Docker com Compose, Python 3 e um servidor SMTP. Os testes usam
+`!override` no Compose, validado aqui na versão 2.29.7. O jogo usa o caminho
+`/baborace/`.
+
+1. Clone o repositório e entre no diretório. Execute `bash deploy/prepare.sh` uma
+   primeira vez para gerar senhas aleatórias em `.env`; o script para com uma
+   orientação se o SMTP ainda não estiver configurado.
+2. Use [deploy/msmtprc.example](deploy/msmtprc.example) como modelo para
+   `runtime/msmtprc`, preenchendo o servidor, remetente e credencial SMTP. O arquivo
+   deve ser legível pelo usuário `www-data` do container (UID/GID 33), sem acesso
+   público: proprietário `root`, grupo 33, permissão 640 são uma opção.
+3. Edite `.env`: configure `BABORACE_PUBLIC_URL`, `BABORACE_MAIL_FROM`,
+   `BABORACE_ADMIN_EMAILS` e `BABORACE_MSMTP_CONFIG`. O caminho SMTP pode ser
+   absoluto ou relativo ao repositório. [.env.example](.env.example) documenta as
+   variáveis. Mantenha `.env` com permissão 600 e as credenciais fora do Git.
+4. Execute `bash deploy/prepare.sh` novamente. Para uso apenas local, defina
+   `BABORACE_PUBLIC_URL=http://127.0.0.1:18096/baborace`; para publicação, use a URL
+   HTTPS e configure o proxy Apache.
+
+O DDL de instalação é composto por [deploy/seed.sql](deploy/seed.sql), que cria as
+seis tabelas e os carrinhos originais em um volume vazio, e pelas migrações em
+[sql/migrations](sql/migrations). O serviço web executa `php/migrar.php` antes de
+iniciar o Apache, tanto na instalação quanto nas atualizações. A migração 001 cria
+usuários administrativos, links, limites de solicitações, auditoria e configurações.
+`schema_migrations` registra a versão e o SHA-256 de cada arquivo aplicado. Não
+altere migrações já aplicadas: acrescente um novo arquivo numerado. O DDL é
+reexecutável e não apaga configurações nem dados dos jogadores.
+
+Os e-mails em `BABORACE_ADMIN_EMAILS` só criam contas ausentes no primeiro acesso
+do migrador. Reiniciar não reativa contas revogadas nem promove contas existentes.
+Para manutenção explícita pelo operador do servidor:
+
+```bash
+docker compose exec -T web php /var/www/baborace/php/migrar.php
+docker compose exec -T web php /var/www/baborace/php/admin_cli.php autorizar email@example.com
+docker compose exec -T web php /var/www/baborace/php/admin_cli.php revogar email@example.com
+```
+
+Autorizar ou revogar invalida sessões e links anteriores daquela conta. A sessão
+administrativa expira após uma hora de inatividade ou oito horas desde a entrada.
+Toda gravação exige sessão administrativa ativa e proteção CSRF. GET/HEAD não
+consomem links; o token vai no fragmento da URL, fora dos logs HTTP, e somente seu
+hash fica no banco. O envio aceita até três pedidos por e-mail em dez minutos.
+
+Neste servidor, o container lê `/etc/msmtprc` somente para leitura, usando o SMTP
+já configurado para o orch3. O orch3 e sua lista de administradores não são alterados.
+Falhas de envio ficam em `admin_eventos` com `evento = 'link_solicitado'` e
+`sucesso = 0`, além dos logs do serviço. A tela de solicitação apresenta a mesma
+resposta para e-mails autorizados e desconhecidos.
 
 ```bash
 docker compose ps
@@ -90,11 +165,49 @@ npm install --prefix runtime/browser --no-audit --no-fund playwright@1.56.1
 NODE_PATH=/srv/baborace/runtime/browser/node_modules node testes/zoom.cjs
 ```
 
-## Reverter a mudança de zoom
+`testes/camera.cjs` verifica as quatro combinações dos modos, margens em cada
+direção, oito janelas, quatro escalas, bordas e mapas menores que a área visível.
+Aceita `BABORACE_TEST_PLAYER` e `BABORACE_TEST_URL`.
+
+Para validar **instalação do zero, administração e todas as regressões do jogo**:
+
+```bash
+bash testes/administracao.sh
+```
+
+O script requer Playwright no `NODE_PATH` e Chrome no `CHROME_PATH` (padrão
+`/opt/google/chrome/chrome`). Usa as portas locais 18106 e 18107, um projeto Compose
+exclusivo, banco vazio e SMTP de captura que não envia mensagens reais. Valida
+perfis, CSRF, login, expiração, uso único, logout, revogação, falha de envio,
+limites de pedidos, persistência e reaplicação do DDL; depois executa as cinco
+suítes do jogo. Ao terminar, remove somente seu ambiente e volume de teste.
+
+## Reverter os modos da câmera e a administração
+
+A entrega fica no branch `codex/modos-camera-configuracao`, na tag
+`entrega/camera-administracao-20261211`. A versão anterior, com zoom local, está
+marcada por `rollback/antes-modos-camera-20261211`. Para voltar:
+
+```bash
+bash deploy/revert-camera-admin.sh
+```
+
+O script cria um commit de reversão e reconstrói os serviços. Preserva os ajustes
+locais de `compose.yaml` e `deploy/seed.sql` usando um stash temporário; interrompe
+se houver outros trabalhos pendentes. A opção `--sem-reiniciar` permite reverter
+somente o código. Em um checkout limpo, o equivalente é
+`git revert entrega/camera-administracao-20261211`, seguido da reconstrução Docker.
+
+Recarregue o jogo depois. As tabelas novas permanecem no banco para preservar os
+dados, mas deixam de ser usadas pela versão anterior. Não remova o volume.
+O serviço WebSocket reinicia e jogadores conectados precisam entrar novamente.
+
+## Histórico: reverter a mudança original de zoom
 
 A versão anterior está marcada por `rollback/antes-zoom-20261211`. A entrega do
 zoom fica em um único commit, marcado por `entrega/zoom-local-20261211`, no branch
-`codex/zoom-local-do-labirinto`. Para desfazer somente essa entrega no branch atual:
+`codex/zoom-local-do-labirinto`. Depois de desfazer a entrega de administração e
+modos da câmera, também é possível desfazer o zoom:
 
 ```bash
 git revert entrega/zoom-local-20261211

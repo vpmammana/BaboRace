@@ -1,0 +1,19 @@
+* { box-sizing: border-box; }
+body { margin: 0; padding: 24px 16px; background: #edf1f8; color: #18234d; font: 16px/1.5 system-ui, sans-serif; }
+main { max-width: 680px; margin: 24px auto; padding: 28px; background: white; border: 1px solid #c9d3e7; border-radius: 12px; }
+.marca { font-weight: 700; color: #31538f; }
+h1 { font-size: 1.6rem; line-height: 1.2; }
+label { display: block; margin-top: 16px; font-weight: 600; }
+input, select { width: 100%; padding: 10px; border: 1px solid #8a98b0; border-radius: 5px; font: inherit; background: white; }
+input[type=hidden] { display: none; }
+fieldset { margin: 24px 0; border: 1px solid #c9d3e7; border-radius: 8px; }
+fieldset p, #descricao_limite { font-size: .9rem; }
+button { margin-top: 20px; padding: 11px 18px; border: 1px solid #214786; border-radius: 6px; color: white; background: #214786; font: inherit; cursor: pointer; }
+button:disabled { opacity: .5; cursor: wait; }
+button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid #edac0d; outline-offset: 2px; }
+.secundario, #camera_padrao { background: white; color: #214786; }
+.botoes { display: flex; flex-wrap: wrap; gap: 12px; }
+.mensagem { padding: 12px; border: 1px solid #7596bc; border-radius: 6px; background: #e9f2fc; }
+[role=alert] { color: #8d2020; }
+a { color: #214786; }
+@media (max-width: 480px) { main { padding: 20px 16px; margin: 0 auto; } }

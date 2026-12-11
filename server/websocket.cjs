@@ -19,9 +19,11 @@ const server = http.createServer(async (request, response) => {
   } catch { response.writeHead(503).end(); }
 });
 const sockets = new WebSocketServer({ noServer: true, maxPayload: 2048 });
+const publicOrigin = new URL(process.env.BABORACE_PUBLIC_URL || 'https://host.simserv.com.br/baborace').origin;
 
 server.on('upgrade', (request, socket, head) => {
   const allowedOrigins = new Set([
+    publicOrigin,
     'https://host.simserv.com.br', 'http://host.simserv.com.br',
     'http://127.0.0.1:18096', 'http://localhost:18096',
   ]);

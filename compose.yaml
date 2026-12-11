@@ -28,6 +28,7 @@ services:
       BABORACE_DB_NAME: baboracex
       BABORACE_DB_USER: baborace
       BABORACE_DB_PASSWORD: ${BABORACE_DB_PASSWORD}
+      BABORACE_PUBLIC_URL: ${BABORACE_PUBLIC_URL:-https://host.simserv.com.br/baborace}
     depends_on:
       db:
         condition: service_healthy
@@ -53,11 +54,20 @@ services:
       BABORACE_DB_NAME: baboracex
       BABORACE_DB_USER: baborace
       BABORACE_DB_PASSWORD: ${BABORACE_DB_PASSWORD}
+      BABORACE_PUBLIC_URL: ${BABORACE_PUBLIC_URL:-https://host.simserv.com.br/baborace}
+      BABORACE_MAIL_FROM: ${BABORACE_MAIL_FROM:-}
+      BABORACE_ADMIN_EMAILS: ${BABORACE_ADMIN_EMAILS:-}
     volumes:
       - ./html:/var/www/baborace/html:ro
       - ./php:/var/www/baborace/php:ro
       - ./fantasias:/var/www/baborace/fantasias:ro
       - ./favicon.ico:/var/www/baborace/favicon.ico:ro
+      - type: bind
+        source: ${BABORACE_MSMTP_CONFIG:-./runtime/msmtprc}
+        target: /etc/msmtprc
+        read_only: true
+        bind:
+          create_host_path: false
     depends_on:
       websocket:
         condition: service_healthy

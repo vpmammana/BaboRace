@@ -37,6 +37,8 @@ body{
   overflow: hidden;
 }
 
+#administracao { position: fixed; bottom: 12px; right: 16px; z-index: 10; padding: 8px 12px; border: 1px solid #819bc5; border-radius: 5px; background: #10204a; color: white; font: 14px sans-serif; }
+
 	</style>
 
 <body>
@@ -44,6 +46,7 @@ body{
 <div id="cabecalio">
 BaboRace - Escolha o carrinho para jogar!
 </div>
+<a id="administracao" href="./admin.php">Administração</a>
 
 
 <script>
@@ -129,6 +132,7 @@ function busca_usuarios(){
 function cria_item_menu(link, path_img, logado, nome, nome2, x, y, largura){
 //console.log("link: "+link+" path_img: "+path_img+" logado: "+ logado + "nome: "+nome+" nome2: "+nome2+" x: "+x+" y: "+y +" largura: "+largura)	
 	var elemento_a = document.createElement("a");
+	elemento_a.className = 'carrinho';
 	document.body.appendChild(elemento_a);
 	elemento_a.style.width = largura + "px";
 	elemento_a.style.overflow="hidden";

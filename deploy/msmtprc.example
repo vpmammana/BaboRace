@@ -1,0 +1,13 @@
+defaults
+auth on
+tls on
+tls_starttls on
+tls_trust_file /etc/ssl/certs/ca-certificates.crt
+timeout 15
+
+account default
+host smtp.example.com
+port 587
+from admin@example.com
+user admin@example.com
+password REPLACE_WITH_SMTP_APP_PASSWORD

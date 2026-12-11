@@ -9,6 +9,18 @@ from pathlib import Path
 with Path('.env').open('x') as config:
     config.write('BABORACE_DB_PASSWORD=' + secrets.token_hex(24) + '\n')
     config.write('BABORACE_DB_ROOT_PASSWORD=' + secrets.token_hex(24) + '\n')
+    config.write('BABORACE_PUBLIC_URL=https://host.simserv.com.br/baborace\n')
+    config.write('BABORACE_MAIL_FROM=\nBABORACE_ADMIN_EMAILS=\n')
+    config.write('BABORACE_MSMTP_CONFIG=./runtime/msmtprc\n')
 PY
 fi
+mkdir -p runtime
+/usr/bin/python3 - <<'PY'
+import os
+from pathlib import Path
+values = dict(line.split('=', 1) for line in Path('.env').read_text().splitlines() if '=' in line and not line.lstrip().startswith('#'))
+path = Path(os.environ.get('BABORACE_MSMTP_CONFIG', values.get('BABORACE_MSMTP_CONFIG', './runtime/msmtprc')).strip('"\''))
+if not path.is_file():
+    raise SystemExit('Configure BABORACE_MSMTP_CONFIG em .env com um arquivo SMTP existente. Modelo: deploy/msmtprc.example. Defina também BABORACE_MAIL_FROM e BABORACE_ADMIN_EMAILS; não versione credenciais.')
+PY
 docker compose up -d --build --wait --wait-timeout 180

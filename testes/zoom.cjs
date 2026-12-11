@@ -28,6 +28,8 @@ async function main() {
     page.on('dialog', async dialog => { errors.push(dialog.message()); await dialog.dismiss(); });
     await page.goto(`${base}/html/game.php?usuario=${encodeURIComponent(nicknames[index])}`);
     await ready(page);
+    // This suite exercises the always-centered option; bounded modes have their own suite.
+    await page.evaluate(() => window.controle.palco.define_configuracao_camera({ movimento: 'acompanhar', limite: 'carrinho' }));
     return page;
   }
   async function ready(page) {

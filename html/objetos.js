@@ -368,15 +368,34 @@ constructor (div, movel_central, controle) {
 	
 	this.tabuleiro = div;
 	this.central = movel_central;
-	this.borda_scroll_x = 5; // percentual da tela proibida para o movel ficar (e portanto eh preciso fazer scroll)
-	this.borda_scroll_y = 5;
-	this.viewport = div.parentElement;
+	this.superficie = div.parentElement;
+	this.viewport = div.closest('#area_jogo');
+	this.zoom = 1;
+	this.zoom_minimo = 0.25;
+	this.zoom_maximo = 2;
 	this.controle = controle;
 	this.cenario_json = null;
-	
+	this.redimensiona();
 }
 
+redimensiona() {
+    // A margem de meia tela permite centralizar o carrinho até nas bordas do mapa.
+    this.margem_x = this.viewport.clientWidth / 2;
+    this.margem_y = this.viewport.clientHeight / 2;
+    this.superficie.style.width = (this.tabuleiro.clientWidth * this.zoom + 2 * this.margem_x) + 'px';
+    this.superficie.style.height = (this.tabuleiro.clientHeight * this.zoom + 2 * this.margem_y) + 'px';
+    this.tabuleiro.style.left = this.margem_x + 'px';
+    this.tabuleiro.style.top = this.margem_y + 'px';
+    // A escala é só visual: o mapa e as colisões continuam nas coordenadas originais.
+    this.tabuleiro.style.transform = 'scale(' + this.zoom + ')';
+}
 
+define_zoom(valor) {
+    if (!Number.isFinite(valor)) return;
+    this.zoom = Math.max(this.zoom_minimo, Math.min(this.zoom_maximo, valor));
+    this.redimensiona();
+    if (this.central?.fantasia_pronta()) this.controle.correcao_de_palco();
+}
 
 carrega_objetos_cenario(){ // carrega os objetos do cenario a partir do json que foi lido no servidor. Estes objetos nao serao animados (serao fixos)
 const carregando = [];
@@ -430,16 +449,8 @@ corrige_palco(x, y) {
     imagem.style.top = y + "px";
 
     const area = this.viewport;
-    const margemX = Math.min(48, area.clientWidth * this.borda_scroll_x / 100, Math.max(0, (area.clientWidth - imagem.width) / 2));
-    const margemY = Math.min(48, area.clientHeight * this.borda_scroll_y / 100, Math.max(0, (area.clientHeight - imagem.height) / 2));
-    const esquerda = this.tabuleiro.offsetLeft + x;
-    const topo = this.tabuleiro.offsetTop + y;
-    let rolagemX = area.scrollLeft;
-    let rolagemY = area.scrollTop;
-    if (esquerda < rolagemX + margemX) rolagemX = esquerda - margemX;
-    else if (esquerda + imagem.width > rolagemX + area.clientWidth - margemX) rolagemX = esquerda + imagem.width + margemX - area.clientWidth;
-    if (topo < rolagemY + margemY) rolagemY = topo - margemY;
-    else if (topo + imagem.height > rolagemY + area.clientHeight - margemY) rolagemY = topo + imagem.height + margemY - area.clientHeight;
+    const rolagemX = this.margem_x + (x + imagem.width / 2) * this.zoom - area.clientWidth / 2;
+    const rolagemY = this.margem_y + (y + imagem.height / 2) * this.zoom - area.clientHeight / 2;
     area.scrollLeft = Math.max(0, Math.min(rolagemX, area.scrollWidth - area.clientWidth));
     area.scrollTop = Math.max(0, Math.min(rolagemY, area.scrollHeight - area.clientHeight));
 

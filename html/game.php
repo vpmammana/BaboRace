@@ -48,11 +48,20 @@ input[type="text"] { font-size: 1em; line-height: 1em; padding: 0; border: 1px s
 #contem { position: absolute; top: var(--altura-barra); right: 0; bottom: 0; width: var(--largura-programa); background: #18234d; border-left: 1px solid #8a92ad; z-index: 100; }
 #programa { position: absolute; inset: 0 0 48px; width: 100%; height: calc(100% - 48px); border: 1px solid black; overflow: auto; }
 #creditos { position: absolute; bottom: 0; left: 8px; right: 8px; height: 44px; color: white; font: 11px/14px sans-serif; }
-#area_jogo { position: absolute; top: var(--altura-barra); left: 0; right: var(--largura-programa); bottom: 0; overflow: auto; overscroll-behavior: contain; overflow-anchor: none; }
-#principal { position: relative; width: 3000px; height: 3000px; margin: 0 auto; padding: 0; overflow: hidden; background: #10388d; }
+#jogo { position: absolute; top: var(--altura-barra); left: 0; right: var(--largura-programa); bottom: 0; }
+#area_jogo { position: absolute; inset: 0; overflow: auto; overscroll-behavior: contain; overflow-anchor: none; background: #10204a; }
+#superficie_jogo { position: relative; overflow: hidden; }
+#principal { position: absolute; width: 3000px; height: 3000px; margin: 0; padding: 0; overflow: hidden; background: #10388d; transform-origin: 0 0; }
+#controles_zoom { position: absolute; top: 12px; right: 20px; z-index: 10; display: flex; align-items: center; gap: 4px; padding: 5px; border: 1px solid #879cc6; border-radius: 8px; background: #10204a; color: white; font: 14px sans-serif; }
+#controles_zoom button { min-width: 36px; min-height: 36px; border: 1px solid #879cc6; border-radius: 4px; background: #243f75; color: white; font: inherit; cursor: pointer; }
+#controles_zoom button:hover:not(:disabled) { background: #365a9d; }
+#controles_zoom button:focus-visible { outline: 3px solid yellow; outline-offset: 2px; }
+#controles_zoom button:disabled { opacity: 0.45; cursor: default; }
+#nivel_zoom { min-width: 46px; text-align: center; font-variant-numeric: tabular-nums; }
+#zoom_restaurar { margin-left: 4px; padding: 0 8px; }
 @media (max-width: 800px) {
     #contem { top: auto; left: 0; width: auto; height: var(--altura-programa); border-left: 0; border-top: 1px solid #8a92ad; }
-    #area_jogo { right: 0; bottom: var(--altura-programa); }
+    #jogo { right: 0; bottom: var(--altura-programa); }
 }
 </style>
 
@@ -71,7 +80,7 @@ input[type="text"] { font-size: 1em; line-height: 1em; padding: 0; border: 1px s
         <img id="seta" src="../php/imagens/seta_boa.png" alt="Comando selecionado">
     </div>
     <div id="acoes">
-        <input id="help" type="button" value="Ajuda" onclick="alert('Clique nos comandos para montar o programa. A e D selecionam comandos; S insere. As setas movem o ponto de inserção; seta à direita edita o bloco e seta à esquerda sai dele. Delete apaga o comando seguinte. Enter executa o programa. Use as barras de rolagem da área do jogo para explorar o tabuleiro. O comando se ainda não está disponível.')">
+        <input id="help" type="button" value="Ajuda" onclick="alert('Clique nos comandos para montar o programa. A e D selecionam comandos; S insere. As setas movem o ponto de inserção; seta à direita edita o bloco e seta à esquerda sai dele. Delete apaga o comando seguinte. Enter executa o programa. Os botões + e − ajustam apenas o zoom do labirinto, centrado no seu carrinho; 100% restaura o tamanho original. Cada jogador tem seu próprio zoom. Use as barras de rolagem da área do jogo para explorar o tabuleiro. O comando se ainda não está disponível.')">
         <input id="sair" type="button" value="Sair" onclick="window.usuarios.logout(); window.open(url_retorna, '_self')">
     </div>
 </div>
@@ -79,8 +88,16 @@ input[type="text"] { font-size: 1em; line-height: 1em; padding: 0; border: 1px s
     <div id="programa" tabindex="0" aria-label="Programa do carrinho"></div>
     <div id="creditos">Autor: Victor Pellegrini Mammana<br>CEMADEN · Design: Babolina</div>
 </div>
-<div id="area_jogo" tabindex="0" role="region" aria-label="Tabuleiro do jogo">
-    <div id="principal"></div>
+<div id="jogo">
+    <div id="area_jogo" tabindex="0" role="region" aria-label="Tabuleiro do jogo">
+        <div id="superficie_jogo"><div id="principal"></div></div>
+    </div>
+    <div id="controles_zoom" role="group" aria-label="Zoom do labirinto">
+        <button id="zoom_diminuir" type="button" aria-label="Diminuir zoom do labirinto" title="Diminuir zoom do labirinto">−</button>
+        <output id="nivel_zoom" aria-live="polite" aria-atomic="true" aria-label="Zoom atual">100%</output>
+        <button id="zoom_aumentar" type="button" aria-label="Aumentar zoom do labirinto" title="Aumentar zoom do labirinto">+</button>
+        <button id="zoom_restaurar" type="button" aria-label="Restaurar zoom do labirinto para 100%" title="Restaurar 100% e centralizar no seu carrinho">100%</button>
+    </div>
 </div>
 <script>
 
@@ -471,6 +488,21 @@ await Promise.all([
 
 	window.controle.inicia_animacao();
 
+const palco = window.controle.palco;
+const diminuirZoom = document.getElementById('zoom_diminuir');
+const aumentarZoom = document.getElementById('zoom_aumentar');
+function ajusta_zoom(valor) {
+    palco.define_zoom(valor);
+    document.getElementById('nivel_zoom').textContent = Math.round(palco.zoom * 100) + '%';
+    diminuirZoom.disabled = palco.zoom <= palco.zoom_minimo;
+    aumentarZoom.disabled = palco.zoom >= palco.zoom_maximo;
+    window.controle.central.inatividade = Date.now();
+}
+diminuirZoom.addEventListener('click', () => ajusta_zoom(palco.zoom - 0.25));
+aumentarZoom.addEventListener('click', () => ajusta_zoom(palco.zoom + 0.25));
+document.getElementById('zoom_restaurar').addEventListener('click', () => ajusta_zoom(1));
+ajusta_zoom(1);
+
 var habilita_evento_programa = true;
 var habilita_evento_comandos = true;
 
@@ -621,6 +653,7 @@ const retamanho = new ResizeObserver(() => {
         window.config_comandos.parametro_de_tamanho = comandos.getBoundingClientRect().height;
         programa.style.principal.mostra();
         ajusta_tamanho_de_todos_exemplos(comandos);
+        palco.redimensiona();
         window.controle.correcao_de_palco();
     });
 });

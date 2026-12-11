@@ -50,6 +50,17 @@ estreitas, o editor aparece abaixo do jogo. As barras de rolagem permitem acessa
 todas as bordas do mapa; o acompanhamento automático respeita os limites dessa
 área. O comando condicional `se` ainda não está implementado nesta versão.
 
+Os controles **−**, **+** e **100%**, no canto superior direito da área do jogo,
+ajustam apenas o labirinto entre 25% e 200%, em passos de 25%. O carrinho do
+usuário daquela tela fica no centro ao mover-se, mudar o zoom ou redimensionar a
+janela. Os painéis de programação mantêm o tamanho, e cada tela tem seu próprio
+zoom. O botão **100%** restaura a escala original e centraliza novamente no
+carrinho. Uma nova página começa em 100%.
+
+Perto das bordas, a margem externa ao mapa permite manter o carrinho no centro.
+A rolagem manual continua disponível para explorar; o acompanhamento retorna
+quando o carrinho se move ou um controle de zoom é acionado.
+
 ```bash
 docker compose ps
 docker compose logs --tail 50 web websocket
@@ -68,6 +79,32 @@ O teste recusa iniciar quando algum desses carrinhos está ocupado.
 rolagem, colisão, comandos e edição por teclado. `testes/carregamento.cjs` verifica
 imagens lentas, falhas de download e recuperação. Ambos aceitam
 `BABORACE_TEST_PLAYER` (padrão: `babolina4`) e `BABORACE_TEST_URL`.
+
+`testes/zoom.cjs` verifica a escala visual, a centralização nas bordas, os painéis
+fixos, colisões e a independência de duas abas com jogadores diferentes. Aceita
+`BABORACE_TEST_PLAYERS` (padrão: `babolina2,babolina3`) e `BABORACE_TEST_URL`.
+Para preparar e executar no servidor atual:
+
+```bash
+npm install --prefix runtime/browser --no-audit --no-fund playwright@1.56.1
+NODE_PATH=/srv/baborace/runtime/browser/node_modules node testes/zoom.cjs
+```
+
+## Reverter a mudança de zoom
+
+A versão anterior está marcada por `rollback/antes-zoom-20261211`. A entrega do
+zoom fica em um único commit, marcado por `entrega/zoom-local-20261211`, no branch
+`codex/zoom-local-do-labirinto`. Para desfazer somente essa entrega no branch atual:
+
+```bash
+git revert entrega/zoom-local-20261211
+```
+
+Depois, recarregue as páginas do jogo. O banco e os ajustes locais de infraestrutura
+não fazem parte desse commit. **100%** restaura apenas a escala visual; o comando
+Git acima restaura também o comportamento de câmera anterior.
+
+## Retirar a publicação
 
 Para retirar apenas a publicação: `sudo a2disconf baborace`, depois
 `sudo apache2ctl configtest && sudo systemctl reload apache2`. Os dados persistem

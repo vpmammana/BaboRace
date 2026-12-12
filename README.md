@@ -44,8 +44,33 @@ porta no servidor; os arquivos administrativos antigos não são publicados.
 
 Para testar, escolha um carrinho, clique em um comando no topo, edite seu valor
 na área de programação e pressione Enter. Para testar com duas pessoas, escolha
-carrinhos diferentes. Os comandos de teclado existentes usam A/D para selecionar
-comandos, S para inserir, setas para navegar e Enter para executar.
+carrinhos diferentes. Clicar num comando seleciona esse comando na setinha da
+barra e o insere em **Inserir aqui**; pressionar S em seguida repete a mesma escolha.
+
+| Tecla | Ação |
+| --- | --- |
+| Espaço | Alterna o foco entre a seleção de comandos e a Programação. O painel ativo fica com contorno amarelo. |
+| A / D | Seleciona o comando anterior / seguinte na barra superior. |
+| S | Insere o comando selecionado no marcador atual. |
+| ↑ / ↓ | Move o marcador de inserção na Programação. |
+| → | Edita o valor do próximo bloco; no fim do contador de uma repetição, entra nela. |
+| ← | Sai da repetição para o bloco que a contém, quando o foco está no painel. |
+| Enter | Executa o programa. |
+| Delete / Backspace | Apaga o bloco depois do marcador, quando o foco está fora de um campo. |
+
+Esses atalhos também são encaminhados ao editor quando o labirinto está com foco,
+sem provocar rolagem nativa do mapa. A/D/S atuam na seleção de comandos e as setas
+na Programação. A rodinha e as barras de rolagem continuam disponíveis para
+explorar o mapa. O crescimento do programa, inclusive a aparição de sua barra de
+rolagem, não reenquadra o labirinto.
+
+Dentro dos campos, digitação, esquerda/direita, seleção e exclusão de caracteres
+continuam normais; A/D/S não inserem comandos enquanto se edita um valor. Espaço
+sai do campo para a seleção de comandos, sem adicionar espaços ao número.
+Ctrl/Alt/Meta e Tab mantêm o comportamento nativo. Em botões como zoom, Ajuda e
+Sair, Espaço e Enter continuam ativando o botão. Passar o mouse sobre um painel
+não muda o foco: use clique, Tab, Espaço ou os atalhos do editor.
+
 O tabuleiro possui uma área própria de rolagem, separada do editor. Em janelas
 estreitas, o editor aparece abaixo do jogo. As barras de rolagem permitem acessar
 todas as bordas do mapa; o acompanhamento automático respeita os limites dessa
@@ -189,6 +214,11 @@ direção, oito janelas, quatro escalas, bordas e mapas menores que a área vis�
 Inclui largura e altura cabendo separadamente e transições a um pixel do limite.
 Aceita `BABORACE_TEST_PLAYER` e `BABORACE_TEST_URL`.
 
+`testes/editor.cjs` verifica clique e setinha, inserção por S, alternância por
+Espaço, edição numérica, atalhos com o labirinto em foco, programa crescendo sem
+mover a câmera, repetições e botões. Cobre 1366×768 e 390×844, aceita as mesmas
+variáveis de jogador/endereço e não utiliza carrinhos ocupados.
+
 Para validar **instalação do zero, administração e todas as regressões do jogo**:
 
 ```bash
@@ -202,10 +232,26 @@ perfis, CSRF, login, expiração, uso único, logout, revogação, falha de envi
 limites de pedidos, persistência, atualização do esquema anterior e reaplicação do
 DDL. `camera_ao_vivo.cjs`, chamado pela suíte administrativa, verifica três jogos
 abertos, zoom independente, mensagens forjadas, revisões fora de ordem e recuperação
-de aviso perdido. Depois o script executa as cinco
+de aviso perdido. Depois o script executa as seis
 suítes do jogo. Ao terminar, remove somente seu ambiente e volume de teste.
 
+## Reverter a seleção e o teclado
+
+A entrega fica no branch `codex/teclado-e-selecao-de-blocos`, tag
+`entrega/teclado-selecao-20261212`. O ponto anterior é
+`rollback/antes-teclado-selecao-20261212` (câmera em tempo real e por eixo).
+
+```bash
+git revert entrega/teclado-selecao-20261212
+```
+
+Recarregue o jogo depois. Esta mudança afeta somente a interface, testes e
+documentação; não exige migração, reconstrução Docker nem reinício dos serviços.
+Os ajustes locais de Compose/seed e os dados do banco são preservados.
+
 ## Reverter a atualização em tempo real e o terceiro enquadramento
+
+Depois de reverter os ajustes de teclado, pode-se também desfazer a entrega anterior.
 
 A entrega fica no branch `codex/camera-tempo-real-e-eixos`, na tag
 `entrega/camera-tempo-real-eixos-20261212`. A versão anterior, com dois modos de

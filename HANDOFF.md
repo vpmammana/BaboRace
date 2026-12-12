@@ -12,9 +12,17 @@ flags fossem administráveis, com acesso exclusivo de administradores, login por
 link de e-mail semelhante ao orch3 e DDL que permita instalar do zero. Em 12/12,
 pediu aplicação imediata das configurações pelo WebSocket e um terceiro
 enquadramento que centralize cada eixo somente quando o labirinto couber inteiro.
+Depois pediu sincronização da setinha com os cliques, correção da tecla Espaço e
+encaminhamento dos atalhos ao editor quando o labirinto está com foco.
 
 A entrega adiciona:
 
+- Clique seleciona e insere o mesmo comando apontado pela setinha; S repete essa
+  escolha. Espaço alterna de verdade o foco entre Comandos e Programação.
+- A/D/S e setas são tratados pelo editor mesmo com foco no labirinto, sem rolar
+  o mapa. Campos numéricos preservam edição e botões mantêm ativação nativa.
+- O mouse só altera o foco ao clicar, não ao passar por cima. O contorno de
+  seleção não redimensiona os painéis. Crescer o programa não move a câmera.
 - Movimento `acompanhar` ou `margem`, com percentuais horizontal e vertical.
 - Prioridade `labirinto` (preso às bordas), `carrinho` (sempre no centro, prevalece
   sobre o modo por margem) ou `adaptativo` (centraliza o mapa por eixo quando cabe).
@@ -46,7 +54,9 @@ O `main` permanece em `bddbb50fbc6297abc0c88fac7d1cc7a43a44ac2b`, sem merge.
 | Zoom local | `codex/zoom-local-do-labirinto`, commit `e28374802e1a9375cf9be684cfe234f6a1cc3572`, tag `entrega/zoom-local-20261211` |
 | Câmera e administração | `codex/modos-camera-configuracao`, tag `entrega/camera-administracao-20261211` |
 | Câmera em tempo real e por eixo | `codex/camera-tempo-real-e-eixos`, tag `entrega/camera-tempo-real-eixos-20261212` |
-| Retorno anterior à entrega atual | `rollback/antes-camera-tempo-real-20261212` → `912deec` |
+| Seleção e teclado | `codex/teclado-e-selecao-de-blocos`, tag `entrega/teclado-selecao-20261212` |
+| Retorno anterior à entrega atual | `rollback/antes-teclado-selecao-20261212` → `2820149` |
+| Retorno anterior à câmera em tempo real | `rollback/antes-camera-tempo-real-20261212` → `912deec` |
 | Retorno anterior à administração | `rollback/antes-modos-camera-20261211` → `e283748` |
 | Retorno anterior ao zoom | `rollback/antes-zoom-20261211` → `9fa4d44` |
 
@@ -54,9 +64,14 @@ Para desfazer somente a entrega atual:
 
 ```bash
 cd /srv/baborace
-bash deploy/revert-camera-admin.sh
+git revert entrega/teclado-selecao-20261212
 ```
 
+Recarregue o jogo. Esta entrega muda apenas a interface, testes e documentação;
+não altera banco, DDL, ambiente ou servidor WebSocket, nem exige reconstrução.
+
+Para voltar ainda mais, à versão anterior à câmera em tempo real, depois do revert
+acima use `bash deploy/revert-camera-admin.sh`.
 O script guarda temporariamente os ajustes locais de Compose/seed, faz o revert,
 reaplica os ajustes e reconstrói os serviços. Recusa outros trabalhos pendentes.
 `--sem-reiniciar` executa somente a parte Git, para conferência em clone isolado.
@@ -75,7 +90,33 @@ Havia alterações locais anteriores: `container_name: baborace-publico-web` em
 As cópias anteriores, o diff preexistente e o backup do banco estão em
 `runtime/antes-camera-tempo-real-20261212/`; os backups anteriores continuam em
 `runtime/antes-modos-camera-20261211/`. Arquivos com segredos têm permissão 600.
+Os arquivos e ajustes anteriores ao teclado estão em
+`runtime/antes-teclado-selecao-20261212/`. Não foi necessário migrar nem reiniciar o
+banco para esta entrega.
 Não versionar `.env`, configuração SMTP, backups ou tokens.
+
+## Seleção e foco do editor
+
+Os cliques já existiam no código original. Agora há um único handler na barra que
+atualiza `posicao_seta_selecao`, move a seta e usa a mesma inserção da tecla S.
+O marcador continua podendo estar no meio de um programa ou dentro de repetição.
+
+O bug de Espaço vinha de `habilita_programa` e `habilita_comandos` gravarem ambos
+o estado `comandos/programa`. Agora os estados são `programa` e `comandos`, com
+foco DOM, destaque por outline e anúncio falado coerentes. Segurar Espaço não
+provoca alternâncias repetidas. `focusin` acompanha clique e Tab, sem roubar o
+foco de um campo; os antigos handlers de mouseover foram removidos.
+
+O teclado é tratado uma única vez no documento. A/D/S encaminham o foco para
+Comandos; setas, Enter e exclusão de blocos para Programação. `preventDefault`
+impede que esses atalhos rolem o labirinto quando ele é o alvo original. Campos
+preservam digitação, seleção, esquerda/direita e Backspace/Delete nativos.
+Direita no fim do contador ou Baixo entram na repetição adjacente ao marcador.
+Ctrl/Alt/Meta, composição de texto, Tab e ativação de botões não são interceptados.
+
+O ResizeObserver ainda ajusta a disposição dos blocos, mas só reenquadra a câmera
+quando as dimensões da área do jogo mudam. A barra de rolagem da Programação não
+deve recentralizar o labirinto. A suíte `editor.cjs` cobre esse caso em tela estreita.
 
 ## Infraestrutura
 
@@ -161,6 +202,7 @@ Para próximas mudanças, crie uma nova migração; não edite arquivos já inst
 | Arquivo | Responsabilidade |
 | --- | --- |
 | `html/game.php`, `html/objetos.js`, `html/configuracao_camera.js` | Câmera, zoom, carregamento da configuração e layout |
+| `html/game.php`, `html/mod_bloco.js` | Foco, atalhos, seleção por clique e campos dos blocos |
 | `html/admin*.php`, `html/admin.js`, `html/admin.css` | Login, confirmação e painel |
 | `php/admin.php`, `php/admin_cli.php` | Sessão, autorização, tokens, envio e administração pelo operador |
 | `html/configuracoes.php`, `php/configuracao.php` | Leitura pública dos flags e validação no servidor |
@@ -194,6 +236,13 @@ incluindo a mensagem inicial de configuração no WebSocket e o bloqueio da rota
 interna. O aviso PHP → Node foi validado com a chave real, sem alterar valores;
 a configuração pública permaneceu idêntica ao snapshot anterior à atualização.
 
+Na entrega de seleção/teclado, `editor.cjs` passou em 1366×768 e 390×844 tanto no
+ambiente isolado quanto no endereço público. Verificou clique/setinha/S, Espaço
+sem repetição involuntária, caret e seleção em campos, ausência de mudança de foco
+por hover, atalhos originados no labirinto, crescimento do programa sem mover a
+câmera, repetições, execução e ativação nativa de botões. As seis suítes anteriores
+também passaram no ambiente isolado. Não houve reinício dos serviços públicos.
+
 Com Playwright instalado em `runtime/browser`, execute:
 
 ```bash
@@ -211,6 +260,7 @@ O trap remove somente os containers, volume e arquivos temporários desse projet
 | --- | --- |
 | `administracao.cjs` | Banco vazio, autorização, fluxo de e-mail e configurações |
 | `camera_ao_vivo.cjs` | Executado pela administração: três jogos, revisões, aviso imediato e recuperação |
+| `editor.cjs` | Clique/setinha, Espaço, campos, foco no mapa, crescimento do editor, repetição e botões em duas telas |
 | `camera.cjs` | Seis combinações, oito telas, quatro escalas, margens, bordas e transições por eixo |
 | `zoom.cjs` | Controles, centro absoluto, física idêntica e independência entre abas |
 | `smoke.cjs` | Dois jogadores, comandos, sincronização, saída e arquivos privados |

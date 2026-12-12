@@ -39,6 +39,9 @@ body { background: radial-gradient(#0047ea, #151515); }
 #barra_superior, #comandos, #acoes, #contem, #programa, #area_jogo { box-sizing: border-box; }
 #barra_superior { position: absolute; inset: 0 0 auto; height: var(--altura-barra); z-index: 1000; background: blue; }
 #comandos { position: absolute; inset: 0 96px 0 0; overflow-x: auto; overflow-y: hidden; border: 1px solid white; }
+#comandos, #programa { outline: none; }
+#comandos[data-ativo="true"], #programa[data-ativo="true"] { outline: 3px solid yellow; outline-offset: -4px; }
+#comandos .instrucao_div { cursor: pointer; }
 #acoes { position: absolute; top: 0; right: 0; width: 96px; height: 100%; display: flex; flex-direction: column; }
 #acoes input { flex: 1; min-height: 0; width: 100%; padding: 0; font: 16px sans-serif; background: red; color: black; }
 #seta { position: absolute; width: 18px; height: 22px; visibility: hidden; pointer-events: none; z-index: 2; }
@@ -80,7 +83,7 @@ input[type="text"] { font-size: 1em; line-height: 1em; padding: 0; border: 1px s
         <img id="seta" src="../php/imagens/seta_boa.png" alt="Comando selecionado">
     </div>
     <div id="acoes">
-        <input id="help" type="button" value="Ajuda" onclick="alert('Clique nos comandos para montar o programa. A e D selecionam comandos; S insere. As setas movem o ponto de inserção; seta à direita edita o bloco e seta à esquerda sai dele. Delete apaga o comando seguinte. Enter executa o programa. Os botões + e − ajustam apenas o zoom do labirinto; 100% restaura o tamanho original. A câmera mantém seu carrinho visível conforme o modo definido pela administração. Cada jogador tem seu próprio zoom. Use as barras de rolagem da área do jogo para explorar o tabuleiro. O comando se ainda não está disponível.')">
+        <input id="help" type="button" value="Ajuda" onclick="alert('Clique num comando para selecioná-lo e inseri-lo em Inserir aqui. A e D selecionam comandos; S insere. Espaço alterna o foco entre Comandos e Programação. As setas movem o ponto de inserção; seta à direita edita o bloco e seta à esquerda sai dele. Nos campos, esquerda e direita movem o cursor; à direita no fim do número entra na repetição. Delete apaga o comando seguinte. Enter executa o programa. Esses atalhos também funcionam com o labirinto em foco, sem rolar o mapa. Use a rodinha ou as barras de rolagem para explorar o tabuleiro. Os botões + e − ajustam apenas o zoom do labirinto; 100% restaura o tamanho original. Cada jogador tem seu próprio zoom. O comando se ainda não está disponível.')">
         <input id="sair" type="button" value="Sair" onclick="window.usuarios.logout(); window.open(url_retorna, '_self')">
     </div>
 </div>
@@ -189,25 +192,25 @@ for (i=0; i < lista.length; i++) {
 }
 
 
-function habilita_programa(programa, comandos){
-					programa.style.opacity = window.controle.opacidade_selecionado;
-					comandos.style.opacity = window.controle.opacidade_nao_selecionado;
-					programa.style.border = window.controle.borda_selecionado; 
-					comandos.style.border = window.controle.borda_nao_selecionado;
-					window.controle.toggle_comandos_programa = "comandos/programa";
-
-	speakText(window.controle.toggle_comandos_programa); 
+function ativa_painel_editor(destino, programa, comandos, mover_foco = true) {
+    const mudou = window.controle.toggle_comandos_programa !== destino;
+    window.controle.toggle_comandos_programa = destino;
+    for (const painel of [comandos, programa]) {
+        const ativo = painel.id === destino;
+        painel.dataset.ativo = String(ativo);
+        painel.style.opacity = ativo ? window.controle.opacidade_selecionado : window.controle.opacidade_nao_selecionado;
+    }
+    // Outline highlights the panel without resizing it or rebuilding focused fields.
+    if (mover_foco) document.getElementById(destino).focus({preventScroll: true});
+    if (mudou) speakText(destino === 'programa' ? 'Programação' : 'Seleção de comandos');
 }
 
+function habilita_programa(programa, comandos, mover_foco = true) {
+    ativa_painel_editor('programa', programa, comandos, mover_foco);
+}
 
-function habilita_comandos(programa, comandos){
-					comandos.style.opacity = window.controle.opacidade_selecionado;
-					programa.style.opacity = window.controle.opacidade_nao_selecionado; 
-					comandos.style.border = window.controle.borda_selecionado; 
-					programa.style.border = window.controle.borda_nao_selecionado;
-					window.controle.toggle_comandos_programa = "comandos/programa";
-					comandos.focus(); 
-	speakText(window.controle.toggle_comandos_programa); 
+function habilita_comandos(programa, comandos, mover_foco = true) {
+    ativa_painel_editor('comandos', programa, comandos, mover_foco);
 }
 
 function swap(lista, indice_origem, indice_destino){
@@ -276,36 +279,52 @@ let pai =  programa.style.ponto_de_insercao.elemento_pai;
 document.addEventListener("keydown",
 function (e){
 
-if (!window.config || !window.controle?.central) return;
-if (e.target.matches('button, input[type="button"], a') || e.target.closest('#area_jogo')) return;
-window.config.parametro_de_tamanho = comandos.getBoundingClientRect().height;
+if (!window.config || !window.config_comandos || !window.controle?.central) return;
+if (e.defaultPrevented || e.isComposing || e.ctrlKey || e.altKey || e.metaKey) return;
+if (e.target.closest('button, a') || e.target.matches('input:not(.entrada), textarea, select') || e.target.isContentEditable) return;
 window.controle.central.inatividade = Date.now();
+const tecla = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+if (!['a', 'd', 's', ' ', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'Delete', 'Backspace'].includes(tecla)) return;
+window.config.parametro_de_tamanho = comandos.getBoundingClientRect().height;
 
-if (e.target.className == "entrada") {
-
-	if (!(e.key == "ArrowUp" || e.key == "ArrowDown" || e.key == "Enter" || (e.key == "ArrowRight"))) { return;}
+if (e.target.matches('input.entrada') && tecla !== ' ' && tecla !== 'Enter') {
+    const pai = programa.style.ponto_de_insercao.elemento_pai;
+    const bloco = pai.instrucoes[pai.indice_ponto_de_insercao + 1];
+    const no_fim = e.target.selectionStart === e.target.value.length && e.target.selectionEnd === e.target.value.length;
+    if (bloco?.edit_box === e.target && ['repeticao', 'desvio', 'principal'].includes(bloco.tipo) &&
+        ((tecla === 'ArrowRight' && no_fim && !e.shiftKey) || tecla === 'ArrowDown')) {
+        e.preventDefault();
+        habilita_programa(programa, comandos);
+        entra_no_bloco();
+        scroll_programa(programa);
+        return;
+    }
+    // Keep caret movement, deletion, typing and selection native inside a value.
+    if (!['ArrowUp', 'ArrowDown'].includes(tecla)) return;
 }
 
-if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " ", "Enter", "Delete", "Backspace"].includes(e.key)) e.preventDefault();
+// Prevent native scrolling even when the original target belongs to the maze.
+e.preventDefault();
+if (tecla === ' ') {
+    if (e.repeat) return;
+    if (window.controle.toggle_comandos_programa === 'comandos') habilita_programa(programa, comandos);
+    else habilita_comandos(programa, comandos);
+    return;
+}
+if (['a', 'd', 's'].includes(tecla)) {
+    habilita_comandos(programa, comandos);
+    if (tecla === 's') window.config_comandos.insere_bloco_apontado_pela_seta_selecao();
+    else {
+        if (tecla === 'a') window.config_comandos.retorna_seta_selecao();
+        else window.config_comandos.avanca_seta_selecao();
+        window.config_comandos.move_seta_selecao();
+    }
+    return;
+}
+habilita_programa(programa, comandos);
 let pai = programa.style.ponto_de_insercao.elemento_pai;
-
-if (e.keyCode == 32) 
-	{ 
-			if (window.controle.toggle_comandos_programa == "comandos/programa") 
-				{
-					habilita_programa(programa, comandos);
-				} 
-				else 
-				{
-					habilita_comandos(programa, comandos);
-				}
-	return; 
-	}
-if (e.key == "s" && window.controle.toggle_comandos_programa == "comandos/programa" ) {
-	window.config_comandos.insere_bloco_apontado_pela_seta_selecao();
-}
  
-if (e.key == "Enter" && window.controle.toggle_comandos_programa == "comandos/programa" ) { limpa_todos_blink(window.config);
+if (tecla === 'Enter') { limpa_todos_blink(window.config);
 			 if (window.config.em_execucao) 
 				{
 					window.config.reset = true; 
@@ -315,9 +334,10 @@ if (e.key == "Enter" && window.controle.toggle_comandos_programa == "comandos/pr
 				window.bloco1.monta_executavel(programa.style.principal);
 			}
 
-		      }
+		      return;
+}
 
-if ((e.key == "Delete" || e.key == "Backspace") && window.controle.toggle_comandos_programa == "comandos/programa" ) { // hackead para apple que fornece backspace quando digita delete
+if (tecla === 'Delete' || tecla === 'Backspace') { // Backspace also deletes a block outside a value field.
 	if (pai.indice_ponto_de_blinking <= pai.instrucoes.length - 1 && pai.indice_ponto_de_blinking >0)
 	{
 		let removed3 = pai.instrucoes.splice(pai.indice_ponto_de_blinking,1);
@@ -334,9 +354,9 @@ if ((e.key == "Delete" || e.key == "Backspace") && window.controle.toggle_comand
 }		
 
 
-if (e.key == "ArrowUp" && window.controle.toggle_comandos_programa == "comandos/programa" ) { if (pai.indice_ponto_de_insercao>0) { swap(pai.instrucoes,pai.indice_ponto_de_insercao, pai.indice_ponto_de_insercao - 1);  pai.indice_ponto_de_insercao--; } }
-if (e.key == "ArrowDown" && window.controle.toggle_comandos_programa == "comandos/programa"  ) { if (pai.indice_ponto_de_insercao< pai.instrucoes.length - 1) { swap(pai.instrucoes,pai.indice_ponto_de_insercao, pai.indice_ponto_de_insercao + 1);  pai.indice_ponto_de_insercao++; } }
-if (e.key == "ArrowRight" && window.controle.toggle_comandos_programa == "comandos/programa"  ) { if (pai.indice_ponto_de_blinking <= pai.instrucoes.length - 1 && pai.indice_ponto_de_blinking >0) 
+if (tecla === 'ArrowUp') { if (pai.indice_ponto_de_insercao>0) { swap(pai.instrucoes,pai.indice_ponto_de_insercao, pai.indice_ponto_de_insercao - 1);  pai.indice_ponto_de_insercao--; } }
+if (tecla === 'ArrowDown') { if (pai.indice_ponto_de_insercao< pai.instrucoes.length - 1) { swap(pai.instrucoes,pai.indice_ponto_de_insercao, pai.indice_ponto_de_insercao + 1);  pai.indice_ponto_de_insercao++; } }
+if (tecla === 'ArrowRight') { if (pai.indice_ponto_de_blinking <= pai.instrucoes.length - 1 && pai.indice_ponto_de_blinking >0)
 				{ 
 					if (e.target.className != "entrada") {
 						pai.instrucoes[pai.indice_ponto_de_blinking].edit_box.focus();
@@ -349,23 +369,7 @@ if (e.key == "ArrowRight" && window.controle.toggle_comandos_programa == "comand
 			}
 
 
-if (e.key == "a" && window.controle.toggle_comandos_programa == "comandos/programa"  ) { 
-	window.config_comandos.retorna_seta_selecao();
-	window.config_comandos.move_seta_selecao();
-	return;
-
-}
-
-if (e.key == "d" && window.controle.toggle_comandos_programa == "comandos/programa"  ) { 
-	window.config_comandos.avanca_seta_selecao();
-	window.config_comandos.move_seta_selecao();
-	return;
-
-}
-
-
-
-if (e.key == "ArrowLeft" && window.controle.toggle_comandos_programa == "comandos/programa"  ) { 
+if (tecla === 'ArrowLeft') {
 	if ( pai.elemento_pai != document.getElementById("programa")) {
 		let removed = pai.instrucoes.splice(pai.indice_ponto_de_insercao,1);  
 		pai.indice_ponto_de_insercao=-1;
@@ -461,7 +465,7 @@ window.controle.socket = window.conexao_socket;
 programa.style.opacity = window.controle.opacidade_nao_selecionado;
 comandos.style.opacity = window.controle.opacidade_selecionado;
 programa.style.border = window.controle.borda_nao_selecionado;
-comandos.style.border = window.controle.borda_selecionado;
+comandos.style.border = window.controle.borda_nao_selecionado;
 
 window.usuarios = new usuarios(whoami);
 window.usuarios.cookie = <?php echo json_encode($baboraceCookie); ?>;
@@ -508,39 +512,21 @@ aumentarZoom.addEventListener('click', () => ajusta_zoom(palco.zoom + 0.25));
 document.getElementById('zoom_restaurar').addEventListener('click', () => ajusta_zoom(1));
 ajusta_zoom(1);
 
-var habilita_evento_programa = true;
-var habilita_evento_comandos = true;
-
-
-
-
-programa.addEventListener("mouseover", 
-function (){
-if (habilita_evento_programa){
-	habilita_programa(programa, comandos);	
-	habilita_evento_programa = false;
-}
-}
-);
-
-programa.addEventListener("mouseout",
-function () { habilita_evento_programa = true;}
-);
-
-
-
-comandos.addEventListener("mouseover", 
-function (){
-if (habilita_evento_comandos){
-	habilita_comandos(programa, comandos);	
-	habilita_evento_comandos = false;
-}
-}
-);
-
-programa.addEventListener("mouseout",
-function () { habilita_evento_comandos = true;}
-);
+// Focus follows explicit clicks and keyboard navigation, never a mouse hover.
+programa.addEventListener('focusin', () => habilita_programa(programa, comandos, false));
+comandos.addEventListener('focusin', () => habilita_comandos(programa, comandos, false));
+programa.addEventListener('click', event => {
+    if (!event.target.closest('input, button, a, textarea, select')) habilita_programa(programa, comandos);
+});
+comandos.addEventListener('click', event => {
+    habilita_comandos(programa, comandos);
+    const exemplo = event.target.closest('.instrucao_div')?.style.pai;
+    const indice = window.config_comandos.lista_de_exemplos.indexOf(exemplo);
+    if (indice < 0) return;
+    window.config_comandos.posicao_seta_selecao = indice;
+    window.config_comandos.move_seta_selecao();
+    window.config_comandos.insere_bloco_apontado_pela_seta_selecao();
+});
 
 var espacamento    = comandos.getBoundingClientRect().height * 0.1;
 var correcao_borda = comandos.getBoundingClientRect().height * 0.02;
@@ -575,8 +561,6 @@ window.config_comandos.seta_selecao = document.getElementById("seta");
 
 
 window.bloco_repete = new bloco(config_comandos, null, null, config_comandos.esquerda, config_comandos.topo, "repeticao_exemplo", config_comandos.altura, config_comandos.largura, config_comandos.elemento_pai);
-window.bloco_repete.face.addEventListener ("click",
-function () {window.insere_bloco(document.getElementById('programa').style.ponto_de_insercao.elemento_pai, 'repeticao');});
 bloco_repete.mostra();
 window.config_comandos.largura = ajusta_tamanho_do_exemplo(comandos, window.bloco_repete.face, window.config_comandos.borderradius);
 window.config_comandos.lista_de_exemplos.push(window.bloco_repete);
@@ -584,56 +568,42 @@ window.config_comandos.lista_de_exemplos.push(window.bloco_repete);
 
 window.config_comandos.esquerda = window.config_comandos.esquerda + window.config_comandos.largura + espacamento;
 window.bloco_va_para_x = new bloco(config_comandos, null, null, config_comandos.esquerda, config_comandos.topo, "va_para_x_exemplo", config_comandos.altura, config_comandos.largura, config_comandos.elemento_pai);
-window.bloco_va_para_x.face.addEventListener ("click",
-function () {window.insere_bloco(document.getElementById('programa').style.ponto_de_insercao.elemento_pai, 'va_para_x');});
 bloco_va_para_x.mostra();
 window.config_comandos.largura = ajusta_tamanho_do_exemplo(comandos, window.bloco_va_para_x.face, window.config_comandos.borderradius);
 window.config_comandos.lista_de_exemplos.push(window.bloco_va_para_x);
 
 window.config_comandos.esquerda = window.config_comandos.esquerda + window.config_comandos.largura + espacamento;
 window.bloco_va_para_y = new bloco(config_comandos, null, null, config_comandos.esquerda, config_comandos.topo, "va_para_y_exemplo", config_comandos.altura, config_comandos.largura, config_comandos.elemento_pai);
-window.bloco_va_para_y.face.addEventListener ("click",
-function () {window.insere_bloco(document.getElementById('programa').style.ponto_de_insercao.elemento_pai, 'va_para_y');});
 bloco_va_para_y.mostra();
 window.config_comandos.largura = ajusta_tamanho_do_exemplo(comandos, window.bloco_va_para_y.face, window.config_comandos.borderradius);
 window.config_comandos.lista_de_exemplos.push(window.bloco_va_para_y);
 
 window.config_comandos.esquerda = window.config_comandos.esquerda + window.config_comandos.largura + espacamento;
 window.bloco_Fx = new bloco(config_comandos, null, null, config_comandos.esquerda, config_comandos.topo, "Fx_exemplo", config_comandos.altura, config_comandos.largura, config_comandos.elemento_pai);
-window.bloco_Fx.face.addEventListener ("click",
-function () {window.insere_bloco(document.getElementById('programa').style.ponto_de_insercao.elemento_pai, 'Fx');});
 bloco_Fx.mostra();
 window.config_comandos.largura = ajusta_tamanho_do_exemplo(comandos, window.bloco_Fx.face, window.config_comandos.borderradius);
 window.config_comandos.lista_de_exemplos.push(window.bloco_Fx);
 
 window.config_comandos.esquerda = window.config_comandos.esquerda + window.config_comandos.largura + espacamento;
 window.bloco_Fy = new bloco(config_comandos, null, null, config_comandos.esquerda, config_comandos.topo, "Fy_exemplo", config_comandos.altura, config_comandos.largura, config_comandos.elemento_pai);
-window.bloco_Fy.face.addEventListener ("click",
-function () {window.insere_bloco(document.getElementById('programa').style.ponto_de_insercao.elemento_pai, 'Fy');});
 bloco_Fy.mostra();
 window.config_comandos.largura = ajusta_tamanho_do_exemplo(comandos, window.bloco_Fy.face, window.config_comandos.borderradius);
 window.config_comandos.lista_de_exemplos.push(window.bloco_Fy);
 
 window.config_comandos.esquerda = window.config_comandos.esquerda + window.config_comandos.largura + espacamento;
 window.bloco_delay = new bloco(config_comandos, null, null, config_comandos.esquerda, config_comandos.topo, "delay_exemplo", config_comandos.altura, config_comandos.largura, config_comandos.elemento_pai);
-window.bloco_delay.face.addEventListener ("click",
-function () {window.insere_bloco(document.getElementById('programa').style.ponto_de_insercao.elemento_pai, 'delay');});
 bloco_delay.mostra();
 window.config_comandos.largura = ajusta_tamanho_do_exemplo(comandos, window.bloco_delay.face, window.config_comandos.borderradius);
 window.config_comandos.lista_de_exemplos.push(window.bloco_delay);
 
 window.config_comandos.esquerda = window.config_comandos.esquerda + window.config_comandos.largura + espacamento;
 window.bloco_freio = new bloco(config_comandos, null, null, config_comandos.esquerda, config_comandos.topo, "freio_exemplo", config_comandos.altura, config_comandos.largura, config_comandos.elemento_pai);
-window.bloco_freio.face.addEventListener ("click",
-function () {window.insere_bloco(document.getElementById('programa').style.ponto_de_insercao.elemento_pai, 'freio');});
 bloco_freio.mostra();
 window.config_comandos.largura = ajusta_tamanho_do_exemplo(comandos, window.bloco_freio.face, window.config_comandos.borderradius);
 window.config_comandos.lista_de_exemplos.push(window.bloco_freio);
 
 window.config_comandos.esquerda = window.config_comandos.esquerda + window.config_comandos.largura + espacamento;
 window.bloco_desvio = new bloco(config_comandos, null, null, config_comandos.esquerda, config_comandos.topo, "desvio_exemplo", config_comandos.altura, config_comandos.largura, config_comandos.elemento_pai);
-window.bloco_desvio.face.addEventListener ("click",
-function () {window.insere_bloco(document.getElementById('programa').style.ponto_de_insercao.elemento_pai, 'desvio');});
 bloco_desvio.mostra();
 window.config_comandos.largura = ajusta_tamanho_do_exemplo(comandos, window.bloco_desvio.face, window.config_comandos.borderradius);
 window.config_comandos.lista_de_exemplos.push(window.bloco_desvio);
@@ -649,6 +619,9 @@ bloco1.mostra(0);
 //ajusta_tamanho_de_todos_exemplos(comandos);
 
 
+const areaJogo = document.getElementById('area_jogo');
+let larguraJogo = areaJogo.clientWidth;
+let alturaJogo = areaJogo.clientHeight;
 let atualizacao_tela;
 const retamanho = new ResizeObserver(() => {
     cancelAnimationFrame(atualizacao_tela);
@@ -658,16 +631,21 @@ const retamanho = new ResizeObserver(() => {
         window.config_comandos.parametro_de_tamanho = comandos.getBoundingClientRect().height;
         programa.style.principal.mostra();
         ajusta_tamanho_de_todos_exemplos(comandos);
-        palco.redimensiona();
-        window.controle.correcao_de_palco();
+        // Adding blocks can reveal an editor scrollbar without resizing the maze.
+        // Only a change to the game viewport should reposition its camera here.
+        if (areaJogo.clientWidth !== larguraJogo || areaJogo.clientHeight !== alturaJogo) {
+            larguraJogo = areaJogo.clientWidth;
+            alturaJogo = areaJogo.clientHeight;
+            palco.redimensiona();
+            window.controle.correcao_de_palco();
+        }
     });
 });
-retamanho.observe(document.getElementById('area_jogo'));
+retamanho.observe(areaJogo);
 retamanho.observe(programa);
 retamanho.observe(comandos);
 ajusta_tamanho_de_todos_exemplos(comandos);
-window.controle.toggle_comandos_programa = "comandos/programa";
-comandos.focus({preventScroll: true});
+habilita_comandos(programa, comandos);
 
 document.getElementById('carregamento').hidden = true;
 document.body.setAttribute('aria-busy', 'false');

@@ -602,13 +602,6 @@ retorna_face(){
 
 	if (["delay","va_para_x","va_para_y","Fy","Fx","repeticao","desvio", "freio"].includes(this.tipo)) {
         this.edit_box = div_nome.querySelector('input.entrada');
-        this.edit_box.addEventListener("keydown", function (e) {
-            if ((e.key === "ArrowRight" && that.edit_box.selectionStart === that.edit_box.value.length) || e.key === "ArrowDown") {
-                document.getElementById("programa").focus({preventScroll: true});
-                entra_no_bloco();
-            }
-            if (e.key === " ") habilita_comandos(programa, comandos);
-        });
         this.edit_box.addEventListener("focus", function () {
             that.edit_box.select();
         });

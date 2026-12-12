@@ -13,6 +13,13 @@ const pool = mysql.createPool({
   connectionLimit: 4,
 });
 const players = new Map();
+const playerQueues = new Map();
+function withPlayer(id, operation) {
+  const pending = (playerQueues.get(id) || Promise.resolve()).catch(() => {}).then(operation);
+  playerQueues.set(id, pending);
+  pending.finally(() => { if (playerQueues.get(id) === pending) playerQueues.delete(id); }).catch(() => {});
+  return pending;
+}
 const server = http.createServer(async (request, response) => {
   if (request.url === '/internal/camera' || request.url === '/internal/fisica') {
     request.resume();
@@ -88,20 +95,85 @@ function refreshCamera() {
 // Browsers receive WebSocket messages, with no configuration polling per player.
 setInterval(() => {
   if (players.size) refreshCamera().catch(error => console.error('Configuração:', error.message));
-  if (players.size) physics.refresh().catch(error => console.error('Física:', error.message));
+  if (sockets.clients.size) physics.refresh().catch(error => console.error('Física:', error.message));
 }, 5000).unref();
 
 async function logout(ws) {
   const player = ws.player;
-  ws.player = null;
-  if (!player || players.get(player.id) !== ws) return;
-  players.delete(player.id);
-  physics.disconnect(player.id);
-  await pool.execute(
-    "UPDATE registrados SET id_on_line = (SELECT id_chave_tipo_operacao_on_line FROM tipos_operacoes_on_line WHERE nome_on_line = 'out'), cookie = 'sem_cookie' WHERE id_chave_registrado = ? AND cookie = ?",
-    [player.id, ws.cookie],
-  );
-  broadcast({ tipo: 'out', id_u: String(player.id), user: player.apelido }, ws);
+  if (!player) return;
+  await withPlayer(player.id, async () => {
+    ws.player = null;
+    if (players.get(player.id) !== ws) return;
+    players.delete(player.id);
+    physics.disconnect(player.id);
+    await release(player.id, ws.cookie);
+    broadcast({ tipo: 'out', id_u: String(player.id), user: player.apelido }, ws, true);
+  });
+}
+
+async function release(id, cookie) {
+  await pool.execute("UPDATE registrados SET id_on_line = (SELECT id_chave_tipo_operacao_on_line FROM tipos_operacoes_on_line WHERE nome_on_line = 'out'), cookie = 'sem_cookie' WHERE id_chave_registrado = ? AND cookie = ?", [id, cookie]);
+}
+
+function availability() {
+  return { modo: physics.mode, revisao: physics.revision, epoca: physics.epoch };
+}
+
+async function enter(ws, message, id) {
+  return withPlayer(id, async () => {
+    if (ws.readyState !== WebSocket.OPEN || ws.player || !ws.cookie) return;
+    await physics.refresh();
+    const returning = message.tipo === 'retomar';
+    const session = typeof message.sessao === 'string' && /^[a-f0-9-]{36}$/.test(message.sessao) ? message.sessao : '';
+    const request = Number.isSafeInteger(message.solicitacao) ? message.solicitacao : 0;
+    const matches = () => message.revisao === physics.revision && message.epoca === physics.epoch &&
+      (!physics.enabled || message.aceita_compartilhada === true);
+    const refuse = reason => {
+      if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({tipo:'entrada_recusada', motivo:reason, solicitacao:request, ...availability()}));
+    };
+    if (returning && !matches()) return refuse('modo_alterado');
+    const current = players.get(id);
+    if (returning && current && (!session || current.session !== session)) return refuse('ocupado');
+    const db = await pool.getConnection();
+    let row, acquired = false;
+    try {
+      await db.beginTransaction();
+      const [rows] = await db.execute(`SELECT r.apelido, r.cookie, t.nome_on_line
+        FROM registrados r JOIN tipos_operacoes_on_line t ON t.id_chave_tipo_operacao_on_line=r.id_on_line
+        WHERE r.id_chave_registrado=? FOR UPDATE`, [id]);
+      row = rows[0];
+      if (!row || (row.nome_on_line === 'in' && row.cookie !== ws.cookie)) {
+        await db.rollback(); return refuse(row ? 'ocupado' : 'inexistente');
+      }
+      if (ws.readyState !== WebSocket.OPEN) { await db.rollback(); return; }
+      if (row.nome_on_line !== 'in' || row.cookie !== ws.cookie) {
+        await db.execute("UPDATE registrados SET cookie=?, id_on_line=(SELECT id_chave_tipo_operacao_on_line FROM tipos_operacoes_on_line WHERE nome_on_line='in') WHERE id_chave_registrado=?",[ws.cookie,id]);
+        await db.execute("INSERT INTO operacoes_on_line (id_registrado,id_operacao) VALUES (?,(SELECT id_chave_tipo_operacao_on_line FROM tipos_operacoes_on_line WHERE nome_on_line='in'))",[id]);
+        acquired = true;
+      }
+      await db.commit();
+    } catch (error) { await db.rollback(); throw error; }
+    finally { db.release(); }
+    if (ws.readyState !== WebSocket.OPEN || (returning && !matches())) {
+      if (acquired && !players.has(id)) await release(id,ws.cookie);
+      return refuse('modo_alterado');
+    }
+    const previous = players.get(id);
+    // A reconnection must never inherit a still-running program from an old socket.
+    if (returning || previous) physics.disconnect(id);
+    ws.player = {id, apelido:row.apelido}; ws.session = session; players.set(id,ws);
+    if (previous && previous !== ws) previous.close(1000,'Reconectado');
+    ws.send(JSON.stringify({tipo:'entrada_confirmada',solicitacao:request,...availability()}));
+    physics.initial(ws);
+    if (!physics.enabled) for (const [other, position] of physics.legacyPositions) {
+      if (other !== id) ws.send(JSON.stringify({tipo:'pos',id_u:String(other),...position}));
+    }
+    broadcast({tipo:'in',id_u:String(id),user:row.apelido},ws,true);
+    try {
+      const config = await refreshCamera();
+      if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({tipo:'configuracao_camera',configuracao:config}));
+    } catch (error) { console.error('Configuração inicial:',error.message); }
+  });
 }
 
 async function receive(ws, data, binary) {
@@ -109,28 +181,18 @@ async function receive(ws, data, binary) {
   let message;
   try { message = JSON.parse(data.toString()); } catch { return; }
   if (!message || typeof message !== 'object') return;
-  const id = Number(message.id_u);
-  if (!Number.isSafeInteger(id) || id <= 0) return;
-  if (message.tipo === 'in') {
-    if (ws.player || !ws.cookie) return;
-    const [rows] = await pool.execute(
-      'SELECT id_chave_registrado, apelido FROM registrados WHERE id_chave_registrado = ? AND cookie = ?',
-      [id, ws.cookie],
-    );
-    if (!rows.length || ws.readyState !== WebSocket.OPEN) return;
-    const previous = players.get(id);
-    ws.player = { id, apelido: rows[0].apelido };
-    players.set(id, ws);
-    if (previous && previous !== ws) previous.close(1000, 'Reconectado');
-    broadcast({ tipo: 'in', id_u: String(id), user: ws.player.apelido }, ws);
-    await physics.refresh();
-    if (ws.readyState === WebSocket.OPEN) physics.initial(ws);
-    try {
-      const config = await refreshCamera();
-      if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ tipo: 'configuracao_camera', configuracao: config }));
-    } catch (error) { console.error('Configuração inicial:', error.message); }
+  if (message.tipo === 'sonda' && Number.isSafeInteger(message.ordem)) {
+    ws.send(JSON.stringify({tipo:'sonda',ordem:message.ordem,...availability()}));
     return;
   }
+  if (message.tipo === 'consulta_jogo') {
+    await physics.refresh();
+    if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({tipo:'disponibilidade',...availability()}));
+    return;
+  }
+  const id = Number(message.id_u);
+  if (!Number.isSafeInteger(id) || id <= 0) return;
+  if (message.tipo === 'in' || message.tipo === 'retomar') return enter(ws,message,id);
   if (!ws.player || ws.player.id !== id || players.get(id) !== ws) return;
   if (message.tipo === 'out') { await logout(ws); return; }
   if (physics.receive(ws, message)) return;
@@ -140,7 +202,7 @@ async function receive(ws, data, binary) {
   const fantasy = Number(message.id_f);
   if (![x, y, fantasy].every(Number.isFinite) || Math.abs(x) > 1000 || Math.abs(y) > 1000) return;
   physics.legacyPositions.set(id, { x, y });
-  broadcast({ tipo: message.tipo, id_u: String(id), id_f: String(fantasy), x, y }, ws);
+  broadcast({ tipo: message.tipo, id_u: String(id), id_f: String(fantasy), x, y }, ws, true);
 }
 
 sockets.on('connection', (ws, request) => {
@@ -174,7 +236,7 @@ setInterval(() => {
     ws.alive = false;
     ws.ping();
   }
-}, 30000).unref();
+}, 2500).unref();
 
 async function main() {
   await pool.query("UPDATE registrados SET id_on_line = (SELECT id_chave_tipo_operacao_on_line FROM tipos_operacoes_on_line WHERE nome_on_line = 'out'), cookie = 'sem_cookie'");

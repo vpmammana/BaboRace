@@ -9,6 +9,80 @@ Partiu de `ac0bb748436c2ad6215b3573a72fe3dc9e250dd9`, marcado por
 loop usa `entrega/loop-20261212`; o ponto de retorno desta atualização é
 `rollback/antes-loop-20261212`, também em `4c37576`.
 
+## Atualização: reconexão com contagem e modo solo
+
+A entrega `entrega/modo-solo-20261212` acrescenta a espera de dez segundos e o
+modo solo por tela. O retorno anterior é `rollback/antes-modo-solo-20261212`, em
+`fbc7404`. O desenvolvimento e os testes ocorreram no checkout separado
+`/srv/baborace-reconexao`, branch `codex/reconexao-solo`; a entrega foi integrada
+por avanço direto no branch experimental `codex/fisica-compartilhada`.
+
+- `html/conectividade.js` coordena início, grupo, espera e solo. A espera tem um
+  prazo único de dez segundos desde a detecção, sem reinício a cada tentativa.
+  Só depois desse prazo o diálogo oferece jogar sozinho. É possível continuar
+  tentando e abrir a oferta depois pelo botão de status.
+- `html/websocketa.js` envia uma sonda a cada dois segundos, exige resposta em
+  cinco segundos, trata eventos offline/online e descarta conexões antigas.
+  Abrir o transporte novamente não autentica automaticamente o jogador. Posições
+  e programas offline não entram em fila. A retomada usa revisão, época, número
+  da solicitação e identidade própria da aba, além do cookie existente.
+- O modo solo ativa o motor Original, mantém os demais carros nas últimas posições
+  vistas e não colide com eles. Programa, câmera e zoom permanecem na tela. Quem
+  estava no Compartilhado precisa apertar Enter para executar localmente; quem
+  estava no Original retoma a execução local pausada.
+- O retorno ao Original preserva posição e programa, enviando só a posição atual.
+  Depois de jogar localmente, retornar ao Compartilhado exige consentimento antes
+  de ocupar o carrinho ou aplicar estados. Aceitar usa a posição autoritativa,
+  mantém o código editado e interrompe sua execução até Enter. Recusar mantém solo
+  com botão para voltar depois, sem novas perguntas automáticas.
+- Os diálogos HTML são modais, acessíveis por teclado, com restauração de foco.
+  Não bloqueiam o WebSocket. A física e o interpretador locais pausam enquanto
+  estão abertos. Escape segue a opção secundária.
+- `server/websocket.cjs` separa consulta/sonda de entrada/retomada; valida novamente
+  modo, revisão e época antes de entrar. Serializa entrada/saída por carrinho para
+  evitar que a saída da conexão antiga limpe uma entrada nova. Outra aba ocupando
+  o carro é recusada, mesmo compartilhando o cookie. O jogador pode continuar solo
+  ou abrir a seleção de outro carrinho sem perder a programação da tela atual.
+- A saída deixa de depender de XHR síncrono, funcionando também sem rede. O servidor
+  libera a associação ao fechar o socket; ping/pong a cada 2,5 s limita também a
+  detecção de conexões silenciosamente perdidas no servidor.
+
+Não há migração nova: o esquema continua nas versões 001–003 e a instalação vazia
+continua válida. A publicação exige atualizar HTML/JS e reconstruir apenas o
+WebSocket experimental; páginas já abertas precisam ser recarregadas para usar
+a interface nova. O original em `/srv/baborace` permanece intacto.
+
+Para reverter esta atualização, restaurar o código da tag de rollback em um
+checkout e reconstruir o WebSocket com projeto **baborace-fisica**, porta **18116**
+e o volume experimental existente. Não apagar o banco nem reaplicar o seed.
+A tag já inclui a física compartilhada e o comando loop anteriores à reconexão.
+
+Limites: funciona com a página já carregada, não com abertura/recarga offline.
+A contagem começa quando a falha é detectada: até cerca de cinco segundos numa
+queda silenciosa com a aba ativa, além dos dez de espera. Abas suspensas pelo
+navegador podem detectar mais tarde. Não há reserva exclusiva do carro durante
+a queda nem sincronização/reprodução do percurso solo. O carro que fica no mundo
+do servidor pode ser empurrado; ao retornar, o jogador recebe essa posição atual.
+
+Verificação desta atualização, em banco descartável e SMTP de captura:
+
+- `runtime/suite-reconexao.log`: motor, administração/DDL, faixa, editor, câmera,
+  zoom, enquadramento, carga de imagens e integração de física passaram.
+- `runtime/reconexao-conectividade.log`: quedas curta e longa, falha silenciosa,
+  dez segundos reais sem reiniciar o prazo, congelamento dos remotos, execução
+  solo, consentimento antes de ocupar o carro, recusa/retorno manual, posição do
+  servidor, manutenção do programa, retorno Original com uma posição sem fila,
+  configuração alterada durante a entrada, disputa entre abas e saída offline.
+- `runtime/reconexao-editor-final.log`: regressão do editor e dos loops após o
+  ajuste da pausa do interpretador.
+- Capturas desktop/celular: `runtime/conexao-perdida-desktop.png` e
+  `runtime/conexao-retorno-mobile.png`. Esses artefatos ficam no checkout de
+  desenvolvimento `/srv/baborace-reconexao`, ignorados pelo Git.
+
+O runner agora aceita nomes de suítes para uma verificação dirigida, por exemplo
+`bash testes/administracao.sh conectividade editor`, mantendo banco isolado e
+limpeza do ambiente. Sem argumentos continua executando todas, incluindo a nova.
+
 ## Atualização: loop sem contador
 
 **loop (sempre)** aparece junto de repete na faixa superior e aceita comandos

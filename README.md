@@ -84,6 +84,42 @@ persistem no banco; posições e programas ficam em memória e recomeçam após 
 o serviço. Esta primeira versão tem um único mundo compartilhado, com os seis
 objetos existentes; não implementa salas nem gravação de partidas.
 
+### Queda de conexão e modo solo
+
+Ao detectar uma queda, o jogo pausa nesta tela e tenta reconectar por **10 segundos**,
+com contagem regressiva. Novas tentativas não reiniciam esse prazo. O navegador
+avisa quando detecta que ficou offline; para uma falha silenciosa, o jogo verifica
+respostas do servidor e detecta a falta delas em até aproximadamente cinco segundos,
+com a aba ativa. A contagem de dez segundos começa nessa detecção.
+
+Se a conexão não voltar, aparece **Jogar sozinho** ou **Continuar tentando**.
+O modo solo usa a física original no navegador e mantém os demais carrinhos
+congelados, sem colisões com eles. A programação, a câmera e o zoom são preservados.
+Um programa que estava no servidor é interrompido: pressione Enter para executá-lo
+localmente. No modo Original, o programa local fica pausado durante a espera e
+continua quando você escolhe jogar sozinho ou quando retorna à partida Original.
+
+Se o servidor voltar no modo Original, o retorno é automático, mantendo a posição
+e a execução locais; apenas a posição atual é enviada, sem acumular mensagens.
+Se estiver no modo Compartilhado depois de uma partida local, o jogo pergunta
+**Voltar ao grupo** ou **Continuar sozinho**. Aceitar restaura a posição atual do
+servidor, descarta o percurso solo e mantém o programa editado parado até Enter.
+Recusar mantém a partida solo e um botão para voltar depois, sem repetir a pergunta.
+Essa escolha também impede retorno automático posterior até você usar o botão.
+Uma queda breve no Compartilhado permite retomar automaticamente durante a espera,
+sem repetir o programa interrompido.
+
+A reconexão consulta o modo antes de ocupar o carrinho. Se outra tela já o estiver
+usando, você pode continuar sozinho ou escolher outro em uma nova aba, preservando
+a programação na tela atual. Trocas de configuração durante o retorno são
+validadas pelo servidor antes de aceitar a entrada. Os diálogos pausam a simulação
+local, mas não bloqueiam a reconexão; Escape escolhe a opção secundária.
+
+Solo é uma escolha desta tela e não modifica a configuração administrativa. A página
+precisa estar carregada antes da queda; esta função não permite recarregar ou abrir
+o jogo sem internet. No servidor, o carrinho desconectado para e permanece sujeito
+a colisões dos outros jogadores. Ao voltar, sua posição pode ter mudado.
+
 O retorno mais simples é selecionar **Original** no painel. Para comparar com o
 código anterior, a tag `rollback/antes-fisica-compartilhada-20261212` aponta para
 `ac0bb74`. O checkout e o serviço público originais também permanecem disponíveis.
@@ -302,6 +338,15 @@ migrações sem perder dados. Os testes do motor também podem rodar isoladament
 ```bash
 npm ci --prefix server --ignore-scripts --no-audit --no-fund
 node --test testes/physics-unit.cjs
+```
+
+`testes/conectividade.cjs` simula queda explícita, tráfego silenciosamente perdido,
+reconexão, modo solo, recusa/aceitação do retorno, alteração concorrente do modo e
+carrinho ocupado em outra aba. Usa dez segundos reais e verifica que a programação
+não é reenviada. Para executar apenas essa suíte no ambiente descartável:
+
+```bash
+NODE_PATH=/srv/baborace/runtime/browser/node_modules bash testes/administracao.sh conectividade
 ```
 
 `testes/faixa_comandos.cjs` verifica todos os comandos com A/D, alternância por

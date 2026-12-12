@@ -7,7 +7,7 @@ export BABORACE_TEST_ENV_FILE="runtime/${BABORACE_TEST_PROJECT}.env"
 export NODE_PATH="${NODE_PATH:-$PWD/runtime/browser/node_modules}"
 node -e "require('playwright')"
 npm ci --prefix server --ignore-scripts --no-audit --no-fund
-node --test testes/physics-unit.cjs
+if (( $# == 0 )); then node --test testes/physics-unit.cjs; fi
 umask 077
 mkdir -p runtime
 python3 - <<'PY'
@@ -38,11 +38,22 @@ PY
 }
 trap cleanup EXIT
 "${compose[@]}" up -d --build --wait --wait-timeout 180
-node testes/administracao.cjs
 export BABORACE_TEST_URL=http://127.0.0.1:18106/baborace
 export BABORACE_TEST_PLAYERS=babolina2,babolina3
 export BABORACE_TEST_PLAYER=babolina4
+if (( $# )); then
+    for suite in "$@"; do
+        case "$suite" in
+            administracao|faixa_comandos|editor|camera|zoom|smoke|enquadramento|carregamento|fisica_compartilhada|conectividade) ;;
+            *) echo "Suíte desconhecida: $suite" >&2; exit 2 ;;
+        esac
+        node "testes/$suite.cjs"
+    done
+    exit
+fi
+node testes/administracao.cjs
 for suite in faixa_comandos editor camera zoom smoke enquadramento carregamento; do
     node "testes/$suite.cjs"
 done
 node testes/fisica_compartilhada.cjs
+node testes/conectividade.cjs

@@ -64,6 +64,15 @@ input[type="text"] { font-size: 1em; line-height: 1em; padding: 0; border: 1px s
 #nivel_zoom { min-width: 46px; text-align: center; font-variant-numeric: tabular-nums; }
 #zoom_restaurar { margin-left: 4px; padding: 0 8px; }
 #status_fisica { position: absolute; bottom: 20px; left: 8px; max-width: calc(100% - 32px); z-index: 10; padding: 4px 8px; background: #10204a; color: white; font: 12px sans-serif; pointer-events: none; }
+#status_conexao { position: absolute; bottom: 64px; left: 8px; max-width: calc(100% - 32px); z-index: 12; padding: 8px; border: 1px solid #f2c657; border-radius: 6px; background: #10204a; color: white; font: 14px/1.4 sans-serif; }
+#status_conexao button, #dialogo_conexao button { min-height: 42px; padding: 8px 12px; border: 1px solid #a9bbdd; border-radius: 5px; background: #243f75; color: white; font: inherit; cursor: pointer; }
+#status_conexao button { display: block; margin-top: 8px; }
+#status_conexao [hidden] { display: none; }
+#dialogo_conexao { box-sizing: border-box; width: min(500px, calc(100% - 32px)); max-height: calc(100% - 32px); overflow: auto; padding: 24px; border: 1px solid #a9bbdd; border-radius: 12px; background: #10204a; color: white; font: 16px/1.5 sans-serif; }
+#dialogo_conexao::backdrop { background: rgb(0 0 0 / 65%); }
+#titulo_conexao { margin-top: 0; font-size: 1.3em; }
+#botoes_conexao { display: flex; flex-wrap: wrap; gap: 12px; }
+#dialogo_conexao button:focus-visible, #status_conexao button:focus-visible { outline: 3px solid yellow; outline-offset: 3px; }
 #programa .executando_servidor { outline: 3px solid red; outline-offset: -3px; }
 @media (max-width: 800px) {
     #contem { top: auto; left: 0; width: auto; height: var(--altura-programa); border-left: 0; border-top: 1px solid #8a92ad; }
@@ -95,6 +104,10 @@ input[type="text"] { font-size: 1em; line-height: 1em; padding: 0; border: 1px s
     <div id="creditos">Autor: Victor Pellegrini Mammana<br>CEMADEN · Design: Babolina</div>
 </div>
 <div id="jogo">
+    <div id="status_conexao" hidden>
+        <span id="texto_conexao" role="status" aria-live="polite" aria-atomic="true"></span>
+        <button id="acao_conexao" type="button" hidden>Voltar ao grupo</button>
+    </div>
     <output id="status_fisica" role="status" aria-live="polite">Conectando…</output>
     <div id="area_jogo" tabindex="0" role="region" aria-label="Tabuleiro do jogo">
         <div id="superficie_jogo"><div id="principal"></div></div>
@@ -106,6 +119,11 @@ input[type="text"] { font-size: 1em; line-height: 1em; padding: 0; border: 1px s
         <button id="zoom_restaurar" type="button" aria-label="Restaurar zoom do labirinto para 100%" title="Restaurar 100% e enquadrar seu carrinho">100%</button>
     </div>
 </div>
+<dialog id="dialogo_conexao" aria-labelledby="titulo_conexao" aria-describedby="mensagem_conexao">
+    <h2 id="titulo_conexao"></h2>
+    <p id="mensagem_conexao"></p>
+    <div id="botoes_conexao"></div>
+</dialog>
 <script>
 
 var url_retorna;
@@ -289,6 +307,7 @@ document.addEventListener("keydown",
 function (e){
 
 if (!window.config || !window.config_comandos || !window.controle?.central) return;
+if (window.controle.conectividade?.dialogo.open) return;
 if (e.defaultPrevented || e.isComposing || e.ctrlKey || e.altKey || e.metaKey) return;
 if (e.target.closest('button, a') || e.target.matches('input:not(.entrada), textarea, select') || e.target.isContentEditable) return;
 window.controle.central.inatividade = Date.now();
@@ -334,6 +353,7 @@ habilita_programa(programa, comandos);
 let pai = programa.style.ponto_de_insercao.elemento_pai;
  
 if (tecla === 'Enter') {
+             if (window.controle.conectividade?.pausada) return;
              if (e.repeat) return;
              limpa_todos_blink(window.config);
              if (window.controle.fisica?.ativa) {
@@ -456,6 +476,7 @@ busca_url_retorna();
 	import { usuarios } from "./usuarios.js";
 	import { websocketa } from "./websocketa.js";
 	import { FisicaCompartilhada } from "./fisica_compartilhada.js";
+	import { Conectividade } from "./conectividade.js";
 
 function insere_bloco(objeto, tipo){
 if (tipo === "desvio") {
@@ -485,6 +506,7 @@ const contem = document.getElementById("contem");
 
 window.controle = new controle_geral(document.getElementById("principal")); // principal eh onde estah o tabuleiro
 window.controle.fisica = new FisicaCompartilhada(window.controle);
+window.controle.conectividade = new Conectividade(window.controle);
 window.controle.espacamento_superior = document.getElementById("comandos").clientHeight; 
 window.conexao_socket = new websocketa();
 window.conexao_socket.controle = window.controle;
@@ -690,7 +712,7 @@ document.body.setAttribute('aria-busy', 'false');
     if (window.usuarios?.usuario_local?.id) {
         fetch('../php/login_usuario.php?id_usuario=' + encodeURIComponent(window.usuarios.usuario_local.id) + '&operacao=out').catch(console.error);
     }
-    window.conexao_socket?.conn_websocket.close();
+    window.conexao_socket?.fecha();
     document.getElementById('mensagem_carregamento').textContent = 'Não foi possível carregar o jogo. Verifique a conexão e tente novamente.';
     document.getElementById('tentar_novamente').hidden = false;
     document.body.setAttribute('aria-busy', 'false');

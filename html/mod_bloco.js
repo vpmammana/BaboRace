@@ -465,6 +465,7 @@ insere_instrucao(objeto){
 }
 
 monta_executavel(objetonics){
+if (objetonics.tipo === 'principal' && window.controle?.conectividade?.pausada) return;
 if (objetonics.tipo === 'principal' && this.configuracoes.movel.controle.fisica?.ativa) {
     this.configuracoes.movel.controle.fisica.executa(objetonics);
     return;
@@ -529,6 +530,7 @@ let executa = this.configuracoes.intervalo_execucao = setInterval (
 function () {
 that.configuracoes.em_execucao = true;
 if (that.configuracoes.reset) { that.configuracoes.reset = false;   clearInterval(executa); that.configuracoes.em_execucao = false; return;}
+if (window.controle?.conectividade?.pausada) return;
 	let instrucao = that.configuracoes.executavel[that.configuracoes.pc];
 	if (instrucao.funcao === 'volta_loop') {
 		that.configuracoes.pc -= instrucao.salto;

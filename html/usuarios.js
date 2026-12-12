@@ -130,20 +130,9 @@ return oReq.status === 200;
 }
 
 logout(){
-
-
-var resposta = "";
-var url = '../php/login_usuario.php?id_usuario='+this.usuario_local.id+'&operacao=out';
-var oReq = new XMLHttpRequest();
-let that=this;
-oReq.open("GET", url, false);
-oReq.onload = function (e) {
-          resposta = oReq.responseText;
-	let este_usuario = that.usuarios[that.usuario_local.id];
-	that.websocket.msg_posicao(este_usuario.apelido, este_usuario.id_usuario, este_usuario.id_fantasia, este_usuario.x_inicial, este_usuario.y_inicial);	
-	that.websocket.msg_logout(that.usuarios[that.usuario_local.id].apelido, that.usuarios[that.usuario_local.id].id_usuario);
-          }
-oReq.send();
+    // The server releases membership on WebSocket close, including offline exits.
+    // A separate HTTP logout could race a reconnection and clear its new claim.
+    this.websocket.msg_logout(this.apelido, this.usuario_local.id);
 }
 
 }

@@ -283,6 +283,7 @@ requestAnimationFrame(function () {that.animar(that);});
 if (that.palco == null) { return;}
 if ( that.pronto_para_animar == false) { return;} // ainda nao tem os imgs para animar
 if (that.guarda_central == null) {that.guarda_central = that.selecionado;}
+if (that.conectividade?.pausada) {that.central.inatividade=Date.now();return;}
 let i;
 
 if ( that.central.guarda_vx !=0 || that.central.guarda_vy !=0 ) { // para otimizar performance

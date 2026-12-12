@@ -14,7 +14,7 @@ export class FisicaCompartilhada {
     }
     mensagem(text) { const status=document.getElementById('status_fisica'); if (status) status.textContent=text; }
     objetos() { return [this.controle.central,...this.controle.objetos_remotos].filter(Boolean); }
-    recebe(msg) {
+    recebe(msg, {preservarLocal=false}={}) {
         if (msg.tipo === 'fisica') {
             if (this.epoca === msg.epoca && this.revisao === msg.revisao) {
                 this.conectada=true; this.mensagem(this.ativa?'Física compartilhada · conectado':'Física original');
@@ -23,11 +23,11 @@ export class FisicaCompartilhada {
             this.ativa=msg.modo==='servidor'; this.conectada=true; this.epoca=msg.epoca; this.revisao=msg.revisao;
             this.estados=[]; this.relogios=[]; this.sequencia=0; this.execucao=-1;
             this.atraso=msg.atraso_visual; this.perfis=new Map(msg.objetos.map(o=>[Number(o.id),o.perfil]));
-            if (window.config) {
+            if (window.config && !preservarLocal) {
                 clearInterval(window.config.intervalo_execucao); window.config.em_execucao=false; window.config.reset=false;
             }
             for (const object of this.objetos()) {
-                object.guarda_vx=object.guarda_vy=object.guarda_ax=object.guarda_ay=0;
+                if (!preservarLocal || object!==this.controle.central) object.guarda_vx=object.guarda_vy=object.guarda_ax=object.guarda_ay=0;
                 object.perfil_fisico=this.ativa ? this.perfis.get(Number(object.id_usuario)) : null;
                 object.aplica_medidas();
                 for (const image of object.lista_de_fantasias) image.style.transform='';
@@ -71,10 +71,26 @@ export class FisicaCompartilhada {
     }
     desconectou() {
         this.conectada=false;
+        this.epoca=null; this.estados=[]; this.relogios=[]; this.sequencia=0;
         if (this.ativa) {
             if (window.config) window.config.em_execucao=false;
             this.mensagem('Reconectando ao servidor… o programa será interrompido.');
         }
+    }
+    iniciaSolo() {
+        if (this.ativa) {
+            if (window.config) {
+                clearInterval(window.config.intervalo_execucao);window.config.em_execucao=false;window.config.reset=false;
+            }
+            const car=this.controle.central;
+            if (car) {
+                car.guarda_vx=car.guarda_vy=car.guarda_ax=car.guarda_ay=car.freio=0;
+                car.perfil_fisico=null;car.aplica_medidas();
+                for (const image of car.lista_de_fantasias) image.style.transform='';
+            }
+        }
+        this.ativa=false;this.conectada=false;this.epoca=null;this.estados=[];this.relogios=[];
+        this.mensagem('Modo solo · física original · outros carrinhos sem colisões');
     }
     renderiza(now) {
         if (!this.conectada || !this.estados.length) return;
@@ -113,6 +129,7 @@ export class FisicaCompartilhada {
         return visit(principal,0);
     }
     executa(principal) {
+        if (this.controle.conectividade?.pausada) return;
         if (!this.conectada) { this.mensagem('Aguarde a reconexão para executar.'); return; }
         try {
             const blocos=this.serializa(principal);

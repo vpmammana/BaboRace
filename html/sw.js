@@ -1,5 +1,5 @@
 /* Cache only the public application and image assets. Identity/admin responses stay on the network. */
-const VERSION='baborace-lab-1',CACHE=VERSION+'-publico';
+const VERSION='baborace-lab-2',CACHE=VERSION+'-publico';
 const BASE=new URL('../',self.location).pathname;
 const ASSETS=['./laboratorio.html','./laboratorio.css','./laboratorio.js','./cliente_rpc.js','./editor_programa.js',
     './repositorio_programa.js','./mundo_visual.js','./configuracao_camera.js','./programa-core.js','./physics-core.js',
@@ -7,7 +7,7 @@ const ASSETS=['./laboratorio.html','./laboratorio.css','./laboratorio.js','./cli
 const paths=new Set(ASSETS.map(x=>new URL(x,self.location).pathname));
 function permitida(url){return url.origin===self.location.origin&&(paths.has(url.pathname)||
     ((url.pathname.startsWith(BASE+'php/imagens/')||url.pathname.startsWith(BASE+'fantasias/'))&&/\.(png|jpe?g|webp)$/i.test(url.pathname)));}
-self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS))));
+self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS.map(url=>new Request(url,{cache:'reload'}))))));
 // A newly installed version waits for old tabs to close. Never replace code under an active game.
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('baborace-lab-')&&k!==CACHE)await caches.delete(k);await self.clients.claim();})()));
 self.addEventListener('fetch',e=>{

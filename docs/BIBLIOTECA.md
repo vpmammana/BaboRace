@@ -5,6 +5,9 @@ Entrega de 12/12/2026 no branch `codex/biblioteca-objetos`, checkout
 `https://host.simserv.com.br/baborace-fisica/`. O original `/baborace/`, seu banco,
 checkout e branch não são substituídos.
 
+A atualização `codex/comando-multiplicar` acrescenta **Multiplique** ao editor,
+ao motor comum e ao catálogo SQL, mantendo o mesmo endereço e checkout de execução.
+
 ## Uso
 
 1. Escolher labirinto, partida e carrinho livre, ou **Treinar sozinho**. Treinos
@@ -13,8 +16,12 @@ checkout e branch não são substituídos.
    Espaço alterna foco; setas navegam e entram/saem de blocos. Delete apaga o bloco
    seguinte. Campos de texto/número conservam sua edição normal.
 3. **+ Variável** cria uma declaração e um chip. O valor exibido é debug somente
-   leitura; **Defina** e **Incremente** fazem atribuições. Incremento negativo
-   decrementa. Todos os operandos numéricos podem usar o dropdown de variáveis.
+   leitura; **Defina**, **Incremente** e **Multiplique** alteram o valor. Incremento
+   negativo decrementa. Multiplique seleciona a variável de destino e um fator;
+   por exemplo, `5 × 3` deixa `15` na variável. O fator inicial do bloco é `2`;
+   aceita zero, negativos e decimais. Todos os operandos numéricos podem usar o
+   dropdown de variáveis. Valores e resultados devem permanecer entre −10⁹ e 10⁹;
+   exceder o limite interrompe somente o programa daquele carrinho.
 4. Enter inicia/interrompe. Cada início zera as variáveis e captura o programa:
    edição durante execução só vale na próxima execução. Ler antes de atribuir dá
    zero. `repete` avalia o contador na entrada; `loop` repete até interrupção.
@@ -33,8 +40,9 @@ checkout e branch não são substituídos.
 ## Banco relacional e estado em memória
 
 O banco continua sendo `baboracex`, no volume experimental
-`baborace-fisica_database`. O seed e as migrações 001–004 instalam do zero. A 004
-é aditiva; 001–003 não foram alteradas. `schema_migrations` registra checksums.
+`baborace-fisica_database`. O seed e as migrações 001–005 instalam do zero. A 004
+cria a biblioteca; a 005 acrescenta o comando de multiplicação e seus parâmetros.
+Migrações anteriores não foram alteradas. `schema_migrations` registra checksums.
 
 | Entidade | Tabelas e responsabilidade |
 | --- | --- |

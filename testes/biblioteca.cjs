@@ -12,7 +12,7 @@ const rpc=(page,area,acao,data={})=>page.evaluate(({area,acao,data})=>window.bab
 const settled=page=>page.waitForFunction(()=>window.baborace.repo.doc?.id&&!window.baborace.repo.doc.dirty&&!window.baborace.repo.doc.pending&&!window.baborace.repo.busy);
 async function open(context){const p=await context.newPage();await p.goto(base+'/html/laboratorio.html');await p.waitForFunction(()=>window.baborace?.rpc.aberto);await p.locator('[data-labirinto="3"]').waitFor();return p;}
 async function main(){
-  assert.equal(Number(sql('SELECT COUNT(*) n FROM schema_migrations')[0].n),4);
+  assert.equal(Number(sql('SELECT COUNT(*) n FROM schema_migrations')[0].n),5);
   assert.equal(Number(sql('SELECT COUNT(*) n FROM labirintos WHERE publicado=1')[0].n),3);
   const before=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');
   execFileSync('docker',[...compose,'exec','-T','web','php','/var/www/baborace/php/migrar.php']);
@@ -23,24 +23,37 @@ async function main(){
     const a=await browser.newContext({viewport:{width:1440,height:900}}),b=await browser.newContext({viewport:{width:1280,height:900}});
     const pa=await open(a),pb=await open(b),errors=[];
     for(const p of [pa,pb])p.on('pageerror',e=>errors.push(e.message));
+    // Reconstruct catalog 004 in the disposable database, with a real saved program, then upgrade.
+    let legacy=await rpc(pb,'biblioteca','criar',{labirinto_id:3,operacao:randomUUID()});
+    legacy=await rpc(pb,'biblioteca','salvar',{...legacy,operacao:randomUUID(),variaveis:[{chave:'n',nome:'n'}],blocos:[{id:1,tipo:'definir',destino:'n',valor:7}]});
+    sql("DELETE FROM parametros_comando WHERE tipo_codigo='multiplicar'");
+    sql("DELETE FROM tipos_comando WHERE codigo='multiplicar'");
+    sql("DELETE FROM schema_migrations WHERE versao='005_comando_multiplicar.sql'");
+    execFileSync('docker',[...compose,'exec','-T','web','php','/var/www/baborace/php/migrar.php']);
+    assert.deepEqual(await rpc(pb,'biblioteca','ler',{id:legacy.id}),legacy);
+    assert.deepEqual(sql("SELECT nome FROM parametros_comando WHERE tipo_codigo='multiplicar' ORDER BY nome"),[{nome:'destino'},{nome:'valor'}]);
+    assert.deepEqual(sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao'),before);
+    console.log('PASS: multiplication catalog upgrades schema 004 without changing saved programs or earlier migration checksums.');
     await pa.locator('[data-labirinto="3"]').click();await pa.locator('#treinar').click();await pa.locator('#dialogo_acoes').getByRole('button',{name:'carrinho_vermelho',exact:true}).click();
     await pa.waitForFunction(()=>window.baborace.modo==='treino'&&!!window.baborace.visual.world);
     await pa.locator('#criar_variavel').click();await pa.getByLabel('Nome da variável',{exact:true}).fill('contador');await pa.getByRole('button',{name:'Criar',exact:true}).click();
-    for(const type of ['definir','incrementar','Fx'])await pa.locator(`#comandos [data-tipo="${type}"]`).click();
-    await pa.locator('#valor_1').fill('4');await pa.locator('#valor_2').fill('-1');
+    for(const type of ['definir','incrementar','multiplicar','Fx'])await pa.locator(`#comandos [data-tipo="${type}"]`).click();
+    await pa.locator('#valor_1').fill('4');await pa.locator('#valor_2').fill('-1');await pa.getByLabel('Multiplicador',{exact:true}).fill('-0.5');
     const variable=await pa.evaluate(()=>window.baborace.repo.doc.variaveis[0].chave);
-    await pa.locator('#origem_3').selectOption(variable);await settled(pa);
+    await pa.locator('#origem_4').selectOption(variable);await settled(pa);
     const saved=await pa.evaluate(()=>structuredClone(window.baborace.repo.doc));
-    assert.equal(saved.blocos.length,3);assert.equal(saved.blocos[2].valor.variavel,variable);
-    assert.equal(Number(sql(`SELECT COUNT(*) n FROM comandos_programa WHERE versao_id=${saved.id}`)[0].n),4);
-    assert.equal(Number(sql(`SELECT COUNT(*) n FROM argumentos_comando WHERE versao_id=${saved.id}`)[0].n),5);
+    assert.equal(saved.blocos.length,4);assert.equal(saved.blocos[3].valor.variavel,variable);
+    assert.equal(saved.blocos[2].tipo,'multiplicar');assert.equal(saved.blocos[2].destino,variable);assert.equal(saved.blocos[2].valor,-.5);
+    assert.deepEqual((await rpc(pa,'biblioteca','ler',{id:saved.id})).blocos,saved.blocos);
+    assert.equal(Number(sql(`SELECT COUNT(*) n FROM comandos_programa WHERE versao_id=${saved.id}`)[0].n),5);
+    assert.equal(Number(sql(`SELECT COUNT(*) n FROM argumentos_comando WHERE versao_id=${saved.id}`)[0].n),7);
     assert.equal(Number(sql(`SELECT COUNT(*) n FROM variaveis_programa WHERE versao_id=${saved.id}`)[0].n),1);
     await assert.rejects(()=>rpc(pb,'biblioteca','ler',{id:saved.id}),/não encontrado/);
     await assert.rejects(()=>rpc(pb,'biblioteca','salvar',{id:saved.id,revisao:saved.revisao,operacao:randomUUID(),titulo:'forjado',blocos:[],variaveis:[]}),/não pode ser editada/);
     await pa.locator('#executar').click();await pa.waitForFunction(()=>!window.baborace.visual.world.actors.get(window.baborace.carro).program);
-    assert.equal(await pa.locator('#chips output').innerText(),'3');assert.equal(await pa.locator('#chips input').count(),0);
+    assert.equal(await pa.locator('#chips output').innerText(),'-1.5');assert.equal(await pa.locator('#chips input').count(),0);
     await pa.screenshot({path:'runtime/biblioteca-variaveis-desktop.png'});
-    console.log('PASS: variable chips, dropdown references, negative increments, normalized autosave and private drafts.');
+    console.log('PASS: variable chips, dropdown references, negative increments, multiplication in training, normalized autosave and private drafts.');
 
     // Simulate a lost save acknowledgement after the real SQL commit, then retry the same operation.
     await pa.evaluate(()=>{const repo=window.baborace.repo,client=window.baborace.rpc,original=client.pedir.bind(client);let once=true;
@@ -53,6 +66,7 @@ async function main(){
     await pa.locator('#publicar').click();await pa.waitForFunction(()=>window.baborace.repo.doc.estado==='publicado');
     const published=await rpc(pa,'biblioteca','ler',{id:saved.id});assert.equal(published.numero,1);
     const publicB=await rpc(pb,'biblioteca','ler',{id:saved.id});assert.equal(publicB.minha,false);
+    assert.deepEqual(publicB.blocos,saved.blocos);
     await assert.rejects(()=>rpc(pa,'biblioteca','salvar',{id:saved.id,revisao:published.revisao,operacao:randomUUID(),titulo:'mudou',blocos:[],variaveis:[]}),/não pode ser editada/);
     await Promise.all([rpc(pb,'biblioteca','opinar',{id:saved.id,opiniao:1}),rpc(pb,'biblioteca','opinar',{id:saved.id,opiniao:1})]);
     await rpc(pb,'biblioteca','opinar',{id:saved.id,opiniao:3});
@@ -121,6 +135,9 @@ async function main(){
     await pa.locator(`[data-instancia="${room.id}"][data-carrinho="1"]`).click();
     await pb.locator('[data-labirinto="3"]').click();await pb.locator(`[data-instancia="${room.id}"][data-carrinho="2"]`).click();
     await Promise.all([pa.waitForFunction(()=>window.baborace.modo==='grupo'),pb.waitForFunction(()=>window.baborace.modo==='grupo')]);
+    await rpc(pa,'sala','executar',{variaveis:saved.variaveis,blocos:saved.blocos});
+    await pa.waitForFunction(key=>window.baborace.editor.valores[key]===-1.5&&document.getElementById('executar').textContent==='Executar · Enter',variable);
+    console.log('PASS: server execution of the saved multiplication program agrees with browser training and updates debug chips.');
     const actor=await pa.evaluate(()=>window.baborace.carro);
     await rpc(pa,'sala','executar',{variaveis:[],blocos:[{id:1,tipo:'va_para_x',valor:50},{id:2,tipo:'va_para_y',valor:80}]});
     await pa.waitForFunction(()=>window.baborace.visual.lastStates.get(-3)?.ativo===false);
@@ -166,7 +183,15 @@ async function main(){
     console.log('PASS: voluntary exit releases immediately; different maze starts empty; PWA reloads offline and resumes local draft saving.');
     const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const pm=await open(mobile);
     await pm.locator('[data-labirinto="3"]').click();await pm.locator('#treinar').click();await pm.locator('#dialogo_acoes').getByRole('button',{name:'carrinho_amarelo',exact:true}).click();
-    await pm.waitForFunction(()=>window.baborace.modo==='treino');await pm.screenshot({path:'runtime/biblioteca-mobile.png'});
+    await pm.waitForFunction(()=>window.baborace.modo==='treino'&&!!window.baborace.visual.world);
+    await pm.locator('#comandos [data-tipo="multiplicar"]').click();
+    assert.equal(await pm.locator('#programa [data-tipo="multiplicar"]').count(),0,'Multiplication requires a declared variable.');
+    await pm.locator('#criar_variavel').click();await pm.getByLabel('Nome da variável',{exact:true}).fill('pontos');await pm.getByRole('button',{name:'Criar',exact:true}).click();
+    for(const type of ['definir','multiplicar'])await pm.locator(`#comandos [data-tipo="${type}"]`).click();
+    await pm.locator('#valor_1').fill('7');await pm.getByLabel('Multiplicador',{exact:true}).fill('3');await settled(pm);
+    await pm.locator('#executar').click();await pm.waitForFunction(()=>!window.baborace.visual.world.actors.get(window.baborace.carro).program);
+    assert.equal(await pm.locator('#chips output').innerText(),'21');
+    await pm.screenshot({path:'runtime/biblioteca-mobile.png'});
     const bounds=await pm.evaluate(()=>{const a=document.getElementById('comandos').getBoundingClientRect(),b=document.getElementById('variaveis').getBoundingClientRect(),c=document.querySelector('#comandos button').getBoundingClientRect();return {a:a.toJSON(),b:b.toJSON(),c:c.toJSON(),overflow:document.documentElement.scrollWidth>innerWidth};});
     assert.ok(bounds.c.top>=bounds.a.top&&bounds.c.bottom<=bounds.a.bottom);assert.ok(bounds.a.bottom<=bounds.b.top);assert.equal(bounds.overflow,false);
     const cdp=await pm.context().newCDPSession(pm);const install=await cdp.send('Page.getInstallabilityErrors');assert.deepEqual(install.installabilityErrors.filter(e=>e.errorId!=='in-incognito'),[]);

@@ -77,6 +77,7 @@ anteriores. A especificação vigente está em [ESPECIFICACAO.md](ESPECIFICACAO.
 | 69 | Autorizar implementação: 'pode fazer' | Início no branch codex/biblioteca-objetos; §1 |
 | 70 | Pedir recuperação do histórico inteiro sem perder definições | Estes documentos tornam-se referência versionada; alterações posteriores devem atualizá-los |
 | 71 | Pedir continuação do trabalho | Implementação no branch separado, mantendo a especificação e o ambiente original |
+| 72 | Criar comando multiplicar uma variável por um número | Multiplique, com destino por dropdown, fator numérico, execução comum e catálogo na migração 005; §4 |
 
 ## Escolhas de implementação desta entrega
 

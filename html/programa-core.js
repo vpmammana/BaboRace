@@ -5,7 +5,7 @@
 })(typeof globalThis === 'object' ? globalThis : this, function () {
     'use strict';
     const TIPOS = Object.freeze({Fx:'Força X', Fy:'Força Y', va_para_x:'Vá para X', va_para_y:'Vá para Y',
-        freio:'Freio', delay:'Espera', repeticao:'Repete', loop:'Loop', definir:'Defina', incrementar:'Incremente'});
+        freio:'Freio', delay:'Espera', repeticao:'Repete', loop:'Loop', definir:'Defina', incrementar:'Incremente', multiplicar:'Multiplique'});
     function validaPrograma(blocos, variaveis = []) {
         if (!Array.isArray(variaveis) || variaveis.length > 32) throw new Error('Use no máximo 32 variáveis.');
         const keys = new Set(), names = new Set(), ids = new Set();
@@ -29,7 +29,7 @@
                         out.valor={variavel:n.valor.variavel};
                     } else throw new Error('Escolha um número válido ou uma variável declarada.');
                 }
-                if (['definir','incrementar'].includes(n.tipo)) {
+                if (['definir','incrementar','multiplicar'].includes(n.tipo)) {
                     if (!keys.has(n.destino)) throw new Error('Escolha a variável de destino.');
                     out.destino=n.destino;
                 }
@@ -75,6 +75,7 @@
                 if(n.tipo==='delay' && value===0)continue;
                 if(n.tipo==='definir')this.valores[n.destino]=value;
                 if(n.tipo==='incrementar')this.valores[n.destino]=limite('incrementar',this.valores[n.destino]+value);
+                if(n.tipo==='multiplicar')this.valores[n.destino]=limite('multiplicar',this.valores[n.destino]*value);
                 if(n.tipo==='delay'){this.espera=value-1;this.esperaId=n.id;}
                 this.passos++;
                 return {...n,valor:value};

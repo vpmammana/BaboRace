@@ -18,7 +18,8 @@ O Baborace está sempre em tempo de execução e é projetado para que a crianç
 
 ## Labirintos, biblioteca, variáveis e objetos — ambiente experimental
 
-Este branch, `codex/biblioteca-objetos`, acrescenta seleção de labirintos e partidas,
+O branch atual, `codex/comando-multiplicar`, amplia a entrega de biblioteca com o
+comando **Multiplique**. O ambiente oferece seleção de labirintos e partidas,
 programas salvos no MySQL, variáveis, publicação e opiniões, objetos interativos e
 treino offline em PWA. O checkout é `/srv/baborace-biblioteca`, publicado na rota
 experimental `https://host.simserv.com.br/baborace-fisica/`. O jogo original continua
@@ -31,8 +32,10 @@ física no servidor. Treinos usam o mesmo motor no navegador. Uma nova partida
 pública só pode ser criada quando as existentes daquele labirinto estão lotadas.
 
 Use **+ Variável** para criar um chip de debug. Nos comandos, escolha número ou
-variável; **Defina** e **Incremente** alteram valores, inclusive com incremento
-negativo. Enter zera as variáveis e inicia o programa. O chip não é editável.
+variável; **Defina**, **Incremente** e **Multiplique** alteram valores. Multiplique
+substitui o valor da variável pelo produto com o multiplicador: `contador = 4`,
+seguido de `Multiplique contador por 3`, resulta em `12`. Aceita zero, negativos
+e decimais. Enter zera as variáveis e inicia o programa. O chip não é editável.
 O rascunho é salvo automaticamente; **Gravar e publicar** disponibiliza uma versão
 imutável na biblioteca. Editar uma publicação cria outro rascunho. As opiniões são
 **Funciona**, **Não funciona** e **Funciona em parte**, uma por identidade e versão.
@@ -298,6 +301,8 @@ A migração 004 acrescenta identidades anônimas, labirintos e suas geometrias/
 congelados, carrinhos/objetos/eventos, programas normalizados, versões, variáveis,
 opiniões e registro de instâncias/reservas. Não modifica os arquivos 001–003 nem
 apaga dados anteriores. O estado físico das partidas permanece volátil.
+A migração 005 acrescenta `multiplicar` e seus parâmetros `destino`/`valor` ao
+catálogo, sem alterar programas existentes nem as migrações anteriores.
 `schema_migrations` registra a versão e o SHA-256 de cada arquivo aplicado. Não
 altere migrações já aplicadas: acrescente um novo arquivo numerado. O DDL é
 reexecutável e não apaga configurações nem dados dos jogadores.

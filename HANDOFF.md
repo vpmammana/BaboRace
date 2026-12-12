@@ -1,5 +1,37 @@
 # Handoff — biblioteca, labirintos e objetos do BaboRace, 12/12/2026
 
+## Atualização: comando Multiplique
+
+Branch `codex/comando-multiplicar`, base `f7ef56c`, com retorno em
+`rollback/antes-multiplicar-20261212`. Desenvolvimento e testes no worktree
+`/srv/baborace-multiplicar`; a publicação utiliza o checkout já existente
+`/srv/baborace-biblioteca` com o branch novo. O branch `codex/biblioteca-objetos`
+permanece preservado. Estado: implementação validada, pronta para publicação.
+
+O bloco **Multiplique** seleciona uma variável e multiplica seu valor pelo fator
+informado; valor inicial do fator 2, com suporte a zero, negativos, decimais e
+referência a outra variável, como os demais operandos. Exige variável declarada.
+O interpretador comum aplica a mesma operação no servidor e no treino, com limite
+absoluto de 10⁹ e interrupção apenas do programa afetado quando excedido.
+
+`005_comando_multiplicar.sql` acrescenta o comando e os parâmetros `destino` e
+`valor`, preservando 001–004. A interface, ajuda e cache PWA foram atualizados.
+Cache `baborace-lab-2`: a instalação busca os assets novamente na rede; o worker
+novo aguarda o fechamento das abas antigas antes de assumir.
+
+Verificação: 23 testes unitários e suítes de administração/biblioteca aprovados.
+A integração verificou instalação e
+upgrade de 004 com programa existente, reexecução do migrador, persistência/leitura/
+publicação do comando, resultados iguais no servidor e no treino, além da inserção
+e execução pelo celular. Logs ficam em `runtime/multiplicar-*.log` no worktree de
+testes. Usar SMTP de captura para a suíte; nenhum e-mail real é necessário.
+
+Para retornar apenas esta atualização, no checkout de execução, selecionar
+`codex/biblioteca-objetos` e reconstruir o Compose `baborace-fisica`, preservando
+volume/porta/credenciais. Não remover a migração nem os dados. Programas que já
+usam Multiplique continuam gravados, mas precisam de uma versão com suporte ao
+comando para executar; os programas anteriores seguem compatíveis.
+
 ## Entrega atual
 
 As definições da conversa estão consolidadas em

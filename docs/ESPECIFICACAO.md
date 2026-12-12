@@ -45,8 +45,10 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
 
 ### Trabalho atual
 
-- Branch `codex/biblioteca-objetos`, checkout `/srv/baborace-biblioteca`.
-- Base `d8319d9`, ponto de retorno `rollback/antes-biblioteca-objetos-20261212`.
+- Branch `codex/comando-multiplicar`, checkout de execução `/srv/baborace-biblioteca`;
+  desenvolvimento/teste desta atualização em `/srv/baborace-multiplicar`.
+- Base `f7ef56c`, retorno `rollback/antes-multiplicar-20261212`. A expansão anterior
+  permanece no branch `codex/biblioteca-objetos`; seu retorno inicial é `d8319d9`.
 - Desenvolver e testar fora dos bind mounts da aplicação pública.
 - Não incluir credenciais, arquivos `.env`, tokens ou runtime nos commits.
 
@@ -112,6 +114,11 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
   variável por dropdown.
 - Novos comandos para **definir/atribuir valor** e **incrementar** variável.
 - Incremento negativo permite decrementar; variável de destino é um dropdown.
+- Atualização solicitada: **Multiplique** multiplica o valor atual de uma variável
+  por um número. Selecionar a variável por dropdown e preencher o multiplicador;
+  seguir o padrão dos operandos, permitindo também referência a variável.
+- Multiplicação aceita zero, negativos e decimais. Resultado fora do limite
+  numérico interrompe somente esse programa, conservando o valor anterior.
 - A definição/declaracão de variável pertence ao programa e deve ser persistida.
 - Ao iniciar a execução com Enter, valores são zerados. Comandos do próprio
   programa realizam o setup dos valores desejados.

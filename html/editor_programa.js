@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id);
-export const cores={Fx:'#f99a9a',Fy:'#f99a9a',va_para_x:'#9addb0',va_para_y:'#9addb0',freio:'#8ccce4',delay:'#e8edf5',repeticao:'#f0d572',loop:'#f0d572',definir:'#d3b4ee',incrementar:'#d3b4ee'};
+export const cores={Fx:'#f99a9a',Fy:'#f99a9a',va_para_x:'#9addb0',va_para_y:'#9addb0',freio:'#8ccce4',delay:'#e8edf5',repeticao:'#f0d572',loop:'#f0d572',definir:'#d3b4ee',incrementar:'#d3b4ee',multiplicar:'#d3b4ee'};
 export function elemento(tag,text,attrs={}){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);return e;}
 export class EditorPrograma {
     constructor({mudou,executar,perguntar,avisar}) {
@@ -34,11 +34,11 @@ export class EditorPrograma {
     inserir(tipo){
         if(!this.doc||$('painel_programa').inert)return;
         if(this.todos().length>=256){this.avisar('Use no máximo 256 comandos.');return;}
-        if(['definir','incrementar'].includes(tipo)&&!this.doc.variaveis.length){this.avisar('Crie uma variável antes de inserir este comando.');return;}
+        if(['definir','incrementar','multiplicar'].includes(tipo)&&!this.doc.variaveis.length){this.avisar('Crie uma variável antes de inserir este comando.');return;}
         const n={id:Math.max(0,...this.todos().map(x=>x.id))+1,tipo};
-        if(tipo!=='loop')n.valor=['repeticao','delay','incrementar'].includes(tipo)?1:tipo==='definir'?0:10;
+        if(tipo!=='loop')n.valor=['repeticao','delay','incrementar'].includes(tipo)?1:tipo==='definir'?0:tipo==='multiplicar'?2:10;
         if(['repeticao','loop'].includes(tipo))n.blocos=[];
-        if(['definir','incrementar'].includes(tipo))n.destino=this.doc.variaveis[0].chave;
+        if(['definir','incrementar','multiplicar'].includes(tipo))n.destino=this.doc.variaveis[0].chave;
         const list=this.lista();if(!list){this.cursor={pai:0,indice:0};return this.inserir(tipo);}
         list.splice(this.cursor.indice,0,n);this.cursor.indice++;this.mudou();this.renderizar();
         $('programa').querySelector('.inserir.atual')?.scrollIntoView({block:'nearest',inline:'nearest'});
@@ -78,12 +78,13 @@ export class EditorPrograma {
                 const n=list[i],li=elemento('li',undefined,{class:'bloco',id:'comando_'+n.id,'data-tipo':n.tipo}),line=elemento('div',undefined,{class:'linha_bloco'});
                 const name=elemento('span',window.BaboPrograma.TIPOS[n.tipo],{class:'nome_bloco'});name.style.background=cores[n.tipo];line.append(name);
                 if(n.destino){const label=elemento('label','Variável');label.append(this.dropdownVariavel(n.destino,'Variável de destino',value=>{n.destino=value;this.mudou();}));line.append(label);}
+                if(n.tipo==='multiplicar')line.append(elemento('span','por'));
                 if(n.tipo!=='loop'){
                     const select=elemento('select',undefined,{'aria-label':'Valor ou variável',id:'origem_'+n.id});select.append(elemento('option','Número',{value:''}));
                     for(const v of this.doc.variaveis)select.append(elemento('option',v.nome,{value:v.chave}));
                     select.value=n.valor?.variavel||'';
                     select.onchange=()=>{n.valor=select.value?{variavel:select.value}:0;this.mudou();this.renderizar();};line.append(select);
-                    if(!select.value){const input=elemento('input',undefined,{type:'number',step:'any',id:'valor_'+n.id,'aria-label':`Valor de ${window.BaboPrograma.TIPOS[n.tipo]}`});
+                    if(!select.value){const input=elemento('input',undefined,{type:'number',step:'any',id:'valor_'+n.id,'aria-label':n.tipo==='multiplicar'?'Multiplicador':`Valor de ${window.BaboPrograma.TIPOS[n.tipo]}`});
                         input.value=Number.isFinite(n.valor)?String(n.valor):'';
                         input.oninput=()=>{n.valor=input.value===''?null:Number(input.value);this.mudou();};line.append(input);}
                 }

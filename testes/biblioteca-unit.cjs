@@ -55,3 +55,33 @@ test('editing an AST after execution starts does not change the running program'
   w.start(1,nodes,[{chave:'n',nome:'n'}]);nodes[0].valor=999;nodes.splice(1);step(w,54);
   assert.equal(w.actors.get(1).valores.n,1);assert.equal(w.actors.get(1).program,null);
 });
+test('multiplication accepts integers, fractions, negatives, zero and the numeric boundary',()=>{
+  const vars=[{chave:'n',nome:'n'}];
+  for(const [initial,factor,expected] of [[8,3,24],[8,-.5,-4],[8,0,0],[8,1,8],[0,9,0],[1e9,1,1e9]]) {
+    const vm=new ProgramaVM([{id:1,tipo:'definir',destino:'n',valor:initial},{id:2,tipo:'multiplicar',destino:'n',valor:factor}],vars);
+    vm.proximo();vm.proximo();assert.equal(vm.valores.n,expected);assert.equal(vm.proximo(),null);
+  }
+});
+test('multiplication evaluates variable operands before assignment and supports repetition',()=>{
+  const vars=[{chave:'n',nome:'n'},{chave:'f',nome:'fator'}];
+  const vm=new ProgramaVM([{id:1,tipo:'definir',destino:'n',valor:2},{id:2,tipo:'definir',destino:'f',valor:3},
+    {id:3,tipo:'multiplicar',destino:'n',valor:{variavel:'f'}},{id:4,tipo:'multiplicar',destino:'n',valor:{variavel:'n'}},
+    {id:5,tipo:'repeticao',valor:2,blocos:[{id:6,tipo:'multiplicar',destino:'n',valor:.5}]}],vars);
+  for(let i=0;i<8&&vm.proximo();i++);
+  assert.deepEqual(vm.valores,{n:9,f:3});
+});
+test('multiplication rejects missing variables and invalid numeric inputs',()=>{
+  const vars=[{chave:'n',nome:'n'}];
+  for(const bad of [{valor:2},{destino:'missing',valor:2},{destino:'n',valor:Infinity},{destino:'n',valor:NaN},
+    {destino:'n',valor:1e9+1},{destino:'n',valor:{variavel:'missing'}}]) {
+    assert.throws(()=>validaPrograma([{id:1,tipo:'multiplicar',...bad}],vars));
+  }
+});
+test('multiplication overflow preserves the previous value and stops only the affected car',()=>{
+  const reports=[],w=new PhysicsWorld({pontos:[]},[actor(1,20,50),actor(2,60,50)],(id,m)=>reports.push({id,...m}));
+  w.start(1,[{id:1,tipo:'definir',destino:'n',valor:1e9},{id:2,tipo:'multiplicar',destino:'n',valor:2}],[{chave:'n',nome:'n'}]);
+  w.start(2,[{id:1,tipo:'definir',destino:'n',valor:7},{id:2,tipo:'multiplicar',destino:'n',valor:3}],[{chave:'n',nome:'n'}]);
+  step(w,54);
+  assert.equal(w.actors.get(1).valores.n,1e9);assert.equal(w.actors.get(1).program,null);
+  assert.equal(w.actors.get(2).valores.n,21);assert.ok(reports.some(r=>r.id===1&&r.motivo.includes('limite numérico')));
+});

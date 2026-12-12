@@ -9,7 +9,8 @@ from pathlib import Path
 with Path('.env').open('x') as config:
     config.write('BABORACE_DB_PASSWORD=' + secrets.token_hex(24) + '\n')
     config.write('BABORACE_DB_ROOT_PASSWORD=' + secrets.token_hex(24) + '\n')
-    config.write('BABORACE_PUBLIC_URL=https://host.simserv.com.br/baborace\n')
+    config.write('BABORACE_PUBLIC_URL=http://127.0.0.1:18116/baborace\n')
+    config.write('BABORACE_WEB_PORT=18116\n')
     config.write('BABORACE_MAIL_FROM=\nBABORACE_ADMIN_EMAILS=\n')
     config.write('BABORACE_MSMTP_CONFIG=./runtime/msmtprc\n')
 PY

@@ -46,6 +46,7 @@ $config = baborace_camera($db);
 admin_cabecalho('Configurações da câmera');
 ?>
 <p>Administrador: <?= admin_html($user['email']) ?></p>
+<p><a href="./admin_fisica.php">Física compartilhada e perfis dos objetos</a></p>
 <p>Estas opções definem o comportamento do jogo. Cada tela acompanha o seu próprio carrinho e mantém seu próprio nível de zoom.</p>
 <?php if ($message): ?><p role="<?= $error ? 'alert' : 'status' ?>" class="mensagem"><?= admin_html($message) ?></p><?php endif; ?>
 <form method="post" action="./admin.php" id="form_camera">

@@ -4,6 +4,7 @@ const http = require('node:http');
 const { timingSafeEqual } = require('node:crypto');
 const mysql = require('mysql2/promise');
 const { WebSocket, WebSocketServer } = require('ws');
+const { PhysicsService } = require('./physics-service.cjs');
 const pool = mysql.createPool({
   host: process.env.BABORACE_DB_HOST,
   user: process.env.BABORACE_DB_USER,
@@ -13,7 +14,7 @@ const pool = mysql.createPool({
 });
 const players = new Map();
 const server = http.createServer(async (request, response) => {
-  if (request.url === '/internal/camera') {
+  if (request.url === '/internal/camera' || request.url === '/internal/fisica') {
     request.resume();
     if (request.method !== 'POST') return void response.writeHead(405, { Allow: 'POST' }).end();
     const secret = process.env.BABORACE_CONFIG_NOTIFY_TOKEN || '';
@@ -22,7 +23,11 @@ const server = http.createServer(async (request, response) => {
     if (!secret || supplied.length !== expected.length || !timingSafeEqual(supplied, expected)) {
       return void response.writeHead(403).end();
     }
-    try { await refreshCamera(); response.writeHead(204).end(); }
+    try {
+      if (request.url === '/internal/fisica') await physics.refresh();
+      else await refreshCamera();
+      response.writeHead(204).end();
+    }
     catch (error) { console.error('Configuração:', error.message); response.writeHead(503).end(); }
     return;
   }
@@ -32,14 +37,14 @@ const server = http.createServer(async (request, response) => {
     response.writeHead(200, { 'Content-Type': 'text/plain' }).end('ok');
   } catch { response.writeHead(503).end(); }
 });
-const sockets = new WebSocketServer({ noServer: true, maxPayload: 2048 });
-const publicOrigin = new URL(process.env.BABORACE_PUBLIC_URL || 'https://host.simserv.com.br/baborace').origin;
+const sockets = new WebSocketServer({ noServer: true, maxPayload: 32768 });
+const publicOrigin = new URL(process.env.BABORACE_PUBLIC_URL || 'http://127.0.0.1:18116/baborace').origin;
 
 server.on('upgrade', (request, socket, head) => {
   const allowedOrigins = new Set([
     publicOrigin,
     'https://host.simserv.com.br', 'http://host.simserv.com.br',
-    'http://127.0.0.1:18096', 'http://localhost:18096',
+    'http://127.0.0.1:18116', 'http://localhost:18116',
   ]);
   if (request.url !== '/baborace/ws' ||
       (request.headers.origin && !allowedOrigins.has(request.headers.origin))) {
@@ -60,6 +65,7 @@ function broadcast(message, sender, authenticatedOnly = false) {
 }
 
 let cameraRevision = 0;
+const physics = new PhysicsService(pool, players, broadcast);
 let cameraQueue = Promise.resolve();
 function refreshCamera() {
   // Serial reads prevent a slower query from publishing an older revision last.
@@ -82,6 +88,7 @@ function refreshCamera() {
 // Browsers receive WebSocket messages, with no configuration polling per player.
 setInterval(() => {
   if (players.size) refreshCamera().catch(error => console.error('Configuração:', error.message));
+  if (players.size) physics.refresh().catch(error => console.error('Física:', error.message));
 }, 5000).unref();
 
 async function logout(ws) {
@@ -89,6 +96,7 @@ async function logout(ws) {
   ws.player = null;
   if (!player || players.get(player.id) !== ws) return;
   players.delete(player.id);
+  physics.disconnect(player.id);
   await pool.execute(
     "UPDATE registrados SET id_on_line = (SELECT id_chave_tipo_operacao_on_line FROM tipos_operacoes_on_line WHERE nome_on_line = 'out'), cookie = 'sem_cookie' WHERE id_chave_registrado = ? AND cookie = ?",
     [player.id, ws.cookie],
@@ -115,6 +123,8 @@ async function receive(ws, data, binary) {
     players.set(id, ws);
     if (previous && previous !== ws) previous.close(1000, 'Reconectado');
     broadcast({ tipo: 'in', id_u: String(id), user: ws.player.apelido }, ws);
+    await physics.refresh();
+    if (ws.readyState === WebSocket.OPEN) physics.initial(ws);
     try {
       const config = await refreshCamera();
       if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ tipo: 'configuracao_camera', configuracao: config }));
@@ -123,11 +133,13 @@ async function receive(ws, data, binary) {
   }
   if (!ws.player || ws.player.id !== id || players.get(id) !== ws) return;
   if (message.tipo === 'out') { await logout(ws); return; }
+  if (physics.receive(ws, message)) return;
   if (!['pos', 'outro'].includes(message.tipo)) return;
   const x = Number(message.x);
   const y = Number(message.y);
   const fantasy = Number(message.id_f);
   if (![x, y, fantasy].every(Number.isFinite) || Math.abs(x) > 1000 || Math.abs(y) > 1000) return;
+  physics.legacyPositions.set(id, { x, y });
   broadcast({ tipo: message.tipo, id_u: String(id), id_f: String(fantasy), x, y }, ws);
 }
 
@@ -137,12 +149,18 @@ sockets.on('connection', (ws, request) => {
   if (!/^[a-f0-9]{10}$/.test(ws.cookie)) ws.cookie = '';
   ws.alive = true;
   ws.queue = Promise.resolve();
+  ws.pending = 0;
+  ws.received = 0;
+  ws.windowStart = Date.now();
   ws.on('pong', () => { ws.alive = true; });
   ws.on('message', (data, binary) => {
+    if (Date.now()-ws.windowStart >= 1000) { ws.received = 0; ws.windowStart = Date.now(); }
+    if (++ws.received > 80 || ws.pending >= 64) { ws.close(1008,'Excesso de mensagens'); return; }
+    ws.pending++;
     ws.queue = ws.queue.then(() => receive(ws, data, binary)).catch(error => {
       console.error('WebSocket:', error.message);
       ws.close(1011, 'Falha de conexão');
-    });
+    }).finally(() => { ws.pending--; });
   });
   ws.on('close', () => {
     ws.queue.then(() => logout(ws)).catch(error => console.error('Logout:', error.message));

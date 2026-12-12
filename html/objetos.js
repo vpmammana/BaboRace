@@ -295,7 +295,8 @@ if (Date.now() - that.central.inatividade > that.limite_inatividade) {
 		
 }
 
-	for (i=0; i < that.objetos_em_cena.length; i++){
+		if (that.fisica?.ativa) { that.fisica.renderiza(performance.now()); return; }
+		for (i=0; i < that.objetos_em_cena.length; i++){
 		
 		let objeto = that.objetos_em_cena[i];
 			objeto.guarda_vx = objeto.guarda_vx + objeto.guarda_ax * that.delta_t_simulacao;
@@ -955,7 +956,10 @@ tamanho_proporcional(proporcao){
     this.altura_container = this.controle.tabuleiro.clientHeight;
     for (const imagem of this.lista_de_fantasias) {
         if (!imagem.naturalWidth || !imagem.naturalHeight) continue;
-        imagem.height = Math.round(this.altura_container * proporcao / 100);
+        imagem.height = this.perfil_fisico
+            ? Math.round(Math.min(this.altura_container*this.perfil_fisico.altura/100,
+                this.largura_container*this.perfil_fisico.largura/100*imagem.naturalHeight/imagem.naturalWidth))
+            : Math.round(this.altura_container * proporcao / 100);
         imagem.width = Math.round(imagem.height * imagem.naturalWidth / imagem.naturalHeight);
     }
     const imagem = this.lista_de_fantasias[this.fantasia - 1];

@@ -1,4 +1,4 @@
-name: baborace-test
+name: baborace-fisica
 
 services:
   db:
@@ -28,7 +28,7 @@ services:
       BABORACE_DB_NAME: baboracex
       BABORACE_DB_USER: baborace
       BABORACE_DB_PASSWORD: ${BABORACE_DB_PASSWORD}
-      BABORACE_PUBLIC_URL: ${BABORACE_PUBLIC_URL:-https://host.simserv.com.br/baborace}
+      BABORACE_PUBLIC_URL: ${BABORACE_PUBLIC_URL:-http://127.0.0.1:18116/baborace}
       BABORACE_CONFIG_NOTIFY_TOKEN: ${BABORACE_CONFIG_NOTIFY_TOKEN:-}
     depends_on:
       db:
@@ -49,13 +49,13 @@ services:
       dockerfile: deploy/Dockerfile.web
     restart: unless-stopped
     ports:
-      - 127.0.0.1:18096:80
+      - 127.0.0.1:${BABORACE_WEB_PORT:-18116}:80
     environment:
       BABORACE_DB_HOST: db
       BABORACE_DB_NAME: baboracex
       BABORACE_DB_USER: baborace
       BABORACE_DB_PASSWORD: ${BABORACE_DB_PASSWORD}
-      BABORACE_PUBLIC_URL: ${BABORACE_PUBLIC_URL:-https://host.simserv.com.br/baborace}
+      BABORACE_PUBLIC_URL: ${BABORACE_PUBLIC_URL:-http://127.0.0.1:18116/baborace}
       BABORACE_MAIL_FROM: ${BABORACE_MAIL_FROM:-}
       BABORACE_ADMIN_EMAILS: ${BABORACE_ADMIN_EMAILS:-}
       BABORACE_CONFIG_NOTIFY_TOKEN: ${BABORACE_CONFIG_NOTIFY_TOKEN:-}

@@ -6,6 +6,8 @@ export BABORACE_TEST_PROJECT="baborace-admin-test-$(date +%s)-$$"
 export BABORACE_TEST_ENV_FILE="runtime/${BABORACE_TEST_PROJECT}.env"
 export NODE_PATH="${NODE_PATH:-$PWD/runtime/browser/node_modules}"
 node -e "require('playwright')"
+npm ci --prefix server --ignore-scripts --no-audit --no-fund
+node --test testes/physics-unit.cjs
 umask 077
 mkdir -p runtime
 python3 - <<'PY'
@@ -27,7 +29,12 @@ PY
 compose=(docker compose --env-file "$BABORACE_TEST_ENV_FILE" -p "$BABORACE_TEST_PROJECT" -f compose.yaml -f testes/compose-admin.yaml)
 cleanup() {
     "${compose[@]}" down -v --remove-orphans
-    rm -f -- "$BABORACE_TEST_ENV_FILE" "runtime/${BABORACE_TEST_PROJECT}-msmtprc"
+    python3 - <<'PY'
+import os
+from pathlib import Path
+Path(os.environ['BABORACE_TEST_ENV_FILE']).unlink(missing_ok=True)
+Path('runtime', os.environ['BABORACE_TEST_PROJECT'] + '-msmtprc').unlink(missing_ok=True)
+PY
 }
 trap cleanup EXIT
 "${compose[@]}" up -d --build --wait --wait-timeout 180
@@ -38,3 +45,4 @@ export BABORACE_TEST_PLAYER=babolina4
 for suite in faixa_comandos editor camera zoom smoke enquadramento carregamento; do
     node "testes/$suite.cjs"
 done
+node testes/fisica_compartilhada.cjs

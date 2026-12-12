@@ -457,6 +457,10 @@ insere_instrucao(objeto){
 }
 
 monta_executavel(objetonics){
+if (objetonics.tipo === 'principal' && this.configuracoes.movel.controle.fisica?.ativa) {
+    this.configuracoes.movel.controle.fisica.executa(objetonics);
+    return;
+}
 
 let i;
 let j;

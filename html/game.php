@@ -63,6 +63,8 @@ input[type="text"] { font-size: 1em; line-height: 1em; padding: 0; border: 1px s
 #controles_zoom button:disabled { opacity: 0.45; cursor: default; }
 #nivel_zoom { min-width: 46px; text-align: center; font-variant-numeric: tabular-nums; }
 #zoom_restaurar { margin-left: 4px; padding: 0 8px; }
+#status_fisica { position: absolute; bottom: 20px; left: 8px; max-width: calc(100% - 32px); z-index: 10; padding: 4px 8px; background: #10204a; color: white; font: 12px sans-serif; pointer-events: none; }
+#programa .executando_servidor { outline: 3px solid red; outline-offset: -3px; }
 @media (max-width: 800px) {
     #contem { top: auto; left: 0; width: auto; height: var(--altura-programa); border-left: 0; border-top: 1px solid #8a92ad; }
     #jogo { right: 0; bottom: var(--altura-programa); }
@@ -93,6 +95,7 @@ input[type="text"] { font-size: 1em; line-height: 1em; padding: 0; border: 1px s
     <div id="creditos">Autor: Victor Pellegrini Mammana<br>CEMADEN · Design: Babolina</div>
 </div>
 <div id="jogo">
+    <output id="status_fisica" role="status" aria-live="polite">Conectando…</output>
     <div id="area_jogo" tabindex="0" role="region" aria-label="Tabuleiro do jogo">
         <div id="superficie_jogo"><div id="principal"></div></div>
     </div>
@@ -331,6 +334,11 @@ habilita_programa(programa, comandos);
 let pai = programa.style.ponto_de_insercao.elemento_pai;
  
 if (tecla === 'Enter') { limpa_todos_blink(window.config);
+             if (window.controle.fisica?.ativa) {
+                 if (window.config.em_execucao) window.controle.fisica.para();
+                 else window.controle.fisica.executa(programa.style.principal);
+                 return;
+             }
 			 if (window.config.em_execucao) 
 				{
 					window.config.reset = true; 
@@ -435,6 +443,7 @@ busca_url_retorna();
 	import { bloco } from "./mod_bloco.js";
 	import { usuarios } from "./usuarios.js";
 	import { websocketa } from "./websocketa.js";
+	import { FisicaCompartilhada } from "./fisica_compartilhada.js";
 
 function insere_bloco(objeto, tipo){
 if (tipo === "desvio") {
@@ -452,7 +461,7 @@ scroll_programa(programa);
 window.insere_bloco = insere_bloco;
 
 window.addEventListener("pagehide", function () {
-    window.conexao_socket?.conn_websocket.close();
+    window.conexao_socket?.fecha();
 });
 
 
@@ -463,6 +472,7 @@ const comandos = document.getElementById("comandos");
 const contem = document.getElementById("contem");
 
 window.controle = new controle_geral(document.getElementById("principal")); // principal eh onde estah o tabuleiro
+window.controle.fisica = new FisicaCompartilhada(window.controle);
 window.controle.espacamento_superior = document.getElementById("comandos").clientHeight; 
 window.conexao_socket = new websocketa();
 window.conexao_socket.controle = window.controle;
@@ -500,6 +510,7 @@ const [, , configuracaoCamera] = await Promise.all([
     }).catch(() => null),
 ]);
 window.controle.palco.recebe_configuracao_camera(configuracaoCamera);
+await window.controle.fisica.aguarda_inicial();
 
 	window.controle.inicia_animacao();
 

@@ -4,6 +4,10 @@
   "private": true,
   "dependencies": {
     "mysql2": "3.24.6",
+    "planck": "1.4.2",
     "ws": "8.23.2"
+  },
+  "overrides": {
+    "stage-js": "1.0.0"
   }
 }

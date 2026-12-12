@@ -16,7 +16,12 @@ O BaboRace é um jogo tipo Arcade, interativo, multi-player, completamente basea
 
 O Baborace está sempre em tempo de execução e é projetado para que a criança não precise usar o mouse para poder programar seu personagem.
 
-## Ambiente de teste neste servidor
+## Física compartilhada — ambiente experimental
+
+Este branch, `codex/fisica-compartilhada`, acrescenta simulação e execução de
+programas no servidor, com colisões entre os carrinhos. O checkout experimental
+fica em `/srv/baborace-fisica`. O jogo original continua em `/srv/baborace`, na
+porta 18096, com seu próprio banco. O `main` não foi alterado.
 
 O [handoff da sessão](HANDOFF.md) registra as correções, a infraestrutura em uso,
 os resultados dos testes e as limitações conhecidas para continuar o trabalho.
@@ -27,20 +32,63 @@ As credenciais locais ficam em `.env`, fora do Git. Antes da primeira execução
 configure o envio de e-mail e o administrador conforme a seção de instalação.
 
 ```bash
-cd /srv/baborace
+cd /srv/baborace-fisica
 bash deploy/prepare.sh
 ```
 
-O aplicativo fica em `http://127.0.0.1:18096/baborace/`. Para publicar no Apache
-existente em `https://host.simserv.com.br/baborace/`:
+O projeto Compose padrão é `baborace-fisica`, com volume
+`baborace-fisica_database` e acesso `http://127.0.0.1:18116/baborace/` no servidor.
+Não reutilize o `.env`, o nome de projeto ou o volume do jogo original.
+Para publicar a rota separada `https://host.simserv.com.br/baborace-fisica/`,
+defina essa URL em `BABORACE_PUBLIC_URL`, execute novamente `prepare.sh` e então:
 
 ```bash
-sudo bash /srv/baborace/deploy/publish-apache.sh
+sudo bash /srv/baborace-fisica/deploy/publish-apache.sh
 ```
 
-O script instala apenas a rota `/baborace/`, valida a configuração e recarrega o
-Apache. A conexão WebSocket usa o mesmo domínio e HTTPS. O banco não expõe uma
-porta no servidor; os arquivos administrativos antigos não são publicados.
+O script instala `baborace-fisica.conf`, valida e recarrega o Apache. Mantém a
+rota original `/baborace/` e separa também os cookies do ambiente experimental.
+A conexão WebSocket usa o mesmo domínio e HTTPS. O banco não expõe uma porta no
+servidor; os arquivos administrativos antigos não são publicados. O último passo
+exige acesso sudo; iniciar o Compose sozinho não publica a nova rota.
+
+Em **Administração → Física e objetos**, escolha **Compartilhada** para ativar
+as colisões no servidor. **Original** volta à simulação anterior. Uma instalação
+nova ou atualização começa no modo original. A mudança chega às telas pelo
+WebSocket, sem recarga, e interrompe os programas em andamento. Alterar perfis
+também reinicia a simulação: conserva posições quando possível e zera velocidades.
+As configurações da câmera continuam independentes e não interrompem programas.
+
+O servidor calcula o mundo 60 vezes por segundo com Planck 1.4.2 e executa os
+blocos em ciclos de 300 ms. Os navegadores enviam o programa, não as posições.
+As telas animam os estados recebidos, com um atraso visual de aproximadamente
+100 ms, e não calculam colisões por conta própria. Há até 20 atualizações de
+movimento por segundo, mensagens adicionais ao começar um contato e uma mensagem
+por segundo quando tudo está parado. Isso evita divergências de colisão entre
+duas telas; conexão lenta ainda pode causar pausas visuais.
+
+Os perfis físicos são independentes da fantasia: retângulo, círculo ou polígono
+convexo de 3 a 8 vértices. O administrador configura dimensões, massa, resistência
+ao movimento, atrito, elasticidade e rotação, e associa um perfil a cada objeto.
+As dimensões são percentuais do mapa; o zoom não altera os corpos. A imagem é
+ajustada dentro dessas dimensões, preservando a proporção. O contorno é uma
+aproximação configurada, sem análise automática dos pixels da imagem.
+
+Enter inicia ou interrompe o programa no modo compartilhado; interromper cancela
+os próximos comandos e deixa a inércia agir. Os valores são lidos ao iniciar: uma
+edição vale na execução seguinte. `vá! X/Y` procura espaço livre perto do destino,
+sem colocar um objeto dentro de uma parede ou de outro carrinho. A desconexão
+interrompe o programa e a velocidade do jogador; a reconexão não o repete.
+Carrinhos sem jogador continuam no mapa e podem ser empurrados. As configurações
+persistem no banco; posições e programas ficam em memória e recomeçam após reiniciar
+o serviço. Esta primeira versão tem um único mundo compartilhado, com os seis
+objetos existentes; não implementa salas nem gravação de partidas.
+
+O retorno mais simples é selecionar **Original** no painel. Para comparar com o
+código anterior, a tag `rollback/antes-fisica-compartilhada-20261212` aponta para
+`ac0bb74`. O checkout e o serviço público originais também permanecem disponíveis.
+Ao restaurar código antigo em outro checkout, mantenha explicitamente projeto,
+porta e volume separados: o Compose antigo usa nomes e porta diferentes.
 
 Para testar, escolha um carrinho, clique em um comando no topo, edite seu valor
 na área de programação e pressione Enter. Para testar com duas pessoas, escolha
@@ -55,7 +103,7 @@ barra e o insere em **Inserir aqui**; pressionar S em seguida repete a mesma esc
 | ↑ / ↓ | Move o marcador de inserção na Programação. |
 | → | Edita o valor do próximo bloco; no fim do contador de uma repetição, entra nela. |
 | ← | Sai da repetição para o bloco que a contém, quando o foco está no painel. |
-| Enter | Executa o programa. |
+| Enter | Executa o programa; no modo compartilhado, outra pressão interrompe os próximos comandos. |
 | Delete / Backspace | Apaga o bloco depois do marcador, quando o foco está fora de um campo. |
 
 Esses atalhos também são encaminhados ao editor quando o labirinto está com foco,
@@ -90,8 +138,9 @@ se move, o zoom muda ou a janela é redimensionada.
 
 ## Administração e modos da câmera
 
-Abra [a administração](https://host.simserv.com.br/baborace/html/admin.php), também
-disponível na página de escolha dos carrinhos. Neste servidor, somente
+Abra **Administração** na página de escolha dos carrinhos do ambiente desejado.
+O painel experimental fica em `/baborace-fisica/html/admin.php` após a publicação.
+Neste servidor, somente
 `vpmammana@gmail.com` está autorizado. Solicite o link por e-mail, abra-o e confirme
 a entrada. Ele vale por 30 minutos e permite uma única entrada. Não há senha nem
 cadastro público de administradores; escolher um carrinho não concede acesso.
@@ -145,7 +194,7 @@ Requisitos: Docker com Compose, Python 3 e um servidor SMTP. Os testes usam
    `deploy/prepare.sh` gera também `BABORACE_CONFIG_NOTIFY_TOKEN`, a chave privada
    compartilhada entre PHP e WebSocket; ela não é enviada aos navegadores.
 4. Execute `bash deploy/prepare.sh` novamente. Para uso apenas local, defina
-   `BABORACE_PUBLIC_URL=http://127.0.0.1:18096/baborace`; para publicação, use a URL
+   `BABORACE_PUBLIC_URL=http://127.0.0.1:18116/baborace`; para publicação, use a URL
    HTTPS e configure o proxy Apache.
 
 O DDL de instalação é composto por [deploy/seed.sql](deploy/seed.sql), que cria as
@@ -154,6 +203,8 @@ seis tabelas e os carrinhos originais em um volume vazio, e pelas migrações em
 iniciar o Apache, tanto na instalação quanto nas atualizações. A migração 001 cria
 usuários administrativos, links, limites de solicitações, auditoria e configurações.
 A migração 002 acrescenta a prioridade `adaptativo`, preservando os valores salvos.
+A migração 003 cria as configurações e perfis físicos e acrescenta a associação
+do perfil aos objetos existentes, mantendo a simulação original selecionada.
 `schema_migrations` registra a versão e o SHA-256 de cada arquivo aplicado. Não
 altere migrações já aplicadas: acrescente um novo arquivo numerado. O DDL é
 reexecutável e não apaga configurações nem dados dos jogadores.
@@ -187,8 +238,10 @@ docker compose stop
 docker compose start
 ```
 
-O teste `testes/smoke.cjs` requer Playwright e Chrome; usa o endereço local por
-padrão, ou `BABORACE_TEST_URL` para outro endereço. `CHROME_PATH` permite escolher
+O teste `testes/smoke.cjs` requer Playwright e Chrome. Os testes históricos usam
+a porta 18096 por padrão: neste branch, sempre defina
+`BABORACE_TEST_URL=http://127.0.0.1:18116/baborace` e selecione **Original** antes
+de executar as suítes antigas. `CHROME_PATH` permite escolher
 outro executável. Não execute esse teste durante uma sessão de jogo: ele utiliza
 os carrinhos `victor` e `victoria`.
 `BABORACE_TEST_PLAYERS=apelido1,apelido2` permite escolher outros carrinhos livres.
@@ -206,7 +259,7 @@ Para preparar e executar no servidor atual:
 
 ```bash
 npm install --prefix runtime/browser --no-audit --no-fund playwright@1.56.1
-NODE_PATH=/srv/baborace/runtime/browser/node_modules node testes/zoom.cjs
+BABORACE_TEST_URL=http://127.0.0.1:18116/baborace NODE_PATH="$PWD/runtime/browser/node_modules" node testes/zoom.cjs
 ```
 
 `testes/camera.cjs` verifica as seis combinações dos modos, margens em cada
@@ -219,105 +272,39 @@ Espaço, edição numérica, atalhos com o labirinto em foco, programa crescendo
 mover a câmera, repetições e botões. Cobre 1366×768 e 390×844, aceita as mesmas
 variáveis de jogador/endereço e não utiliza carrinhos ocupados.
 
+Para verificar toda a entrega em um banco descartável, com SMTP de captura:
+
+```bash
+NODE_PATH="$PWD/runtime/browser/node_modules" bash testes/administracao.sh
+```
+
+O script cria um projeto exclusivo `baborace-admin-test-*` nas portas locais
+18106/18107, executa os testes do motor, administração, câmera, editor e física
+compartilhada, e remove somente esse ambiente. Não usa o banco nem o SMTP público.
+`testes/fisica_compartilhada.cjs` exige esse ambiente e verifica duas telas,
+transferência de movimento no impacto, interpolação, rejeição de posições enviadas
+pelo cliente, troca de perfil, reconexão e retorno ao modo original. A suíte de
+administração cobre banco vazio, atualização do DDL anterior e reexecução das
+migrações sem perder dados. Os testes do motor também podem rodar isoladamente:
+
+```bash
+npm ci --prefix server --ignore-scripts --no-audit --no-fund
+node --test testes/physics-unit.cjs
+```
+
 `testes/faixa_comandos.cjs` verifica todos os comandos com A/D, alternância por
 Espaço e redimensionamento em seis tamanhos de janela, com barras de rolagem
 visíveis. Confere que os blocos ficam afastados do contorno de foco e que a seta
 inteira cabe acima da rolagem, preservando fonte de 20 px e faixa de 64 px.
 
-Para validar **instalação do zero, administração e todas as regressões do jogo**:
+## Histórico e retirada da publicação experimental
 
-```bash
-bash testes/administracao.sh
-```
+As entregas anteriores e suas instruções de reversão permanecem no histórico Git,
+por exemplo em `entrega/faixa-comandos-20261212:HANDOFF.md`. O script
+`revert-camera-admin.sh` pertence àquela sequência antiga; para esta experiência,
+use o modo **Original** ou o checkout anterior, conforme descrito acima.
 
-O script requer Playwright no `NODE_PATH` e Chrome no `CHROME_PATH` (padrão
-`/opt/google/chrome/chrome`). Usa as portas locais 18106 e 18107, um projeto Compose
-exclusivo, banco vazio e SMTP de captura que não envia mensagens reais. Valida
-perfis, CSRF, login, expiração, uso único, logout, revogação, falha de envio,
-limites de pedidos, persistência, atualização do esquema anterior e reaplicação do
-DDL. `camera_ao_vivo.cjs`, chamado pela suíte administrativa, verifica três jogos
-abertos, zoom independente, mensagens forjadas, revisões fora de ordem e recuperação
-de aviso perdido. Depois o script executa as sete
-suítes do jogo. Ao terminar, remove somente seu ambiente e volume de teste.
-
-## Reverter o espaçamento da faixa de comandos
-
-A correção fica no branch `codex/espacamento-faixa-comandos`, tag
-`entrega/faixa-comandos-20261212`. O ponto anterior é
-`rollback/antes-espacamento-comandos-20261212` (seleção e teclado).
-
-```bash
-git revert entrega/faixa-comandos-20261212
-```
-
-Recarregue o jogo. Não é necessário reiniciar os serviços. O recuo de 4 px mantém
-os blocos fora do contorno amarelo, inclusive ao selecionar o último comando.
-A seta usa a altura disponível acima da barra de rolagem horizontal.
-
-## Reverter a seleção e o teclado
-
-Depois de reverter o espaçamento acima, pode-se desfazer a entrega de teclado.
-
-A entrega fica no branch `codex/teclado-e-selecao-de-blocos`, tag
-`entrega/teclado-selecao-20261212`. O ponto anterior é
-`rollback/antes-teclado-selecao-20261212` (câmera em tempo real e por eixo).
-
-```bash
-git revert entrega/teclado-selecao-20261212
-```
-
-Recarregue o jogo depois. Esta mudança afeta somente a interface, testes e
-documentação; não exige migração, reconstrução Docker nem reinício dos serviços.
-Os ajustes locais de Compose/seed e os dados do banco são preservados.
-
-## Reverter a atualização em tempo real e o terceiro enquadramento
-
-Depois de reverter os ajustes de teclado, pode-se também desfazer a entrega anterior.
-
-A entrega fica no branch `codex/camera-tempo-real-e-eixos`, na tag
-`entrega/camera-tempo-real-eixos-20261212`. A versão anterior, com dois modos de
-prioridade e administração, está marcada por
-`rollback/antes-camera-tempo-real-20261212`. Para voltar:
-
-```bash
-bash deploy/revert-camera-admin.sh
-```
-
-O script cria um commit de reversão e reconstrói os serviços. Preserva os ajustes
-locais de `compose.yaml` e `deploy/seed.sql` usando um stash temporário; interrompe
-se houver outros trabalhos pendentes. A opção `--sem-reiniciar` permite reverter
-somente o código. Em um checkout limpo, o equivalente é
-`git revert entrega/camera-tempo-real-eixos-20261212`, seguido da reconstrução Docker.
-
-Recarregue o jogo depois. As tabelas novas permanecem no banco para preservar os
-dados. Se a prioridade salva for `adaptativo`, o script a troca por `labirinto`,
-compatível com a versão anterior, preservando movimento e margens. Os demais
-valores salvos são mantidos. Não remova o volume.
-O serviço WebSocket reinicia e jogadores conectados precisam entrar novamente.
-
-A entrega anterior continua no branch `codex/modos-camera-configuracao`, tag
-`entrega/camera-administracao-20261211`. Depois de reverter a entrega atual,
-o script restaurado passa a reverter aquela entrega anterior, até
-`rollback/antes-modos-camera-20261211`.
-
-## Histórico: reverter a mudança original de zoom
-
-A versão anterior está marcada por `rollback/antes-zoom-20261211`. A entrega do
-zoom fica em um único commit, marcado por `entrega/zoom-local-20261211`, no branch
-`codex/zoom-local-do-labirinto`. Depois de desfazer a entrega de administração e
-modos da câmera, também é possível desfazer o zoom:
-
-```bash
-git revert entrega/zoom-local-20261211
-```
-
-Depois, recarregue as páginas do jogo. O banco e os ajustes locais de infraestrutura
-não fazem parte desse commit. **100%** restaura apenas a escala visual; o comando
-Git acima restaura também o comportamento de câmera anterior.
-
-## Retirar a publicação
-
-Para retirar apenas a publicação: `sudo a2disconf baborace`, depois
-`sudo apache2ctl configtest && sudo systemctl reload apache2`. Os dados persistem
-no volume Docker; não use `docker compose down -v` se quiser preservá-los.
-
+Para retirar apenas a publicação experimental: `sudo a2disconf baborace-fisica`,
+depois `sudo apache2ctl configtest && sudo systemctl reload apache2`. Isso não
+retira `/baborace/`. Os dados persistem no volume Docker; não use
+`docker compose down -v` se quiser preservá-los.

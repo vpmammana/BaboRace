@@ -37,7 +37,7 @@ async function main() {
   for (const table of ['registrados', 'schema_migrations', 'admin_usuarios', 'admin_magic_tokens', 'admin_limites', 'admin_eventos', 'configuracoes_camera']) assert.ok(tables.includes(table), 'Fresh DDL missing ' + table);
   assert.equal(Number(sql('SELECT COUNT(*) n FROM registrados')[0].n), 6);
   assert.deepEqual(sql('SELECT email, papel, ativo FROM admin_usuarios'), [{ email: 'admin@example.test', papel: 'admin', ativo: '1' }]);
-  assert.equal(Number(sql('SELECT COUNT(*) n FROM schema_migrations')[0].n), 2);
+  assert.equal(Number(sql('SELECT COUNT(*) n FROM schema_migrations')[0].n), 3);
   console.log('PASS: fresh database creates game data, admin identity, tokens, audit, settings and migration history.');
 
   // Reproduce the previously deployed schema with saved settings, then upgrade.
@@ -50,6 +50,18 @@ async function main() {
   assert.ok(sql("SHOW COLUMNS FROM configuracoes_camera LIKE 'limite'")[0].Type.includes('adaptativo'));
   sql("UPDATE configuracoes_camera SET limite = 'labirinto', margem_x = 10, revisao = revisao + 1 WHERE id = 1");
   console.log('PASS: upgrading the old schema preserves settings and enables the third framing priority.');
+
+  const oldObjects = sql('SELECT id_chave_movel,nome_movel,x_inicial,y_inicial FROM moveis ORDER BY id_chave_movel');
+  const oldPlayers = sql('SELECT * FROM registrados ORDER BY id_chave_registrado');
+  sql('ALTER TABLE moveis DROP FOREIGN KEY fk_movel_perfil_fisico, DROP COLUMN perfil_fisico_id');
+  sql('DROP TABLE configuracoes_fisica, perfis_fisicos');
+  sql("DELETE FROM schema_migrations WHERE versao = '003_fisica_compartilhada.sql'");
+  execFileSync('docker', [...compose, 'exec', '-T', 'web', 'php', '/var/www/baborace/php/migrar.php']);
+  assert.deepEqual(sql('SELECT id_chave_movel,nome_movel,x_inicial,y_inicial FROM moveis ORDER BY id_chave_movel'), oldObjects);
+  assert.deepEqual(sql('SELECT * FROM registrados ORDER BY id_chave_registrado'), oldPlayers);
+  assert.equal(sql('SELECT modo FROM configuracoes_fisica')[0].modo, 'local');
+  assert.equal(Number(sql('SELECT COUNT(*) n FROM moveis WHERE perfil_fisico_id IS NOT NULL')[0].n), 6);
+  console.log('PASS: physics DDL upgrades the previous schema without changing players or initial positions; original simulation stays selected.');
 
   const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/opt/google/chrome/chrome', headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
   const context = await browser.newContext();

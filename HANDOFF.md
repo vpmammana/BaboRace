@@ -14,9 +14,13 @@ pediu aplicação imediata das configurações pelo WebSocket e um terceiro
 enquadramento que centralize cada eixo somente quando o labirinto couber inteiro.
 Depois pediu sincronização da setinha com os cliques, correção da tecla Espaço e
 encaminhamento dos atalhos ao editor quando o labirinto está com foco.
+Em seguida apontou sobreposição dos comandos com a borda superior, causada pela
+troca da borda de foco de 5 px por borda estável de 1 px com outline interno.
 
 A entrega adiciona:
 
+- Recuo dos comandos em relação ao contorno de foco e seta inteira acima da
+  rolagem horizontal. A faixa continua com 64 px e os rótulos com fonte de 20 px.
 - Clique seleciona e insere o mesmo comando apontado pela setinha; S repete essa
   escolha. Espaço alterna de verdade o foco entre Comandos e Programação.
 - A/D/S e setas são tratados pelo editor mesmo com foco no labirinto, sem rolar
@@ -55,7 +59,9 @@ O `main` permanece em `bddbb50fbc6297abc0c88fac7d1cc7a43a44ac2b`, sem merge.
 | Câmera e administração | `codex/modos-camera-configuracao`, tag `entrega/camera-administracao-20261211` |
 | Câmera em tempo real e por eixo | `codex/camera-tempo-real-e-eixos`, tag `entrega/camera-tempo-real-eixos-20261212` |
 | Seleção e teclado | `codex/teclado-e-selecao-de-blocos`, tag `entrega/teclado-selecao-20261212` |
-| Retorno anterior à entrega atual | `rollback/antes-teclado-selecao-20261212` → `2820149` |
+| Espaçamento da faixa de comandos | `codex/espacamento-faixa-comandos`, tag `entrega/faixa-comandos-20261212` |
+| Retorno anterior à entrega atual | `rollback/antes-espacamento-comandos-20261212` → `bf3067a` |
+| Retorno anterior ao teclado | `rollback/antes-teclado-selecao-20261212` → `2820149` |
 | Retorno anterior à câmera em tempo real | `rollback/antes-camera-tempo-real-20261212` → `912deec` |
 | Retorno anterior à administração | `rollback/antes-modos-camera-20261211` → `e283748` |
 | Retorno anterior ao zoom | `rollback/antes-zoom-20261211` → `9fa4d44` |
@@ -64,14 +70,15 @@ Para desfazer somente a entrega atual:
 
 ```bash
 cd /srv/baborace
-git revert entrega/teclado-selecao-20261212
+git revert entrega/faixa-comandos-20261212
 ```
 
 Recarregue o jogo. Esta entrega muda apenas a interface, testes e documentação;
 não altera banco, DDL, ambiente ou servidor WebSocket, nem exige reconstrução.
 
-Para voltar ainda mais, à versão anterior à câmera em tempo real, depois do revert
-acima use `bash deploy/revert-camera-admin.sh`.
+Para voltar ainda mais, depois do revert acima use
+`git revert entrega/teclado-selecao-20261212`. Para voltar também à versão anterior
+à câmera em tempo real, use então `bash deploy/revert-camera-admin.sh`.
 O script guarda temporariamente os ajustes locais de Compose/seed, faz o revert,
 reaplica os ajustes e reconstrói os serviços. Recusa outros trabalhos pendentes.
 `--sem-reiniciar` executa somente a parte Git, para conferência em clone isolado.
@@ -93,6 +100,9 @@ As cópias anteriores, o diff preexistente e o backup do banco estão em
 Os arquivos e ajustes anteriores ao teclado estão em
 `runtime/antes-teclado-selecao-20261212/`. Não foi necessário migrar nem reiniciar o
 banco para esta entrega.
+As cópias anteriores ao ajuste da faixa estão em
+`runtime/antes-espacamento-comandos-20261212/`, incluindo o diff da infraestrutura
+local preexistente.
 Não versionar `.env`, configuração SMTP, backups ou tokens.
 
 ## Seleção e foco do editor
@@ -117,6 +127,12 @@ Ctrl/Alt/Meta, composição de texto, Tab e ativação de botões não são inte
 O ResizeObserver ainda ajusta a disposição dos blocos, mas só reenquadra a câmera
 quando as dimensões da área do jogo mudam. A barra de rolagem da Programação não
 deve recentralizar o labirinto. A suíte `editor.cjs` cobre esse caso em tela estreita.
+
+Na correção seguinte, os comandos receberam `top: 4px` e a mesma folga lateral
+durante a seleção por teclado. Um espaço final permite afastar também o último
+comando do contorno ao rolar até o fim. A linha dos rótulos tem altura explícita,
+e a seta mantém sua proporção usando `clientHeight`, que desconta a barra de
+rolagem horizontal. O contorno de foco continua sem redimensionar os painéis.
 
 ## Infraestrutura
 
@@ -243,6 +259,14 @@ por hover, atalhos originados no labirinto, crescimento do programa sem mover a
 câmera, repetições, execução e ativação nativa de botões. As seis suítes anteriores
 também passaram no ambiente isolado. Não houve reinício dos serviços públicos.
 
+Na correção da faixa, `faixa_comandos.cjs` reproduziu primeiro a sobreposição e
+passou depois em seis tamanhos de tela, percorrendo todos os comandos e voltando
+à janela larga. `editor.cjs`, `zoom.cjs`, `enquadramento.cjs` e `camera.cjs`
+passaram no ambiente isolado. A inspeção visual foi repetida no endereço público
+em 1366×768 e 390×844, com WebSocket conectado e um carrinho livre (`babolina4`),
+sem usar a sessão de Victor. Capturas e logs estão em `runtime/faixa-comandos-*`.
+O projeto de teste foi removido; os serviços públicos não foram reiniciados.
+
 Com Playwright instalado em `runtime/browser`, execute:
 
 ```bash
@@ -260,6 +284,7 @@ O trap remove somente os containers, volume e arquivos temporários desse projet
 | --- | --- |
 | `administracao.cjs` | Banco vazio, autorização, fluxo de e-mail e configurações |
 | `camera_ao_vivo.cjs` | Executado pela administração: três jogos, revisões, aviso imediato e recuperação |
+| `faixa_comandos.cjs` | Recuo de todos os comandos, seta inteira, foco estável e rolagem em seis tamanhos de tela |
 | `editor.cjs` | Clique/setinha, Espaço, campos, foco no mapa, crescimento do editor, repetição e botões em duas telas |
 | `camera.cjs` | Seis combinações, oito telas, quatro escalas, margens, bordas e transições por eixo |
 | `zoom.cjs` | Controles, centro absoluto, física idêntica e independência entre abas |

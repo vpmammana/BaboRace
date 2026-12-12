@@ -219,6 +219,11 @@ Espaço, edição numérica, atalhos com o labirinto em foco, programa crescendo
 mover a câmera, repetições e botões. Cobre 1366×768 e 390×844, aceita as mesmas
 variáveis de jogador/endereço e não utiliza carrinhos ocupados.
 
+`testes/faixa_comandos.cjs` verifica todos os comandos com A/D, alternância por
+Espaço e redimensionamento em seis tamanhos de janela, com barras de rolagem
+visíveis. Confere que os blocos ficam afastados do contorno de foco e que a seta
+inteira cabe acima da rolagem, preservando fonte de 20 px e faixa de 64 px.
+
 Para validar **instalação do zero, administração e todas as regressões do jogo**:
 
 ```bash
@@ -232,10 +237,26 @@ perfis, CSRF, login, expiração, uso único, logout, revogação, falha de envi
 limites de pedidos, persistência, atualização do esquema anterior e reaplicação do
 DDL. `camera_ao_vivo.cjs`, chamado pela suíte administrativa, verifica três jogos
 abertos, zoom independente, mensagens forjadas, revisões fora de ordem e recuperação
-de aviso perdido. Depois o script executa as seis
+de aviso perdido. Depois o script executa as sete
 suítes do jogo. Ao terminar, remove somente seu ambiente e volume de teste.
 
+## Reverter o espaçamento da faixa de comandos
+
+A correção fica no branch `codex/espacamento-faixa-comandos`, tag
+`entrega/faixa-comandos-20261212`. O ponto anterior é
+`rollback/antes-espacamento-comandos-20261212` (seleção e teclado).
+
+```bash
+git revert entrega/faixa-comandos-20261212
+```
+
+Recarregue o jogo. Não é necessário reiniciar os serviços. O recuo de 4 px mantém
+os blocos fora do contorno amarelo, inclusive ao selecionar o último comando.
+A seta usa a altura disponível acima da barra de rolagem horizontal.
+
 ## Reverter a seleção e o teclado
+
+Depois de reverter o espaçamento acima, pode-se desfazer a entrega de teclado.
 
 A entrega fica no branch `codex/teclado-e-selecao-de-blocos`, tag
 `entrega/teclado-selecao-20261212`. O ponto anterior é

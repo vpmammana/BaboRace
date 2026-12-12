@@ -113,10 +113,16 @@ move_seta_selecao(){
     const objeto = this.lista_de_exemplos[this.posicao_seta_selecao]?.face;
     if (!imagem || !objeto) return;
     const area = this.elemento_pai;
-    if (objeto.offsetLeft < area.scrollLeft) area.scrollLeft = objeto.offsetLeft;
-    else if (objeto.offsetLeft + objeto.offsetWidth > area.scrollLeft + area.clientWidth) area.scrollLeft = objeto.offsetLeft + objeto.offsetWidth - area.clientWidth;
+    const margem = 4;
+    if (objeto.offsetLeft - margem < area.scrollLeft) area.scrollLeft = objeto.offsetLeft - margem;
+    else if (objeto.offsetLeft + objeto.offsetWidth + margem > area.scrollLeft + area.clientWidth) area.scrollLeft = objeto.offsetLeft + objeto.offsetWidth + margem - area.clientWidth;
+    // clientHeight excludes the horizontal scrollbar; keep the arrow above it.
+    const topo = objeto.offsetTop + objeto.offsetHeight + 2;
+    const altura = Math.min(22, Math.max(0, area.clientHeight - topo - 1));
+    imagem.style.height = altura + 'px';
+    imagem.style.width = (18 * altura / 22) + 'px';
     imagem.style.visibility = "visible";
-    imagem.style.top = (objeto.offsetTop + objeto.offsetHeight + 2) + "px";
+    imagem.style.top = topo + "px";
     imagem.style.left = (objeto.offsetLeft + objeto.offsetWidth / 2 - imagem.offsetWidth / 2) + "px";
 }
 

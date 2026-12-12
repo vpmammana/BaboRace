@@ -35,6 +35,6 @@ node testes/administracao.cjs
 export BABORACE_TEST_URL=http://127.0.0.1:18106/baborace
 export BABORACE_TEST_PLAYERS=babolina2,babolina3
 export BABORACE_TEST_PLAYER=babolina4
-for suite in editor camera zoom smoke enquadramento carregamento; do
+for suite in faixa_comandos editor camera zoom smoke enquadramento carregamento; do
     node "testes/$suite.cjs"
 done

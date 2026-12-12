@@ -42,6 +42,7 @@ body { background: radial-gradient(#0047ea, #151515); }
 #comandos, #programa { outline: none; }
 #comandos[data-ativo="true"], #programa[data-ativo="true"] { outline: 3px solid yellow; outline-offset: -4px; }
 #comandos .instrucao_div { cursor: pointer; }
+#comandos::after { content: ""; position: absolute; left: var(--fim-comandos, 0px); top: 0; width: 4px; height: 1px; }
 #acoes { position: absolute; top: 0; right: 0; width: 96px; height: 100%; display: flex; flex-direction: column; }
 #acoes input { flex: 1; min-height: 0; width: 100%; padding: 0; font: 16px sans-serif; background: red; color: black; }
 #seta { position: absolute; width: 18px; height: 22px; visibility: hidden; pointer-events: none; z-index: 2; }
@@ -157,6 +158,7 @@ let exemplo = exemplo_entrada.children[0].children[0];
 	exemplo.style.display = "block";
 	exemplo.style.visibility = "visible";
 	exemplo.style.fontSize = Math.min(20, altura * 0.32) + "px";
+	exemplo.style.lineHeight = "1";
 	exemplo.parentElement.style.top = "0px";
 	exemplo.parentElement.style.padding = "0px";
 	exemplo.parentElement.style.height = exemplo.style.fontSize;
@@ -174,9 +176,13 @@ function ajusta_tamanho_de_todos_exemplos(container){
     let x = 4;
     for (const bloco of window.config_comandos.lista_de_exemplos) {
         bloco.face.style.left = x + "px";
+        bloco.face.style.top = "4px";
         const largura = ajusta_tamanho_do_exemplo(container, bloco.face, window.config_comandos.borderradius);
         x += largura + 8;
     }
+    // Keep the last command clear of the focus outline at the end of scrolling.
+    const ultimo = window.config_comandos.lista_de_exemplos.at(-1)?.face;
+    if (ultimo) container.style.setProperty('--fim-comandos', (ultimo.offsetLeft + ultimo.offsetWidth) + 'px');
     window.config_comandos.move_seta_selecao();
 }
 

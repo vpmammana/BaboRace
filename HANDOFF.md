@@ -13,8 +13,9 @@ consolidação da especificação e dos 70 pontos da conversa. O pedido posterio
 continuação e os defaults adotados também estão registrados nos documentos.
 
 O [guia da biblioteca](docs/BIBLIOTECA.md) reúne uso, modelo de dados, defaults,
-limites e retorno. A expansão foi implementada e passou na verificação final
-anterior à publicação. O registro de implantação será atualizado depois do deploy.
+limites e retorno. A expansão foi implementada no commit `0c78b39`, enviada ao
+GitHub e publicada em 12/12/2026, às 20h32 (America/Bahia), na rota experimental.
+O branch e a tag de rollback estão no remoto. A validação pública foi concluída.
 
 - Entrada `html/laboratorio.html`: lobby com três mapas, instâncias, vagas, reservas
   e carrinhos; treino local livre. Partidas públicas sempre compartilhadas.
@@ -64,12 +65,29 @@ estão em `runtime/biblioteca-*.png`, ignoradas pelo Git.
 
 ## Implantação e retorno da expansão
 
-Alvo: projeto Compose `baborace-fisica`, porta 18116, volume
+Em execução: projeto Compose `baborace-fisica`, porta 18116, volume
 `baborace-fisica_database`, URL `https://host.simserv.com.br/baborace-fisica/`.
 O novo checkout usa uma cópia privada do `.env` experimental; SMTP continua como
 mount de `/etc/msmtprc` somente leitura. O Apache já possui a rota e não requer
 alteração. Backup SQL antes da atualização: arquivo privado
 `runtime/baborace-fisica-antes-biblioteca-20261212.sql` no novo checkout.
+
+O deploy reconstruiu web e WebSocket e passou os bind mounts para
+`/srv/baborace-biblioteca`. Os três serviços estão saudáveis. A migração 004 foi
+aplicada sobre 001–003, preservando os seis carrinhos e as configurações existentes.
+`runtime/deploy-biblioteca-20261212.log` registra essa atualização.
+
+O teste pelo HTTPS público passou: lobby com três mapas, WebSocket, seis carros,
+objetos, cookie HttpOnly/Secure isolado em `/baborace-fisica/`, treino, autosave,
+service worker e redirecionamento administrativo sem sessão. Não houve envio de
+e-mail nem criação de publicações/opiniões. O rascunho vazio e a identidade do
+teste de treino foram removidos após a verificação. Evidência:
+`runtime/verifica-publicacao-biblioteca.log` e `runtime/biblioteca-publicada-desktop.png`.
+
+Os IDs/horários de início dos três containers do original e o conteúdo de sua
+página inicial foram comparados antes/depois: permaneceram iguais. O checkout
+original conserva apenas suas alterações locais anteriores; o checkout de retorno
+continua limpo em `d8319d9`. `main` continua em `bddbb50`.
 
 Para reverter o código sem remover programas ou tabelas novas:
 

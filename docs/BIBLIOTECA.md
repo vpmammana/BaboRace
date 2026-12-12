@@ -166,6 +166,14 @@ Logs locais ignorados pelo Git: `runtime/suite-biblioteca-completa.log` e
 `runtime/biblioteca-variaveis-desktop.png`, `runtime/biblioteca-offline-desktop.png`
 e `runtime/biblioteca-admin.png`. Testes não enviaram e-mail real.
 
+A implantação pública de `0c78b39` foi concluída em 12/12/2026 às 20h32
+(America/Bahia), com migração 004 e os três serviços saudáveis. O smoke pelo HTTPS
+validou lobby/WebSocket, mapas/objetos, treino, autosave, PWA e bloqueio do admin
+anônimo. Logs: `runtime/deploy-biblioteca-20261212.log` e
+`runtime/verifica-publicacao-biblioteca.log`. O rascunho vazio do smoke foi removido;
+nenhum programa ou opinião foi publicado. O original manteve os mesmos containers
+e conteúdo da página inicial durante a atualização.
+
 ## Retorno
 
 O ponto anterior é `rollback/antes-biblioteca-objetos-20261212`, commit `d8319d9`.

@@ -6,7 +6,9 @@ Branch `codex/comando-multiplicar`, base `f7ef56c`, com retorno em
 `rollback/antes-multiplicar-20261212`. Desenvolvimento e testes no worktree
 `/srv/baborace-multiplicar`; a publicação utiliza o checkout já existente
 `/srv/baborace-biblioteca` com o branch novo. O branch `codex/biblioteca-objetos`
-permanece preservado. Estado: implementação validada, pronta para publicação.
+permanece preservado em `f7ef56c`. Implementação `43439ec`, publicada em
+12/12/2026 às 20h52 (America/Bahia), com os três serviços saudáveis. O worktree
+de testes está destacado nesse commit; o checkout de execução segue o branch novo.
 
 O bloco **Multiplique** seleciona uma variável e multiplica seu valor pelo fator
 informado; valor inicial do fator 2, com suporte a zero, negativos, decimais e
@@ -25,6 +27,19 @@ upgrade de 004 com programa existente, reexecução do migrador, persistência/l
 publicação do comando, resultados iguais no servidor e no treino, além da inserção
 e execução pelo celular. Logs ficam em `runtime/multiplicar-*.log` no worktree de
 testes. Usar SMTP de captura para a suíte; nenhum e-mail real é necessário.
+
+A validação pública passou em viewport 390×844 com toque: gesto horizontal na
+faixa, inserção de blocos, variável/dropdown, multiplicador e execução `7 × 3 = 21`,
+persistência SQL e cache PWA versão 2. Não substitui teste em aparelho físico.
+Logs/captura no checkout de execução: `runtime/multiplicar-mobile-publico.log` e
+`runtime/multiplicar-mobile-publicado.png`. O rascunho privado usado na verificação
+foi removido; não houve publicação/opinião nem envio de e-mail real.
+
+A migração 005 foi aplicada, com `destino` e `valor` cadastrados. Backup anterior:
+`runtime/baborace-fisica-antes-multiplicar-20261212.sql` (600, fora do Git).
+Deploy: `runtime/deploy-multiplicar-20261212.log`. Os containers do original
+`/baborace/` conservaram os mesmos IDs e horários de início. Fechar e reabrir
+as abas/PWA permite que o worker novo assuma e apresente o novo comando.
 
 Para retornar apenas esta atualização, no checkout de execução, selecionar
 `codex/biblioteca-objetos` e reconstruir o Compose `baborace-fisica`, preservando

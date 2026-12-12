@@ -6,8 +6,9 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
 
 ## Como interpretar este documento
 
-- **Entregue**: comportamento da base `d8319d9`, documentado no HANDOFF e nos testes.
-- **A implementar**: requisito discutido e incluído na autorização “pode fazer”.
+- **Entregue na base**: comportamento anterior, de `d8319d9`.
+- **Implementado nesta expansão**: comportamento do branch `codex/biblioteca-objetos`,
+  validado em banco descartável. O §14 relaciona a entrega aos requisitos abaixo.
 - **Proposta técnica**: escolha sugerida para concretizar o requisito; não atribuir
   ao usuário uma decisão técnica que ele não tomou.
 - **Em aberto**: detalhe que a conversa ainda não fixou. Não deve desaparecer
@@ -25,8 +26,9 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
 - Repositório GitHub `vpmammana/BaboRace`, informado inicialmente como
   `github.com/vpmammana/baborace.git`.
 - Original: `/srv/baborace`, URL `https://host.simserv.com.br/baborace/`.
-- Experimento de física: `/srv/baborace-fisica`, URL
-  `https://host.simserv.com.br/baborace-fisica/`, banco e serviços separados.
+- Experimento: URL `https://host.simserv.com.br/baborace-fisica/`, banco e serviços
+  separados do original. Checkout atual `/srv/baborace-biblioteca`; checkout
+  anterior `/srv/baborace-fisica` preservado para retorno.
 - Não substituir nem tirar o original do ar ao publicar o experimento.
 - Branches separados, commits, push e pontos de rollback; main protegido contra
   push direto, force push e exclusão, com integração por pull request.
@@ -89,7 +91,7 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
   são alcançados na execução normal.
 - `se` aparece historicamente, mas ainda não tem semântica executável definida.
 
-### A implementar / preservar
+### Implementado / preservado nesta expansão
 
 - Não é necessário mover blocos nesta etapa. Usuário pode apagar e recriar.
 - Clipboard, recortar/colar e deslocamento de subárvores são opcionais futuros,
@@ -117,12 +119,10 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
   apenas o estado de debug da execução correspondente.
 - Usar referências estáveis, não somente strings com o nome, para manter
   integridade entre comandos e variáveis.
-- **Em aberto:** se ler uma variável declarada antes do primeiro comando de
-  atribuição deve retornar zero ou gerar erro pedagógico. O zero ao iniciar foi
-  definido pelo usuário; a exigência de atribuição antes da leitura foi proposta,
-  não confirmada separadamente.
-- **Proposta técnica:** impedir exclusão de variável referenciada e explicar onde
-  ela é usada; não remover referências silenciosamente.
+- **Padrão de implementação:** ler uma variável declarada antes da atribuição
+  retorna zero. A exigência de atribuição prévia não foi adotada.
+- Exclusão de variável referenciada é impedida pelo editor e pela FK no banco;
+  não remover referências silenciosamente.
 
 ## 5. Persistência, programa, rascunho, publicação e biblioteca
 
@@ -160,9 +160,9 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
 - Jogadores sem autenticação pessoal nesta fase; utilizar identidade anônima.
 - **Limite:** rascunho privado associado ao navegador não implica recuperação em
   outro dispositivo. A conversa não definiu login, link de recuperação ou exportação.
-- **Proposta técnica:** revisão otimista, confirmação após COMMIT e operações
+- **Implementado:** revisão otimista, confirmação após COMMIT e operações
   idempotentes; conflito entre abas não pode sobrescrever silenciosamente.
-- **Proposta técnica:** IndexedDB conserva edição offline e alterações pendentes.
+- **Implementado:** IndexedDB conserva edição offline e alterações pendentes.
   Não é possível confirmar gravação no MySQL enquanto a rede está indisponível.
 - Rascunhos e publicação não devem incluir posições, velocidades ou valores
   transitórios das variáveis de uma partida.
@@ -185,12 +185,14 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
 - Saída voluntária libera imediatamente o carrinho; queda de rede reserva por
   **10 segundos** para a identidade/sessão que estava ocupando-o.
 - Não terminar instância enquanto existe reserva válida de reconexão.
-- Botão e tecla de sair; **proposta**: Escape abre opção de sair, fechando primeiro
-  diálogos ou dropdowns que já estejam abertos. A tecla ainda não foi fixada pelo usuário.
-- **Em aberto:** duração de inatividade e quais atividades renovam esse prazo.
-- **Em aberto:** se mudar propriedades físicas/posicionamento de objetos também
-  cria novo labirinto. Preservar a interpretação de programas já publicados é o
-  critério recomendado.
+- Botão Sair e Escape abrem confirmação de saída; diálogos abertos tratam Escape
+  antes desse atalho. Essa tecla foi adotada como escolha de implementação.
+- **Padrão de implementação:** inatividade de 15 minutos, configurável no admin
+  entre 60 e 86400 segundos. Entrada, interação e programa executando renovam o
+  prazo; heartbeat de conexão sozinho não o renova.
+- **Padrão de implementação:** geometria, perfis, imagens referenciadas e posições
+  iniciais são congelados ao publicar. Mudá-los exige novo labirinto. Os arquivos
+  de imagem em si não são versionados no banco.
 - Instâncias são voláteis; reiniciar servidor pode encerrar partidas, mas não deve
   apagar labirintos, programas, publicações ou avaliações.
 
@@ -203,7 +205,7 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
 - Treino individual disponível em qualquer labirinto, sem depender da lotação.
 - Qualquer pessoa pode abrir treino; seu estado não afeta partidas públicas.
 - Transformar em **PWA**, incluindo recursos necessários ao treino/edição offline.
-- **Proposta técnica recomendada:** usar o mesmo motor e interpretador no navegador
+- **Implementado:** usar o mesmo motor e interpretador no navegador
   para treino, reduzindo diferenças físicas em relação ao servidor. O Original
   legado usa um motor diferente; “treino no navegador” não exige esse motor antigo.
 - Primeira visita/download exige rede; offline usa recursos previamente guardados.
@@ -231,11 +233,11 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
 - Em modo compartilhado, perda interrompe execução; não manter programa órfão ativo.
 - Modal HTML não pode bloquear WebSocket; pausar execução local enquanto necessário.
 
-### Evolução aprovada / distinção importante
+### Evolução implementada / distinção importante
 
 - Acrescentar reserva efetiva de carrinho por 10 segundos no servidor.
 - Base anterior não reserva o carro e usa Original sem colisão com remotos no solo.
-- Futuro treino com motor comum deve manter remotos congelados e não permitir que
+- Treino/solo com motor comum mantém remotos congelados e não permite que
   eventos offline alterem retroativamente a instância compartilhada.
 - Coletas, posições e acionamentos ocorridos no solo não são reproduzidos ao voltar.
 
@@ -258,8 +260,8 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
 - Coeficiente de restituição entre 0 e 1 controla rebote normal; não é porcentagem
   direta de energia absorvida. Campo existente `elasticidade` já significa isso.
 - Planck atual combina restituição pelo máximo e atrito pela média geométrica.
-- **Em aberto:** mudar para regra específica de pares de materiais. Sem nova
-  decisão, preservar explicitamente a regra do motor.
+- **Padrão de implementação:** preservar a regra do motor para combinar materiais.
+  Uma regra específica por par de materiais continua como possibilidade futura.
 - Módulo de Young foi discutido, mas não basta para simular amassamento físico.
   Simulação real de sólidos deformáveis não integra esta primeira implementação.
 - Trajetórias remotas devem ser suaves. Base interpola estados; “leap frog” foi
@@ -292,8 +294,10 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
 - Coletas e gatilhos podem detectar contato sem aplicar bloqueio físico.
 - Exemplos discutidos: chave, porta, mecanismo e conclusão de objetivo.
 - No compartilhado, servidor arbitra coleta concorrente e aciona evento uma vez.
-- **Em aberto:** coleta única compartilhada ou por jogador, reaparecimento,
-  catálogo inicial exato de ações e definição formal de objetivo/conclusão.
+- **Padrão de implementação:** coleta única compartilhada, sem reaparecimento na
+  mesma instância. Ações iniciais `abrir` (desativa a porta) e `concluir` (emite
+  aviso de objetivo). Conclusão não encerra automaticamente a partida nem avalia
+  um programa; regras mais específicas ficam para uma próxima definição.
 - Não confundir opinião de que o programa funciona com verificação automática
   de objetivo; outros jogadores podem interferir em uma execução compartilhada.
 
@@ -330,4 +334,26 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
   e reconexão. Verificar desktop e celular.
 - Documentar diferenças deliberadas e limites; não declarar concluído o que não
   tiver implementação/validação correspondente.
+
+## 14. Entrega da expansão e evidências
+
+Implementados os requisitos dos §§3–12 no novo lobby `html/laboratorio.html`:
+editor/variáveis, MySQL normalizado, biblioteca/publicações/opiniões, labirintos e
+instâncias compartilhadas, treino/PWA, reconexão com reserva, objetos/coletas,
+efeitos de impacto e administração de mapas. A interface anterior permanece em
+`html/classico.html`, com seus modos Original/Compartilhada. `main` e o jogo
+original permanecem separados.
+
+Detalhes do modelo, defaults adotados e limites estão em
+[BIBLIOTECA.md](BIBLIOTECA.md). O DDL é `004_biblioteca_labirintos.sql`, aplicado
+depois do seed e das migrações 001–003. A validação completa passou em ambiente
+descartável, incluindo 19 testes unitários, todas as regressões anteriores e as
+novas suítes de biblioteca e administração de mapas. O HANDOFF registra os logs,
+a publicação e o procedimento de retorno.
+
+Limites deliberados preservados: sem mover/clipboard, sem execução do comando
+`se`, sem deformação física de sólidos/Young, sem identidade pessoal dos jogadores,
+sem recuperação automática entre dispositivos e sem reprodução de eventos offline.
+PWA/áudio/layout foram verificados no Chrome; outros navegadores e leitores de tela
+exigem validação específica antes de afirmar compatibilidade equivalente.
 

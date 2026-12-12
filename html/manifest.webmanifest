@@ -1,0 +1,12 @@
+{
+  "id": "./laboratorio.html",
+  "name": "BaboRace — Labirintos e programação",
+  "short_name": "BaboRace",
+  "lang": "pt-BR",
+  "start_url": "./laboratorio.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101d3b",
+  "theme_color": "#10204a",
+  "icons": [{"src":"./icone.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}

@@ -5,6 +5,9 @@ const { timingSafeEqual } = require('node:crypto');
 const mysql = require('mysql2/promise');
 const { WebSocket, WebSocketServer } = require('ws');
 const { PhysicsService } = require('./physics-service.cjs');
+const { Biblioteca } = require('./biblioteca.cjs');
+const { Partidas } = require('./partidas.cjs');
+const { PhysicsWorld } = require('./physics.cjs');
 const pool = mysql.createPool({
   host: process.env.BABORACE_DB_HOST,
   user: process.env.BABORACE_DB_USER,
@@ -13,6 +16,8 @@ const pool = mysql.createPool({
   connectionLimit: 4,
 });
 const players = new Map();
+const biblioteca = new Biblioteca(pool);
+const partidas = new Partidas(pool,biblioteca);
 const playerQueues = new Map();
 function withPlayer(id, operation) {
   const pending = (playerQueues.get(id) || Promise.resolve()).catch(() => {}).then(operation);
@@ -21,8 +26,7 @@ function withPlayer(id, operation) {
   return pending;
 }
 const server = http.createServer(async (request, response) => {
-  if (request.url === '/internal/camera' || request.url === '/internal/fisica') {
-    request.resume();
+  if (['/internal/camera','/internal/fisica','/internal/labirinto'].includes(request.url)) {
     if (request.method !== 'POST') return void response.writeHead(405, { Allow: 'POST' }).end();
     const secret = process.env.BABORACE_CONFIG_NOTIFY_TOKEN || '';
     const expected = Buffer.from('Bearer ' + secret);
@@ -31,11 +35,19 @@ const server = http.createServer(async (request, response) => {
       return void response.writeHead(403).end();
     }
     try {
+      if(request.url==='/internal/labirinto') {
+        const chunks=[];let size=0;
+        for await(const chunk of request){size+=chunk.length;if(size>524288)throw Error('Mapa muito grande.');chunks.push(chunk);}
+        const data=JSON.parse(Buffer.concat(chunks).toString());
+        if(!Array.isArray(data.atores)||data.atores.length>128||!Array.isArray(data.mapa?.pontos)||data.mapa.pontos.length>2000)throw Error('Mapa inválido.');
+        new PhysicsWorld(data.mapa,data.atores);response.writeHead(204).end();return;
+      }
+      request.resume();
       if (request.url === '/internal/fisica') await physics.refresh();
       else await refreshCamera();
       response.writeHead(204).end();
     }
-    catch (error) { console.error('Configuração:', error.message); response.writeHead(503).end(); }
+    catch (error) { console.error('Configuração:', error.message); response.writeHead(503,{'Content-Type':'application/json'}).end(JSON.stringify({erro:error.message})); }
     return;
   }
   if (request.url !== '/health') return void response.writeHead(404).end();
@@ -44,7 +56,7 @@ const server = http.createServer(async (request, response) => {
     response.writeHead(200, { 'Content-Type': 'text/plain' }).end('ok');
   } catch { response.writeHead(503).end(); }
 });
-const sockets = new WebSocketServer({ noServer: true, maxPayload: 32768 });
+const sockets = new WebSocketServer({ noServer: true, maxPayload: 131072 });
 const publicOrigin = new URL(process.env.BABORACE_PUBLIC_URL || 'http://127.0.0.1:18116/baborace').origin;
 
 server.on('upgrade', (request, socket, head) => {
@@ -64,7 +76,7 @@ server.on('upgrade', (request, socket, head) => {
 function broadcast(message, sender, authenticatedOnly = false) {
   const data = JSON.stringify(message);
   for (const client of sockets.clients) {
-    if (client !== sender && client.readyState === WebSocket.OPEN && (!authenticatedOnly || client.player)) {
+    if (client !== sender && client.readyState === WebSocket.OPEN && (!authenticatedOnly || client.player || (message.tipo==='configuracao_camera' && client.visitor))) {
       if (client.bufferedAmount > 65536) client.terminate();
       else client.send(data);
     }
@@ -94,8 +106,9 @@ function refreshCamera() {
 // Recover a notification lost between the PHP commit and the internal request.
 // Browsers receive WebSocket messages, with no configuration polling per player.
 setInterval(() => {
-  if (players.size) refreshCamera().catch(error => console.error('Configuração:', error.message));
+  if (sockets.clients.size) refreshCamera().catch(error => console.error('Configuração:', error.message));
   if (sockets.clients.size) physics.refresh().catch(error => console.error('Física:', error.message));
+  if (partidas.rooms.size) partidas.refreshConfig().catch(error => console.error('Partidas:',error.message));
 }, 5000).unref();
 
 async function logout(ws) {
@@ -181,6 +194,21 @@ async function receive(ws, data, binary) {
   let message;
   try { message = JSON.parse(data.toString()); } catch { return; }
   if (!message || typeof message !== 'object') return;
+  if(message.tipo==='biblioteca_rpc'||message.tipo==='sala_rpc') {
+    if(typeof message.pedido!=='string'||message.pedido.length>64)return;
+    try {
+      const visitor=await biblioteca.identity(ws);
+      const result=message.tipo==='biblioteca_rpc'?await biblioteca.handle(visitor,message):await partidas.handle(ws,visitor,message);
+      partidas.send(ws,{tipo:'rpc_resposta',pedido:message.pedido,resultado:result});
+      if(message.acao==='entrar')partidas.send(ws,{tipo:'configuracao_camera',configuracao:await refreshCamera()});
+    } catch(error) {
+      const known=['invalido','conflito','identidade','ausente','ocupado','encerrada','vagas'].includes(error.code);
+      if(!known && error.code)console.error('Biblioteca:',error.message);
+      partidas.send(ws,{tipo:'rpc_resposta',pedido:message.pedido,erro:error.code&&!known?'Não foi possível gravar. Tente novamente.':error.message,
+        codigo:known?error.code:error.code&&error.code!=='ER_DUP_ENTRY'?'temporario':'invalido'});
+    }
+    return;
+  }
   if (message.tipo === 'sonda' && Number.isSafeInteger(message.ordem)) {
     ws.send(JSON.stringify({tipo:'sonda',ordem:message.ordem,...availability()}));
     return;
@@ -206,6 +234,7 @@ async function receive(ws, data, binary) {
 }
 
 sockets.on('connection', (ws, request) => {
+  ws.visitorToken=(request.headers.cookie||'').split(';').map(v=>v.trim()).find(v=>v.startsWith('BaboVisitante='))?.slice(14)||'';
   ws.cookie = (request.headers.cookie || '').split(';').map(value => value.trim())
     .find(value => value.startsWith('BaboRace='))?.slice(9) || '';
   if (!/^[a-f0-9]{10}$/.test(ws.cookie)) ws.cookie = '';
@@ -226,6 +255,7 @@ sockets.on('connection', (ws, request) => {
   });
   ws.on('close', () => {
     ws.queue.then(() => logout(ws)).catch(error => console.error('Logout:', error.message));
+    ws.queue.then(()=>partidas.serial(()=>partidas.leave(ws,false))).catch(error=>console.error('Reserva:',error.message));
   });
   ws.on('error', error => console.error('Conexão:', error.message));
 });

@@ -54,7 +54,7 @@ async function main() {
   }
   try {
     const page1 = await newPage();
-    await page1.goto(`${base}/`);
+    await page1.goto(`${base}/html/classico.html`);
     assert.equal(await page1.locator('a.carrinho').count(), 6);
     await page1.screenshot({ path: 'runtime/menu.png' });
     await page1.locator('a').filter({ hasText: players[0].nome_movel }).click();
@@ -62,7 +62,7 @@ async function main() {
     assert.equal(await playerStatus(nicknames[0]), 'in');
 
     const page2 = await newPage();
-    await page2.goto(`${base}/`);
+    await page2.goto(`${base}/html/classico.html`);
     await page2.locator('a').filter({ hasText: players[1].nome_movel }).click();
     await ready(page2);
     assert.equal(await playerStatus(nicknames[1]), 'in');
@@ -86,7 +86,7 @@ async function main() {
     await ready(page1);
     assert.equal(await playerStatus(nicknames[0]), 'in');
     await page1.locator('#sair').click();
-    await page1.waitForURL('**/index.html');
+    await page1.waitForURL('**/laboratorio.html');
     await waitUntil(async () => await playerStatus(nicknames[0]) === 'out', 'Explicit logout did not release the car');
     await contexts[1].close();
     await waitUntil(async () => await playerStatus(nicknames[1]) === 'out', 'Closing the browser did not release the car');

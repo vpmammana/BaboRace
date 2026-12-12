@@ -1,0 +1,86 @@
+/* Shared interpreter: the browser and server execute the same immutable AST. */
+(function (root, factory) {
+    if (typeof module === 'object' && module.exports) module.exports = factory();
+    else root.BaboPrograma = factory();
+})(typeof globalThis === 'object' ? globalThis : this, function () {
+    'use strict';
+    const TIPOS = Object.freeze({Fx:'Força X', Fy:'Força Y', va_para_x:'Vá para X', va_para_y:'Vá para Y',
+        freio:'Freio', delay:'Espera', repeticao:'Repete', loop:'Loop', definir:'Defina', incrementar:'Incremente'});
+    function validaPrograma(blocos, variaveis = []) {
+        if (!Array.isArray(variaveis) || variaveis.length > 32) throw new Error('Use no máximo 32 variáveis.');
+        const keys = new Set(), names = new Set(), ids = new Set();
+        const variables = variaveis.map(v => {
+            if (!v || typeof v.chave !== 'string' || !/^[a-zA-Z0-9_-]{1,64}$/.test(v.chave) || keys.has(v.chave) ||
+                typeof v.nome !== 'string' || !/^[\p{L}_][\p{L}\p{N}_ ]{0,29}$/u.test(v.nome.trim())) throw new Error('Nome ou identificador de variável inválido.');
+            const nome = v.nome.trim(), normalized = nome.toLocaleLowerCase('pt-BR');
+            if (names.has(normalized)) throw new Error('Os nomes das variáveis devem ser diferentes.');
+            keys.add(v.chave); names.add(normalized); return {chave:v.chave,nome};
+        });
+        function visit(nodes, depth) {
+            if (!Array.isArray(nodes) || depth > 8 || nodes.length > 256) throw new Error('Use no máximo 256 comandos e 8 níveis.');
+            return nodes.map(n => {
+                if (!n || !Number.isSafeInteger(n.id) || n.id < 1 || n.id > 2147483647 || ids.has(n.id) || ids.size >= 256 || !Object.hasOwn(TIPOS,n.tipo)) throw new Error('Comando inválido ou duplicado.');
+                ids.add(n.id);
+                const out = {id:n.id,tipo:n.tipo};
+                if (n.tipo !== 'loop') {
+                    if (typeof n.valor === 'number' && Number.isFinite(n.valor)) {
+                        limite(n.tipo,n.valor); out.valor=n.valor;
+                    } else if (n.valor && typeof n.valor === 'object' && keys.has(n.valor.variavel)) {
+                        out.valor={variavel:n.valor.variavel};
+                    } else throw new Error('Escolha um número válido ou uma variável declarada.');
+                }
+                if (['definir','incrementar'].includes(n.tipo)) {
+                    if (!keys.has(n.destino)) throw new Error('Escolha a variável de destino.');
+                    out.destino=n.destino;
+                }
+                if (['repeticao','loop'].includes(n.tipo)) out.blocos=visit(n.blocos,depth+1);
+                else if (n.blocos?.length) throw new Error('Este comando não recebe blocos internos.');
+                return out;
+            });
+        }
+        return {blocos:visit(blocos,0),variaveis:variables};
+    }
+    function limite(tipo, value) {
+        if (!Number.isFinite(value) || Math.abs(value)>1e9) throw new Error('Valor de variável fora do limite numérico.');
+        if (['Fx','Fy'].includes(tipo) && Math.abs(value)>10000) throw new Error('Força: de -10000 a 10000.');
+        if (['va_para_x','va_para_y','freio'].includes(tipo) && (value<0 || value>100)) throw new Error('Posição e freio: de 0 a 100.');
+        if (tipo==='repeticao' && (!Number.isInteger(value) || value<0 || value>100)) throw new Error('Repetições: de 0 a 100.');
+        if (tipo==='delay' && (!Number.isInteger(value) || value<0 || value>1000)) throw new Error('Espera: de 0 a 1000 ciclos.');
+        return value;
+    }
+    class ProgramaVM {
+        constructor(blocos, variaveis) {
+            const ast=validaPrograma(blocos,variaveis);
+            this.valores=Object.fromEntries(ast.variaveis.map(v=>[v.chave,0]));
+            this.stack=[{nodes:ast.blocos,index:0,remaining:1,id:null}];
+            this.espera=0; this.passos=0;
+            this.continuo=JSON.stringify(ast.blocos).includes('"loop"');
+        }
+        proximo() {
+            if (this.espera>0) {this.espera--;return {tipo:'delay',valor:1,id:this.esperaId};}
+            // Empty/zero-repeat nested blocks must never block physics or the UI.
+            for (let budget=0;budget<1024;budget++) {
+                const f=this.stack.at(-1); if(!f)return null;
+                if(f.index>=f.nodes.length) {
+                    if(--f.remaining>0) {f.index=0; if(!f.nodes.length)return {tipo:'delay',valor:1,id:f.id};}
+                    else this.stack.pop();
+                    continue;
+                }
+                const n=f.nodes[f.index++];
+                const value=n.tipo==='loop'?0:limite(n.tipo,typeof n.valor==='number'?n.valor:this.valores[n.valor.variavel]);
+                if(n.tipo==='loop'||n.tipo==='repeticao') {
+                    if(n.tipo==='loop'||value>0)this.stack.push({nodes:n.blocos,index:0,remaining:n.tipo==='loop'?Infinity:value,id:n.id});
+                    continue;
+                }
+                if(n.tipo==='delay' && value===0)continue;
+                if(n.tipo==='definir')this.valores[n.destino]=value;
+                if(n.tipo==='incrementar')this.valores[n.destino]=limite('incrementar',this.valores[n.destino]+value);
+                if(n.tipo==='delay'){this.espera=value-1;this.esperaId=n.id;}
+                this.passos++;
+                return {...n,valor:value};
+            }
+            return {tipo:'delay',valor:1,id:this.stack.at(-1)?.id??null};
+        }
+    }
+    return {TIPOS,validaPrograma,ProgramaVM};
+});

@@ -16,12 +16,46 @@ O BaboRace é um jogo tipo Arcade, interativo, multi-player, completamente basea
 
 O Baborace está sempre em tempo de execução e é projetado para que a criança não precise usar o mouse para poder programar seu personagem.
 
-## Física compartilhada — ambiente experimental
+## Labirintos, biblioteca, variáveis e objetos — ambiente experimental
 
-Este branch, `codex/fisica-compartilhada`, acrescenta simulação e execução de
-programas no servidor, com colisões entre os carrinhos. O checkout experimental
-fica em `/srv/baborace-fisica`. O jogo original continua em `/srv/baborace`, na
-porta 18096, com seu próprio banco. O `main` não foi alterado.
+Este branch, `codex/biblioteca-objetos`, acrescenta seleção de labirintos e partidas,
+programas salvos no MySQL, variáveis, publicação e opiniões, objetos interativos e
+treino offline em PWA. O checkout é `/srv/baborace-biblioteca`, publicado na rota
+experimental `https://host.simserv.com.br/baborace-fisica/`. O jogo original continua
+em `/srv/baborace`, porta 18096, com seu próprio banco. O `main` não foi alterado.
+
+Na entrada, escolha **Oficina: caixas, chave e porta** para experimentar caixas, chave, porta
+e objetivo, ou um dos mapas anteriores. Escolha uma partida e um carrinho livre;
+**Treinar sozinho** está sempre disponível. Partidas públicas executam programas e
+física no servidor. Treinos usam o mesmo motor no navegador. Uma nova partida
+pública só pode ser criada quando as existentes daquele labirinto estão lotadas.
+
+Use **+ Variável** para criar um chip de debug. Nos comandos, escolha número ou
+variável; **Defina** e **Incremente** alteram valores, inclusive com incremento
+negativo. Enter zera as variáveis e inicia o programa. O chip não é editável.
+O rascunho é salvo automaticamente; **Gravar e publicar** disponibiliza uma versão
+imutável na biblioteca. Editar uma publicação cria outro rascunho. As opiniões são
+**Funciona**, **Não funciona** e **Funciona em parte**, uma por identidade e versão.
+
+**Sair** ou Escape abre a saída da partida. Desconexões reservam o carrinho por dez
+segundos, com contagem antes de oferecer solo. Voltar ao grupo depois de jogar solo
+exige consentimento; o percurso offline não é reproduzido no servidor. A PWA permite
+reabrir o editor e treinar sem rede nos labirintos previamente preparados online.
+
+Administração de mapas e objetos: `/baborace-fisica/html/admin_labirintos.php`,
+protegida pelo mesmo login administrativo por e-mail. Somente
+`vpmammana@gmail.com` está autorizado nesta instalação. A câmera continua sendo
+configurada ao vivo em `admin.php`. O flag Original/Compartilhada de
+`admin_fisica.php` controla a interface clássica; o novo lobby sempre usa partidas
+compartilhadas e oferece treino local separadamente.
+
+O [guia da biblioteca e do modelo de dados](docs/BIBLIOTECA.md) explica persistência,
+defaults, limites e retorno. A [especificação](docs/ESPECIFICACAO.md) e o
+[histórico de decisões](docs/HISTORICO_DECISOES.md) preservam as definições discutidas.
+O checkout anterior `/srv/baborace-fisica` permanece em `d8319d9`, ponto de retorno
+`rollback/antes-biblioteca-objetos-20261212`; não foi integrado ao branch novo.
+
+## Instalação do ambiente experimental
 
 O [handoff da sessão](HANDOFF.md) registra as correções, a infraestrutura em uso,
 os resultados dos testes e as limitações conhecidas para continuar o trabalho.
@@ -32,7 +66,7 @@ As credenciais locais ficam em `.env`, fora do Git. Antes da primeira execução
 configure o envio de e-mail e o administrador conforme a seção de instalação.
 
 ```bash
-cd /srv/baborace-fisica
+cd /srv/baborace-biblioteca
 bash deploy/prepare.sh
 ```
 
@@ -43,14 +77,21 @@ Para publicar a rota separada `https://host.simserv.com.br/baborace-fisica/`,
 defina essa URL em `BABORACE_PUBLIC_URL`, execute novamente `prepare.sh` e então:
 
 ```bash
-sudo bash /srv/baborace-fisica/deploy/publish-apache.sh
+sudo bash /srv/baborace-biblioteca/deploy/publish-apache.sh
 ```
 
 O script instala `baborace-fisica.conf`, valida e recarrega o Apache. Mantém a
 rota original `/baborace/` e separa também os cookies do ambiente experimental.
 A conexão WebSocket usa o mesmo domínio e HTTPS. O banco não expõe uma porta no
 servidor; os arquivos administrativos antigos não são publicados. O último passo
-exige acesso sudo; iniciar o Compose sozinho não publica a nova rota.
+exige acesso sudo; iniciar o Compose sozinho não publica a nova rota. Neste servidor
+essa rota já está configurada e não precisa ser republicada no Apache.
+
+## Interface clássica preservada
+
+O link **Versão anterior** abre `html/classico.html`; as URLs `html/game.php`
+continuam disponíveis. As instruções desta seção até a seção de administração
+descrevem essa interface e seu mundo único, anteriores à biblioteca e ao lobby.
 
 Em **Administração → Física e objetos**, escolha **Compartilhada** para ativar
 as colisões no servidor. **Original** volta à simulação anterior. Uma instalação
@@ -253,6 +294,10 @@ usuários administrativos, links, limites de solicitações, auditoria e configu
 A migração 002 acrescenta a prioridade `adaptativo`, preservando os valores salvos.
 A migração 003 cria as configurações e perfis físicos e acrescenta a associação
 do perfil aos objetos existentes, mantendo a simulação original selecionada.
+A migração 004 acrescenta identidades anônimas, labirintos e suas geometrias/perfis
+congelados, carrinhos/objetos/eventos, programas normalizados, versões, variáveis,
+opiniões e registro de instâncias/reservas. Não modifica os arquivos 001–003 nem
+apaga dados anteriores. O estado físico das partidas permanece volátil.
 `schema_migrations` registra a versão e o SHA-256 de cada arquivo aplicado. Não
 altere migrações já aplicadas: acrescente um novo arquivo numerado. O DDL é
 reexecutável e não apaga configurações nem dados dos jogadores.
@@ -327,8 +372,9 @@ NODE_PATH="$PWD/runtime/browser/node_modules" bash testes/administracao.sh
 ```
 
 O script cria um projeto exclusivo `baborace-admin-test-*` nas portas locais
-18106/18107, executa os testes do motor, administração, câmera, editor e física
-compartilhada, e remove somente esse ambiente. Não usa o banco nem o SMTP público.
+18106/18107, executa os testes do motor, administração, câmera, editor, física
+compartilhada, reconexão, biblioteca e administração de labirintos, e remove somente
+esse ambiente. Não usa o banco nem o SMTP público.
 `testes/fisica_compartilhada.cjs` exige esse ambiente e verifica duas telas,
 transferência de movimento no impacto, interpolação, rejeição de posições enviadas
 pelo cliente, troca de perfil, reconexão e retorno ao modo original. A suíte de
@@ -337,7 +383,7 @@ migrações sem perder dados. Os testes do motor também podem rodar isoladament
 
 ```bash
 npm ci --prefix server --ignore-scripts --no-audit --no-fund
-node --test testes/physics-unit.cjs
+node --test testes/physics-unit.cjs testes/biblioteca-unit.cjs testes/partidas-unit.cjs
 ```
 
 `testes/conectividade.cjs` simula queda explícita, tráfego silenciosamente perdido,
@@ -354,12 +400,26 @@ Espaço e redimensionamento em seis tamanhos de janela, com barras de rolagem
 visíveis. Confere que os blocos ficam afastados do contorno de foco e que a seta
 inteira cabe acima da rolagem, preservando fonte de 20 px e faixa de 64 px.
 
+`testes/biblioteca.cjs` cobre autosave normalizado, autorização dos rascunhos,
+publicação imutável, leituras/publicações concorrentes, conflitos entre abas,
+confirmações perdidas, cascatas, opiniões, eventos em duas telas, reservas e dez
+segundos reais, retomada offline/PWA e layout desktop/celular.
+`testes/labirintos-admin.cjs` cobre acesso administrativo/CSRF, clonagem, objetos,
+eventos, validação física e preservação dos mapas/perfis publicados. Para executar
+apenas essas suítes com o mesmo isolamento:
+
+```bash
+NODE_PATH=/srv/baborace/runtime/browser/node_modules bash testes/administracao.sh biblioteca labirintos-admin
+```
+
 ## Histórico e retirada da publicação experimental
 
 As entregas anteriores e suas instruções de reversão permanecem no histórico Git,
 por exemplo em `entrega/faixa-comandos-20261212:HANDOFF.md`. O script
 `revert-camera-admin.sh` pertence àquela sequência antiga; para esta experiência,
-use o modo **Original** ou o checkout anterior, conforme descrito acima.
+use o checkout anterior para retornar à entrega anterior ao lobby. O flag
+**Original** só modifica o motor da interface clássica; não desinstala a biblioteca.
+O procedimento completo está em [docs/BIBLIOTECA.md](docs/BIBLIOTECA.md#retorno).
 
 Para retirar apenas a publicação experimental: `sudo a2disconf baborace-fisica`,
 depois `sudo apache2ctl configtest && sudo systemctl reload apache2`. Isso não

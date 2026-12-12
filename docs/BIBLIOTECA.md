@@ -1,0 +1,193 @@
+# Biblioteca, labirintos e objetos
+
+Entrega de 12/12/2026 no branch `codex/biblioteca-objetos`, checkout
+`/srv/baborace-biblioteca`. A URL experimental continua
+`https://host.simserv.com.br/baborace-fisica/`. O original `/baborace/`, seu banco,
+checkout e branch não são substituídos.
+
+## Uso
+
+1. Escolher labirinto, partida e carrinho livre, ou **Treinar sozinho**. Treinos
+   não ocupam vagas públicas; partidas públicas sempre executam no servidor.
+2. Clicar nos comandos para inserir em **Inserir aqui**. A/D selecionam, S insere,
+   Espaço alterna foco; setas navegam e entram/saem de blocos. Delete apaga o bloco
+   seguinte. Campos de texto/número conservam sua edição normal.
+3. **+ Variável** cria uma declaração e um chip. O valor exibido é debug somente
+   leitura; **Defina** e **Incremente** fazem atribuições. Incremento negativo
+   decrementa. Todos os operandos numéricos podem usar o dropdown de variáveis.
+4. Enter inicia/interrompe. Cada início zera as variáveis e captura o programa:
+   edição durante execução só vale na próxima execução. Ler antes de atribuir dá
+   zero. `repete` avalia o contador na entrada; `loop` repete até interrupção.
+5. O rascunho salva automaticamente, com atraso de 650 ms após edição. O status
+   distingue edição local de confirmação no servidor. **Gravar e publicar** cria
+   uma versão pública imutável. Editá-la gera rascunho próprio; publicar gera outra
+   versão da família e conserva a versão de origem.
+6. **Biblioteca** lista publicações e os rascunhos desta identidade no labirinto.
+   Cada versão publicada recebe uma opinião por identidade: Funciona, Não funciona
+   ou Funciona em parte. Mudar de opinião substitui a anterior; nova versão começa
+   sem opiniões. Não existe campo livre de avaliação.
+7. **Sair** ou Escape confirma a saída e libera o carrinho. Trocar de instância do
+   mesmo labirinto conserva o programa. Trocar de labirinto durante a sessão abre
+   programa vazio; os anteriores continuam na biblioteca correspondente.
+
+## Banco relacional e estado em memória
+
+O banco continua sendo `baboracex`, no volume experimental
+`baborace-fisica_database`. O seed e as migrações 001–004 instalam do zero. A 004
+é aditiva; 001–003 não foram alteradas. `schema_migrations` registra checksums.
+
+| Entidade | Tabelas e responsabilidade |
+| --- | --- |
+| Identidade anônima | `visitantes`: hash de token aleatório em cookie HttpOnly; não é login pessoal |
+| Labirinto | `labirintos`: nome, origem, arquivo/hash e publicação; `paredes_labirinto`: geometria normalizada |
+| Carrinhos | `carrinhos`: catálogo ligado aos móveis existentes; `carrinhos_labirinto`: nome, imagem, perfil e posição congelados |
+| Materiais | `perfis_fisicos`: catálogo editável; `perfis_labirinto`: propriedades congeladas por labirinto |
+| Objetos | `objetos`: modelos; `modelos_objetos_labirinto`: cópia publicada; `labirinto_objetos`: cada colocação com identidade própria |
+| Eventos | `tipos_evento` e `eventos_labirinto`: origem, ação e destino no mesmo labirinto |
+| Programa | `programas`: família vinculada ao labirinto; `versoes_programa`: autor anônimo, origem, título, revisão e estado |
+| Comandos | `tipos_comando` e `parametros_comando`: catálogo; `comandos_programa`: tipo, pai e ordem; `argumentos_comando`: literal ou FK de variável |
+| Variáveis | `variaveis_programa`: declaração e nome; não guarda valor corrente da execução |
+| Gravação | `rascunhos_atuais`: última versão por visitante/labirinto; `operacoes_biblioteca`: idempotência de criação/publicação |
+| Opiniões | `tipos_opiniao`: três opções; `opinioes_programa`: PK versão/visitante e FK da opção |
+| Partidas | `instancias_labirinto`, `ocupacoes_instancia`: registro e reservas; `configuracoes_partidas`: prazo de inatividade |
+
+Programa não é um blob JSON no MySQL. JSON transporta a árvore pela rede; uma
+transação salva comandos, hierarquia, operandos e variáveis nas respectivas
+tabelas. O comando raiz permite cascata por subárvore. FKs impedem referências a
+variáveis de outra versão e exclusão de variável ainda utilizada. Ler um programa
+também usa transação para nunca misturar comandos de revisões diferentes.
+
+Rascunhos exigem a identidade autora; publicações são de leitura pública. Revisão
+otimista impede sobrescrita por outra aba. O conflito oferece salvar uma cópia.
+Criação/publicação e repetição de gravações usam identificadores de operação;
+perder uma confirmação não cria outra publicação nem altera uma já publicada.
+Publicações concorrentes da mesma família são serializadas para numerar versões.
+Escritas usam READ COMMITTED com bloqueios por visitante/família; leituras usam
+REPEATABLE READ para preservar a árvore de uma revisão. Deadlocks transitórios
+repetem a transação inteira após rollback, até três tentativas.
+
+Posições, velocidades, execução, valores de debug, coletas e portas abertas vivem
+na instância em memória. Reiniciar o WebSocket encerra partidas e limpa ocupações
+obsoletas; programas, mapas e opiniões ficam no banco. O servidor atual é um único
+processo WebSocket; várias réplicas exigiriam coordenação de salas e reservas.
+
+## Administração e defaults
+
+`html/admin_labirintos.php` usa a mesma sessão administrativa, login por e-mail e
+CSRF dos demais painéis. A instalação autoriza apenas `vpmammana@gmail.com`.
+
+- Criar mapa a partir de arquivo JSON permitido ou clonar um existente; acrescentar
+  modelos, colocações e eventos enquanto rascunho. A origem textual/JSON permanece
+  identificável por nome e hash, mas a execução lê a geometria guardada no banco.
+- Publicar valida corpos no motor e congela geometria, posições, imagens
+  referenciadas e perfis. Editar um material depois não altera mapas publicados.
+  Para novas propriedades/posições, clonar e publicar outro labirinto.
+- Modelos permitem corpo dinâmico/estático, perfil físico, imagem existente,
+  comportamento e intensidade visual de deformação. Cada caixa colocada ganha
+  estado próprio em cada partida. Massa dinâmica deve ser positiva e finita.
+- Coleta é única compartilhada, sem reaparecimento na instância. Ações iniciais:
+  abrir porta e emitir aviso de objetivo. Não há avaliação automática do programa
+  nem encerramento obrigatório ao atingir um objetivo.
+- Inatividade padrão: 900 segundos, ajustável entre 60 e 86400. Entrada, interação
+  e programa executando renovam o prazo; sondas de conexão não. Reserva válida
+  impede encerramento. Partida recém-criada sem seleção de carro expira em 60 s.
+- Limites atuais: 64 partidas simultâneas, 128 corpos por mapa, 256 comandos,
+  oito níveis de blocos e 32 variáveis por programa.
+
+A câmera mantém os dois modos de movimento e três prioridades, com atualização
+por WebSocket. O zoom é local e os controles ficam fora da área visível do mapa,
+inclusive no celular. `admin_fisica.php` continua controlando Original/Compartilhada
+para a interface clássica; essa escolha não modifica as novas salas públicas.
+
+## Física e efeitos
+
+`html/physics-core.js` e `html/programa-core.js` são compartilhados entre Node e
+navegador. Planck 1.4.2 está fixado e incluído com sua licença para treino offline.
+Servidor avança a 60 Hz, programa a cada 300 ms e envia até 20 atualizações de
+movimento por segundo, com extras de contato e atualização de repouso. O cliente
+interpola com aproximadamente 100 ms de atraso, sem resolver colisões remotas.
+
+Estáticos usam o tipo estático do motor; não se usa massa enorme nem divisão por
+zero. Restituição e atrito conservam a combinação do Planck. Amortecimento, forças
+de controle, restrições e limites de velocidade continuam fazendo parte do jogo;
+ele não representa um sistema isolado de física experimental.
+
+Impactos comprimem a imagem no eixo normal da batida e expandem no perpendicular,
+respeitando rotação. O efeito é cosmético, limitado e temporário; não deforma o
+corpo físico nem simula módulo de Young. O servidor emite eventos de impacto;
+sequência/tempo evitam repetição ao reconectar. O checkbox **Som ativado** guarda
+preferência local. Áudio sintetizado é desbloqueado após interação e limitado para
+não produzir ruído contínuo de contato.
+
+## Rede e PWA
+
+Na detecção da queda, o jogo tenta reconectar com contagem de dez segundos antes
+de oferecer solo. O servidor reserva o carrinho por dez segundos após detectar a
+desconexão e interrompe seu programa. Os dois prazos partem das respectivas
+detecções; redes silenciosas e abas suspensas podem ser percebidas mais tarde.
+
+Queda breve retoma automaticamente sem repetir execução. Solo conserva remotos
+congelados visualmente, fora da colisão local. Voltar depois de jogar solo exige
+consentimento antes de ocupar carro/aplicar posição autoritativa. O programa é
+preservado; posições, coletas e eventos offline não são reproduzidos no grupo.
+Se a reserva terminou, o usuário pode escolher outra partida/carrinho.
+
+O manifesto inicia em `html/laboratorio.html`. O service worker guarda somente
+assets públicos permitidos; PHP, identidade e páginas administrativas ficam fora
+do cache. Labirintos visitados online e imagens preparadas ficam disponíveis para
+treino offline; a primeira visita exige rede. IndexedDB conserva rascunhos e
+reenvia gravações ao reconectar. A atualização do worker aguarda o fechamento das
+abas antigas. Ao alterar os assets no futuro, incrementar a versão em `html/sw.js`.
+
+Rascunhos pertencem à identidade deste navegador. Limpar seus dados perde a chave
+de acesso; outro dispositivo não recupera automaticamente rascunhos privados.
+Outra identidade pode votar novamente: unicidade anônima não é unicidade por
+pessoa. Chrome foi validado em desktop e viewport móvel, incluindo recarga offline
+e critérios de instalação do manifesto. Não houve validação em todos os aparelhos,
+navegadores, leitores de tela ou modos de suspensão do sistema.
+
+## Verificação
+
+`bash testes/administracao.sh` cria banco descartável, projeto Compose exclusivo e
+SMTP de captura. Inclui 19 testes unitários e as suítes anteriores, mais biblioteca
+e administração de labirintos. Nesta entrega passaram:
+
+- Seed vazio, atualização do esquema anterior, reaplicação sem perda e CSRF/login.
+- Autosave, leituras e publicações concorrentes, privacidade, cascatas, conflitos
+  entre abas e perdas de confirmação de gravação/publicação.
+- Variáveis/chips, execução, opiniões e contagens por versão.
+- Disputa de vagas, reserva/saída/inatividade, isolamento, coletas e porta em duas
+  telas, dez segundos reais, consentimento de retorno e recarga offline.
+- Layout desktop/celular e regressões de câmera, zoom, teclado, imagens e física.
+- Publicação administrativa de mapas, validação física e preservação de snapshots.
+
+Logs locais ignorados pelo Git: `runtime/suite-biblioteca-completa.log` e
+`runtime/biblioteca-integracao-final.log`. Capturas: `runtime/biblioteca-mobile.png`,
+`runtime/biblioteca-variaveis-desktop.png`, `runtime/biblioteca-offline-desktop.png`
+e `runtime/biblioteca-admin.png`. Testes não enviaram e-mail real.
+
+## Retorno
+
+O ponto anterior é `rollback/antes-biblioteca-objetos-20261212`, commit `d8319d9`.
+O checkout `/srv/baborace-fisica` e seu `.env` permanecem disponíveis. Para devolver
+a rota experimental à entrega anterior, sem apagar o banco:
+
+```bash
+cd /srv/baborace-fisica
+docker compose -p baborace-fisica up -d --build --wait --wait-timeout 180
+```
+
+Isso retorna os bind mounts e a imagem do WebSocket ao código anterior, mantendo
+porta 18116 e volume experimental. Não usar `down -v`, reaplicar seed ou remover
+tabelas. A migração 004 é aditiva: o código anterior ignora suas tabelas, e os
+programas continuam guardados para uma futura retomada da expansão.
+
+Para retomar a expansão, usar o mesmo comando em `/srv/baborace-biblioteca`, com o
+`.env` experimental preservado. Reiniciar o servidor encerra as partidas voláteis.
+Aplicativo PWA já instalado pode conservar a interface nova offline: fechar abas
+e usar `html/classico.html` para acessar imediatamente o código anterior. Para
+retirar também a instalação/cache local, usar as opções do navegador.
+
+O backup anterior ao primeiro deploy fica em
+`runtime/baborace-fisica-antes-biblioteca-20261212.sql`, permissão 600, fora do Git.
+Restaurá-lo não faz parte do retorno normal, pois descartaria publicações posteriores.

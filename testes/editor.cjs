@@ -147,7 +147,7 @@ async function main() {
       console.log(`PASS: ${width}x${height}: nested blocks, maze-focused execution and native button activation.`);
     }
     assert.deepEqual(errors, []);
-    await page.locator('#sair').press('Enter'); await page.waitForURL('**/index.html');
+    await page.locator('#sair').press('Enter'); await page.waitForURL('**/laboratorio.html');
   } finally { await browser.close(); }
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

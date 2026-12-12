@@ -37,7 +37,7 @@ async function main() {
   for (const table of ['registrados', 'schema_migrations', 'admin_usuarios', 'admin_magic_tokens', 'admin_limites', 'admin_eventos', 'configuracoes_camera']) assert.ok(tables.includes(table), 'Fresh DDL missing ' + table);
   assert.equal(Number(sql('SELECT COUNT(*) n FROM registrados')[0].n), 6);
   assert.deepEqual(sql('SELECT email, papel, ativo FROM admin_usuarios'), [{ email: 'admin@example.test', papel: 'admin', ativo: '1' }]);
-  assert.equal(Number(sql('SELECT COUNT(*) n FROM schema_migrations')[0].n), 3);
+  assert.equal(Number(sql('SELECT COUNT(*) n FROM schema_migrations')[0].n), 4);
   console.log('PASS: fresh database creates game data, admin identity, tokens, audit, settings and migration history.');
 
   // Reproduce the previously deployed schema with saved settings, then upgrade.
@@ -53,6 +53,12 @@ async function main() {
 
   const oldObjects = sql('SELECT id_chave_movel,nome_movel,x_inicial,y_inicial FROM moveis ORDER BY id_chave_movel');
   const oldPlayers = sql('SELECT * FROM registrados ORDER BY id_chave_registrado');
+  // In this disposable database, reconstruct the actual pre-physics schema,
+  // including absence of the later library tables, before replaying upgrades.
+  const libraryDDL = require('node:fs').readFileSync('sql/migrations/004_biblioteca_labirintos.sql','utf8');
+  const libraryTables = [...libraryDDL.matchAll(/^CREATE TABLE (\w+)/gm)].map(m=>m[1]);
+  php('$db->query("SET FOREIGN_KEY_CHECKS=0");'+libraryTables.map(t=>`$db->query("DROP TABLE ${t}");`).join('')+'$db->query("SET FOREIGN_KEY_CHECKS=1");');
+  sql("DELETE FROM schema_migrations WHERE versao = '004_biblioteca_labirintos.sql'");
   sql('ALTER TABLE moveis DROP FOREIGN KEY fk_movel_perfil_fisico, DROP COLUMN perfil_fisico_id');
   sql('DROP TABLE configuracoes_fisica, perfis_fisicos');
   sql("DELETE FROM schema_migrations WHERE versao = '003_fisica_compartilhada.sql'");

@@ -1,15 +1,112 @@
-# Handoff — física compartilhada do BaboRace, 12/12/2026
+# Handoff — biblioteca, labirintos e objetos do BaboRace, 12/12/2026
 
-## Especificação da expansão em andamento
+## Entrega atual
 
 As definições da conversa estão consolidadas em
 [docs/ESPECIFICACAO.md](docs/ESPECIFICACAO.md), com rastreabilidade em
 [docs/HISTORICO_DECISOES.md](docs/HISTORICO_DECISOES.md). Consultar esses documentos
 antes de alterar escopo ou interpretar propostas antigas como decisões vigentes.
-A expansão está em desenvolvimento no branch `codex/biblioteca-objetos`, checkout
+A expansão está no branch `codex/biblioteca-objetos`, checkout
 `/srv/baborace-biblioteca`; a base de retorno é `d8319d9`, também marcada por
-`rollback/antes-biblioteca-objetos-20261212`. O conteúdo abaixo descreve a entrega
-anterior, não declara a expansão já implementada ou publicada.
+`rollback/antes-biblioteca-objetos-20261212`. O commit `77c951f` registra a primeira
+consolidação da especificação e dos 70 pontos da conversa. O pedido posterior de
+continuação e os defaults adotados também estão registrados nos documentos.
+
+O [guia da biblioteca](docs/BIBLIOTECA.md) reúne uso, modelo de dados, defaults,
+limites e retorno. A expansão foi implementada e passou na verificação final
+anterior à publicação. O registro de implantação será atualizado depois do deploy.
+
+- Entrada `html/laboratorio.html`: lobby com três mapas, instâncias, vagas, reservas
+  e carrinhos; treino local livre. Partidas públicas sempre compartilhadas.
+- Editor com chips de variáveis somente leitura, dropdowns, Defina/Incremente,
+  incremento negativo, execução com valores zerados e snapshot do programa.
+- Migração 004: programa/árvore/operandos/variáveis normalizados, rascunhos privados,
+  versões publicadas imutáveis, origem, opiniões fixas e uma opinião por identidade
+  e versão. Gravação automática; publicação explícita. Cascatas e FKs verificadas.
+- Revisão otimista, idempotência e IndexedDB preservam edições nas quedas e conflitos
+  entre abas. A leitura relacional também é transacional. Não há replay de posições
+  ou execução offline no servidor.
+- Labirintos publicados guardam geometria, perfis e referências de imagens; mudar
+  mapa/colocação/material exige outro labirinto. Arquivo e hash preservam a origem.
+- Cadastro de objetos, caixas independentes, estáticos, sensores, chave/porta e
+  objetivo. Impactos produzem deformação visual direcional e som opcional.
+- Núcleos `html/physics-core.js` e `html/programa-core.js` comuns ao servidor e ao
+  treino. `server/physics.cjs` mantém a API antiga como wrapper. Planck 1.4.2
+  distribuído localmente com licença para funcionar offline.
+- Reserva real por dez segundos; contagem antes da oferta solo; consentimento
+  antes de voltar ao grupo. Saída explícita libera imediatamente. Inatividade
+  padrão de 15 minutos, configurável em `html/admin_labirintos.php`.
+- PWA com manifesto, cache público permitido e preparação de mapas/imagens;
+  recarga offline testada. PHP/admin/identidade não entram no cache.
+- Interface clássica conservada em `html/classico.html` e `html/game.php`; seus
+  modos Original/Compartilhada continuam funcionando. O flag não muda o novo lobby.
+
+## Verificação da expansão
+
+O runner `testes/administracao.sh` utiliza banco descartável, projeto exclusivo e
+SMTP de captura, removendo apenas seus próprios recursos. Não houve envio de
+e-mail real. `runtime/suite-biblioteca-completa.log` registra aprovação de 19 testes
+unitários, todas as suítes anteriores e as novas suítes de biblioteca e mapas.
+`runtime/biblioteca-integracao-final.log` registra a repetição dirigida após os
+ajustes de concorrência, também aprovada. Cinco rodadas de criação/publicação
+simultânea por dois visitantes produziram versões consecutivas e distintas.
+Transações de escrita usam READ COMMITTED com locks por visitante/família e
+retry limitado de deadlock; leitura de programa usa snapshot REPEATABLE READ.
+Em caso de falha o runner preserva o log do WebSocket
+em `runtime/baborace-admin-test-*-websocket.log` antes de limpar o ambiente.
+
+Cobertura: instalação vazia/upgrade/reaplicação, login/CSRF e privacidade,
+consistência de revisões, publicação/opiniões, cascatas, confirmações perdidas,
+conflitos entre abas, variável/runtime, salas isoladas, vagas concorrentes,
+reserva/inatividade, eventos em duas telas, dez segundos reais, consentimento,
+offline/PWA, câmera/zoom/teclado/imagens e desktop/celular. Capturas da entrega
+estão em `runtime/biblioteca-*.png`, ignoradas pelo Git.
+
+## Implantação e retorno da expansão
+
+Alvo: projeto Compose `baborace-fisica`, porta 18116, volume
+`baborace-fisica_database`, URL `https://host.simserv.com.br/baborace-fisica/`.
+O novo checkout usa uma cópia privada do `.env` experimental; SMTP continua como
+mount de `/etc/msmtprc` somente leitura. O Apache já possui a rota e não requer
+alteração. Backup SQL antes da atualização: arquivo privado
+`runtime/baborace-fisica-antes-biblioteca-20261212.sql` no novo checkout.
+
+Para reverter o código sem remover programas ou tabelas novas:
+
+```bash
+cd /srv/baborace-fisica
+docker compose -p baborace-fisica up -d --build --wait --wait-timeout 180
+```
+
+O checkout anterior permanece no branch `codex/fisica-compartilhada`, em `d8319d9`.
+A migração 004 é aditiva; o código anterior continua com 001–003, ignorando as
+tabelas novas. Não usar `down -v`, reaplicar seed ou restaurar backup para um retorno
+normal. Para retomar esta entrega, executar o comando no novo checkout. Reinício
+encerra partidas voláteis. PWA instalada pode conservar a interface nova no cache;
+fechar abas e acessar `html/classico.html` permite usar a anterior imediatamente.
+
+O original `/srv/baborace`, projeto `baborace-test`, porta 18096, e o `main` não
+integram esta atualização. Preservar as alterações locais já existentes ali.
+
+## Limites atuais
+
+Sem login pessoal/recuperação entre dispositivos, votação por pessoa física,
+clipboard/mover blocos, execução de `se`, sólidos deformáveis/Young ou replicação
+horizontal do WebSocket. Coleta inicial é compartilhada e não reaparece; objetivo
+emite evento sem encerrar automaticamente ou validar o programa. Imagens são
+referenciadas por arquivo e não versionadas como binários no banco.
+
+O áudio exige interação do navegador. PWA requer primeira visita online; recursos
+não preparados não ficam disponíveis offline. Chrome foi testado em desktop e
+viewport móvel; compatibilidade com outros navegadores, dispositivos e leitores
+de tela precisa de validação específica. Cada alteração futura de assets requer
+incrementar a versão do cache em `html/sw.js`.
+
+## Histórico da entrega anterior
+
+As seções abaixo conservam o handoff anterior, referente a `d8319d9` e suas bases.
+Afirmações como “sem salas”, “sem reserva” ou “DDL 001–003” descrevem essa versão
+anterior, e não a expansão acima.
 
 ## Entrega e isolamento
 

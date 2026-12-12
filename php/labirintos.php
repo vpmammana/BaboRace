@@ -1,0 +1,59 @@
+<?php
+declare(strict_types=1);
+require_once __DIR__ . '/admin.php';
+
+function lab_query(mysqli $db,string $sql,array $values=[]): mysqli_stmt {
+    $stmt=$db->prepare($sql);
+    if ($values) $stmt->bind_param(str_repeat('s',count($values)),...$values);
+    $stmt->execute();return $stmt;
+}
+function lab_number(mixed $value,float $min,float $max): float {
+    $n=filter_var($value,FILTER_VALIDATE_FLOAT);
+    if ($n===false||!is_finite($n)||$n<$min||$n>$max) throw new InvalidArgumentException("Use um número entre $min e $max.");
+    return $n;
+}
+function lab_nome(mixed $value,int $max=100): string {
+    $nome=trim((string)$value);
+    if ($nome===''||strlen($nome)>$max) throw new InvalidArgumentException('Informe um nome válido.');
+    return $nome;
+}
+function lab_mapas(): array {
+    $files=glob(__DIR__.'/../html/mapa_*_percentual.json');
+    return array_values(array_filter(array_map('basename',$files?:[]),fn($f)=>preg_match('/^mapa_[a-z0-9_]+_percentual\.json$/D',$f)));
+}
+function lab_geometria(mysqli $db,int $id,array $map): void {
+    if (!isset($map['pontos'])||!is_array($map['pontos'])||count($map['pontos'])>2000) throw new InvalidArgumentException('Mapa inválido.');
+    foreach ($map['pontos'] as $order=>$wall) {
+        $coords=[];
+        foreach (['left_percentual','top_percentual','right_percentual','bottom_percentual'] as $key) $coords[]=lab_number($wall[$key]??null,-1,101);
+        if ($coords[2]<=$coords[0]||$coords[3]<=$coords[1]) throw new InvalidArgumentException('Parede com dimensões inválidas.');
+        lab_query($db,'INSERT INTO paredes_labirinto (labirinto_id,ordem,esquerda,topo,direita,baixo) VALUES (?,?,?,?,?,?)',[$id,$order,...$coords]);
+    }
+}
+function lab_snapshot(mysqli $db,int $id): void {
+    lab_query($db,'INSERT INTO perfis_labirinto (labirinto_id,perfil_origem_id,nome,forma,largura,altura,massa,amortecimento,atrito,elasticidade,rotacao,vertices)
+        SELECT ?,id,nome,forma,largura,altura,massa,amortecimento,atrito,elasticidade,rotacao,vertices FROM perfis_fisicos',[$id]);
+    lab_query($db,'INSERT INTO carrinhos_labirinto (labirinto_id,carrinho_id,perfil_origem_id,nome,imagem,x,y)
+        SELECT ?,c.id,m.perfil_fisico_id,m.nome_movel,
+        (SELECT f.photo_filename_fantasia FROM moveis_fantasias mf JOIN fantasias f ON f.id_chave_fantasia=mf.id_fantasia WHERE mf.id_movel=m.id_chave_movel ORDER BY mf.ordem LIMIT 1),
+        m.x_inicial,m.y_inicial FROM carrinhos c JOIN moveis m ON m.id_chave_movel=c.movel_id',[$id]);
+    lab_query($db,'INSERT INTO modelos_objetos_labirinto (labirinto_id,objeto_id,perfil_origem_id,nome,corpo,comportamento,imagem,deformacao)
+        SELECT DISTINCT lo.labirinto_id,o.id,o.perfil_fisico_id,o.nome,o.corpo,o.comportamento,o.imagem,o.deformacao FROM labirinto_objetos lo JOIN objetos o ON o.id=lo.objeto_id WHERE lo.labirinto_id=?',[$id]);
+}
+function lab_valida_fisica(mysqli $db,int $id): void {
+    $walls=lab_query($db,'SELECT esquerda AS left_percentual,topo AS top_percentual,direita AS right_percentual,baixo AS bottom_percentual FROM paredes_labirinto WHERE labirinto_id=? ORDER BY ordem',[$id])->get_result()->fetch_all(MYSQLI_ASSOC);
+    $cars=lab_query($db,'SELECT p.*,c.carrinho_id AS actor_id,c.x,c.y FROM carrinhos_labirinto c JOIN perfis_labirinto p ON p.labirinto_id=c.labirinto_id AND p.perfil_origem_id=c.perfil_origem_id WHERE c.labirinto_id=?',[$id])->get_result()->fetch_all(MYSQLI_ASSOC);
+    $objects=lab_query($db,'SELECT p.*,-lo.id AS actor_id,lo.x,lo.y,lo.angulo,o.corpo,o.comportamento FROM labirinto_objetos lo JOIN modelos_objetos_labirinto o ON o.labirinto_id=lo.labirinto_id AND o.objeto_id=lo.objeto_id JOIN perfis_labirinto p ON p.labirinto_id=o.labirinto_id AND p.perfil_origem_id=o.perfil_origem_id WHERE lo.labirinto_id=?',[$id])->get_result()->fetch_all(MYSQLI_ASSOC);
+    if (!$cars||count($cars)+count($objects)>128) throw new InvalidArgumentException('Use de 1 a 128 corpos no labirinto, incluindo os carrinhos.');
+    $actors=[];
+    foreach (array_merge($cars,$objects) as $row) $actors[]=['id'=>(int)$row['actor_id'],'kind'=>(int)$row['actor_id']>0?'carrinho':'objeto','x'=>(float)$row['x'],'y'=>(float)$row['y'],'angulo'=>(float)($row['angulo']??0),'corpo'=>$row['corpo']??'dinamico','comportamento'=>$row['comportamento']??'solido','profile'=>$row];
+    $body=json_encode(['mapa'=>['pontos'=>$walls],'atores'=>$actors],JSON_THROW_ON_ERROR);
+    $token=getenv('BABORACE_CONFIG_NOTIFY_TOKEN')?:'';
+    if (!$token) throw new RuntimeException('Configure a comunicação interna antes de publicar labirintos.');
+    $ctx=stream_context_create(['http'=>['method'=>'POST','timeout'=>5,'ignore_errors'=>true,'header'=>"Authorization: Bearer $token\r\nContent-Type: application/json\r\n",'content'=>$body]]);
+    $result=@file_get_contents('http://websocket:9980/internal/labirinto',false,$ctx);
+    if ($result===false||!preg_match('~^HTTP/\S+ 204\b~',$http_response_header[0]??'')) {
+        $error=json_decode($result?:'{}',true);
+        throw new InvalidArgumentException($error['erro']??'O servidor não confirmou a validação física. Tente novamente.');
+    }
+}

@@ -76,6 +76,31 @@ anteriores. A especificação vigente está em [ESPECIFICACAO.md](ESPECIFICACAO.
 | 68 | Contar opiniões e impedir repetição pela identidade anônima | Restrição única por identidade e versão; §12 |
 | 69 | Autorizar implementação: 'pode fazer' | Início no branch codex/biblioteca-objetos; §1 |
 | 70 | Pedir recuperação do histórico inteiro sem perder definições | Estes documentos tornam-se referência versionada; alterações posteriores devem atualizá-los |
+| 71 | Pedir continuação do trabalho | Implementação no branch separado, mantendo a especificação e o ambiente original |
+
+## Escolhas de implementação desta entrega
+
+Os detalhes abaixo concretizam pontos que estavam em aberto; não são atribuídos
+retroativamente como instruções textuais do usuário:
+
+- Leitura de variável declarada e ainda não atribuída retorna zero. Exclusão de
+  variável usada é bloqueada, inclusive por integridade relacional.
+- Escape abre confirmação de saída. Inatividade padrão de 15 minutos, ajustável
+  pelo administrador; interação ou execução renova o prazo, heartbeat não.
+- Mapas publicados guardam geometria, perfis físicos e referências das imagens;
+  alterações de mapa, colocação e material geram outro labirinto. Os arquivos
+  de imagem continuam no filesystem e não são cópias versionadas no MySQL.
+- Coleta única compartilhada, sem reaparecimento; ações iniciais abrir porta e
+  emitir conclusão de objetivo. O objetivo não publica opinião automaticamente.
+- Treino/solo usa o mesmo núcleo de física e interpretador do servidor, com remotos
+  congelados apenas visualmente. A interface clássica conserva seus modos antigos.
+- PWA prepara recursos públicos e labirintos já abertos; IndexedDB conserva edição
+  local. Publicar exige confirmação do servidor; conflito entre abas preserva ambos
+  os rascunhos, e perda de confirmação é recuperada por operação idempotente.
+- Novas opiniões substituem a anterior da mesma identidade e versão. Não é
+  garantia de uma opinião por pessoa física.
+- A versão inicial inclui Gigante, Aristeu e Oficina de objetos. A Oficina permite
+  testar caixas móveis, chave, porta e objetivo em instâncias independentes.
 
 ## Regras de continuidade
 

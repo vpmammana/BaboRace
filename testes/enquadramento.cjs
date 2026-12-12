@@ -150,7 +150,7 @@ async function main() {
     await dialog(/ainda não está disponível/, () => page.getByText('se', { exact: true }).click());
     assert.deepEqual(errors, []);
     await page.locator('#sair').press('Enter');
-    await page.waitForURL('**/index.html');
+    await page.waitForURL('**/laboratorio.html');
     console.log('PASS: invalid input, help, unsupported conditional guard and keyboard logout.');
   } catch (error) {
     console.error('Browser errors:', errors);

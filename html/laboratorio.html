@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#10204a"><title>BaboRace — labirintos e programas</title>
+    <link rel="icon" href="../favicon.ico"><link rel="manifest" href="./manifest.webmanifest">
+    <link rel="stylesheet" href="./laboratorio.css">
+    <script defer src="./vendor/planck-1.4.2.min.js"></script>
+    <script defer src="./programa-core.js"></script><script defer src="./physics-core.js"></script>
+    <script type="module" src="./laboratorio.js"></script>
+</head>
+<body>
+<main id="lobby">
+    <header><div><p class="marca">BaboRace</p><h1>Escolha seu labirinto</h1><p>Programe seu carrinho, jogue em grupo ou treine sozinho.</p></div>
+        <nav><a href="./admin.php">Administração</a><a href="./classico.html">Versão anterior</a><button id="instalar" hidden>Instalar aplicativo</button></nav></header>
+    <p id="rede_lobby" role="status">Conectando…</p>
+    <div id="labirintos" class="cartoes"></div>
+    <section id="partidas" hidden><h2 id="nome_labirinto"></h2><div class="acoes">
+        <button id="criar_partida">Criar partida em grupo</button><button id="treinar">Treinar sozinho</button>
+        <button id="biblioteca_lobby">Biblioteca de programas</button></div><p id="regra_partidas"></p><div id="lista_partidas" class="cartoes"></div></section>
+    <p id="status_offline">Abra um labirinto conectado para preparar seu treino offline.</p>
+</main>
+<main id="tela_jogo" hidden>
+    <header id="barra_superior">
+        <div id="comandos" tabindex="0" role="toolbar" aria-label="Comandos de programação"></div>
+        <div id="variaveis"><button id="criar_variavel">+ Variável</button><div id="chips" aria-label="Variáveis e valores de debug"></div></div>
+        <div id="acoes_jogo"><label><input id="som" type="checkbox"> Som ativado</label><button id="ajuda">Ajuda</button><button id="sair">Sair</button></div>
+    </header>
+    <section id="jogo" aria-label="Labirinto">
+        <div id="area_jogo" tabindex="0" aria-label="Tabuleiro do jogo"><div id="cena"></div></div>
+        <div id="rodape_jogo"><div id="controles_zoom" role="group" aria-label="Zoom do labirinto"><button id="zoom_menos" aria-label="Diminuir zoom">−</button><output id="nivel_zoom">100%</output><button id="zoom_mais" aria-label="Aumentar zoom">+</button><button id="zoom_reset">100%</button></div>
+        <div id="status_jogo"><output id="estado_partida" aria-live="polite"></output><output id="evento_jogo" aria-live="polite"></output><button id="voltar_grupo" hidden>Voltar ao grupo</button></div></div>
+    </section>
+    <aside id="painel_programa"><h1>Programação</h1><label class="titulo_programa">Nome do programa<input id="titulo_programa" maxlength="100" value="Meu programa"></label>
+        <div class="acoes"><button id="executar">Executar · Enter</button><button id="biblioteca_jogo">Biblioteca</button><button id="publicar">Gravar e publicar</button><button id="novo_programa">Novo</button></div>
+        <p id="status_gravacao" role="status"></p><button id="resolver_conflito" hidden>Salvar minha edição como outro rascunho</button><div id="programa" tabindex="0" aria-label="Programa do carrinho"></div>
+        <footer>Victor Pellegrini Mammana · CEMADEN<br>Desenhos: Babolina</footer>
+    </aside>
+</main>
+<dialog id="dialogo"><h2 id="dialogo_titulo"></h2><div id="dialogo_conteudo"></div><div id="dialogo_acoes" class="acoes"></div></dialog>
+<dialog id="biblioteca"><h2>Biblioteca de programas</h2><p id="biblioteca_labirinto"></p><p>Publicações são somente leitura. Carregar uma publicação cria seu próprio rascunho; publicar suas alterações gera outra versão.</p><div id="lista_programas"></div><div class="acoes"><button id="mais_programas">Mais programas</button><button id="fechar_biblioteca">Fechar</button></div></dialog>
+<div id="aviso" role="status" hidden></div>
+</body></html>

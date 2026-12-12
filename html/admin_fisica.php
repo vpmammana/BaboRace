@@ -64,6 +64,7 @@ function physics_fields(array $config, string $action): void { ?>
 admin_cabecalho('Física e objetos');
 ?>
 <p><a href="./admin.php">Configurações da câmera</a> · Administrador: <?=admin_html($user['email'])?></p>
+<p><a href="./admin_labirintos.php">Labirintos, objetos e partidas</a>. As novas partidas em grupo são sempre compartilhadas. A escolha de modo abaixo se aplica à versão anterior do jogo. Perfis alterados são incorporados aos novos labirintos quando publicados; labirintos já publicados preservam seus perfis.</p>
 <?php if ($message): ?><p role="<?=$error?'alert':'status'?>" class="mensagem"><?=admin_html($message)?></p><?php endif; ?>
 <p>A física compartilhada permite colisões entre objetos. Alterar modo, perfil ou associação interrompe programas em execução; objetos em locais ocupados são reposicionados perto dali.</p>
 <form method="post" id="form_fisica">

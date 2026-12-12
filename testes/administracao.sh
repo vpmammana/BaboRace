@@ -7,7 +7,7 @@ export BABORACE_TEST_ENV_FILE="runtime/${BABORACE_TEST_PROJECT}.env"
 export NODE_PATH="${NODE_PATH:-$PWD/runtime/browser/node_modules}"
 node -e "require('playwright')"
 npm ci --prefix server --ignore-scripts --no-audit --no-fund
-if (( $# == 0 )); then node --test testes/physics-unit.cjs; fi
+if (( $# == 0 )); then node --test testes/physics-unit.cjs testes/biblioteca-unit.cjs testes/partidas-unit.cjs; fi
 umask 077
 mkdir -p runtime
 python3 - <<'PY'
@@ -28,6 +28,11 @@ Path(os.environ['BABORACE_TEST_ENV_FILE']).write_text(
 PY
 compose=(docker compose --env-file "$BABORACE_TEST_ENV_FILE" -p "$BABORACE_TEST_PROJECT" -f compose.yaml -f testes/compose-admin.yaml)
 cleanup() {
+    local result=$?
+    if (( result )); then
+        "${compose[@]}" logs --no-color --tail 100 websocket > "runtime/${BABORACE_TEST_PROJECT}-websocket.log" 2>&1 || true
+        echo "Diagnóstico WebSocket: runtime/${BABORACE_TEST_PROJECT}-websocket.log" >&2
+    fi
     "${compose[@]}" down -v --remove-orphans
     python3 - <<'PY'
 import os
@@ -44,7 +49,7 @@ export BABORACE_TEST_PLAYER=babolina4
 if (( $# )); then
     for suite in "$@"; do
         case "$suite" in
-            administracao|faixa_comandos|editor|camera|zoom|smoke|enquadramento|carregamento|fisica_compartilhada|conectividade) ;;
+            administracao|faixa_comandos|editor|camera|zoom|smoke|enquadramento|carregamento|fisica_compartilhada|conectividade|biblioteca|labirintos-admin) ;;
             *) echo "Suíte desconhecida: $suite" >&2; exit 2 ;;
         esac
         node "testes/$suite.cjs"
@@ -57,3 +62,5 @@ for suite in faixa_comandos editor camera zoom smoke enquadramento carregamento;
 done
 node testes/fisica_compartilhada.cjs
 node testes/conectividade.cjs
+node testes/biblioteca.cjs
+node testes/labirintos-admin.cjs

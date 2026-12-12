@@ -1,6 +1,7 @@
 const assert=require('node:assert/strict');
 const {execFileSync}=require('node:child_process');
 const {chromium}=require('playwright');
+const {testLoop}=require('./loop.cjs');
 const project=process.env.BABORACE_TEST_PROJECT,env=process.env.BABORACE_TEST_ENV_FILE;
 assert.ok(/^baborace-admin-test-[a-z0-9-]+$/.test(project||'') && env,'Use an isolated test database.');
 const base='http://127.0.0.1:18106/baborace';
@@ -43,7 +44,8 @@ async function main() {
       root.indice_ponto_de_insercao=0; root.indice_ponto_de_blinking=1;
       for (const [tipo,valor] of commands) {
         window.insere_bloco(root,tipo);
-        root.instrucoes[root.indice_ponto_de_insercao-1].edit_box.value=String(valor);
+        const field=root.instrucoes[root.indice_ponto_de_insercao-1].edit_box;
+        if (field) field.value=String(valor);
       }
       window.bloco1.monta_executavel(root);
     },commands);
@@ -131,7 +133,10 @@ async function main() {
     assert.deepEqual(await a.evaluate(()=>controle.central.perfil_fisico),shape);
     console.log('PASS: live polygon profile assignment; swapping the image preserves collision geometry and mass.');
 
-    await program(a,[['delay',100],['Fx',1000]]);
+    await a.setViewportSize({width:1366,height:768}); await testLoop(a,'servidor');
+    await a.setViewportSize({width:390,height:844}); await testLoop(a,'servidor');
+
+    await program(a,[['loop'],['Fx',1000]]);
     await a.waitForFunction(()=>config.em_execucao);
     await a.evaluate(id=>conexao_socket.conn_websocket.send(JSON.stringify({tipo:'programa',id_u:String(id),blocos:[{id:0,tipo:'eval',valor:1}]})),idA);
     await a.getByRole('status').filter({hasText:'Comando não suportado'}).waitFor();
@@ -142,8 +147,11 @@ async function main() {
     assert.ok(Math.abs((await state(a,idA)).vx)<.01);
     console.log('PASS: reconnect reauthenticates, restores shared state and does not replay the interrupted program.');
 
+    await program(a,[['loop']]); await a.waitForFunction(()=>config.em_execucao);
     await mode('local');
+    assert.equal(await a.evaluate(()=>config.em_execucao),false,'Mode switching left a loop running.');
     assert.equal(await a.evaluate(()=>controle.central.perfil_fisico),null);
+    await testLoop(a,'local');
     await mode('servidor');
     await a.waitForFunction(()=>controle.fisica.estados.length>0);
     await a.setViewportSize({width:390,height:844}); await a.locator('#zoom_diminuir').click();

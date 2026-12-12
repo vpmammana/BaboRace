@@ -101,10 +101,22 @@ barra e o insere em **Inserir aqui**; pressionar S em seguida repete a mesma esc
 | A / D | Seleciona o comando anterior / seguinte na barra superior. |
 | S | Insere o comando selecionado no marcador atual. |
 | ↑ / ↓ | Move o marcador de inserção na Programação. |
-| → | Edita o valor do próximo bloco; no fim do contador de uma repetição, entra nela. |
+| → | Entra diretamente no loop. Nos outros blocos, edita o valor; no fim do contador de uma repetição, entra nela. |
 | ← | Sai da repetição para o bloco que a contém, quando o foco está no painel. |
-| Enter | Executa o programa; no modo compartilhado, outra pressão interrompe os próximos comandos. |
+| Enter | Executa o programa. Outra pressão interrompe um loop; no modo compartilhado, também interrompe programas finitos. |
 | Delete / Backspace | Apaga o bloco depois do marcador, quando o foco está fora de um campo. |
+
+O bloco **loop (sempre)** repete os comandos internos sem contador. Para usá-lo,
+clique nele na faixa superior, pressione **↑** para colocar o marcador antes do
+bloco e **→** para entrar. Insira os comandos que serão repetidos; **←**, com foco
+na Programação e fora dos campos numéricos, volta ao nível anterior. Ele também
+pode conter `repete`, ou estar dentro de outra repetição.
+
+**Enter** inicia e outra pressão interrompe o programa. Um loop alcançado não
+termina sozinho: comandos depois dele não são executados. Mesmo vazio, ele continua
+podendo ser interrompido. Editar ou apagar blocos durante a execução não altera o
+programa em andamento; as mudanças valem ao iniciar novamente. O loop funciona
+nos modos compartilhado e original deste branch experimental.
 
 Esses atalhos também são encaminhados ao editor quando o labirinto está com foco,
 sem provocar rolagem nativa do mapa. A/D/S atuam na seleção de comandos e as setas

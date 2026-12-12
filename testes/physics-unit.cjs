@@ -51,3 +51,45 @@ test('program clock advances in fixed simulation ticks; stop cancels future inst
   w.stop(1); advance(w,200); assert.ok(Math.abs(w.states()[0].vx)<=12.01);
   assert.equal(reports.at(-1).ativo,false);
 });
+
+test('loop repeats at the normal command cadence without growing its tape; stop remains immediate',()=>{
+  const blocks=[],w=new PhysicsWorld({pontos:[]},[actor(1,20,50)],(id,s)=>{if(s.bloco!==null)blocks.push(s.bloco);});
+  w.start(1,[{id:0,tipo:'delay',valor:1}, {id:1,tipo:'loop',blocos:[
+    {id:2,tipo:'repeticao',valor:2,blocos:[{id:3,tipo:'delay',valor:1}]}, {id:4,tipo:'delay',valor:1}
+  ]}, {id:5,tipo:'Fx',valor:1000}]);
+  const tape=w.actors.get(1).program.steps;
+  advance(w,18*301);
+  assert.deepEqual(blocks.slice(0,7),[0,3,3,4,3,3,4]);
+  assert.equal(blocks.filter(id=>id===4).length,100);
+  assert.equal(blocks.includes(5),false,'Execution escaped the infinite loop.');
+  assert.equal(w.actors.get(1).program.steps,tape);
+  assert.equal(tape.length,6);
+  assert.equal(w.states()[0].vx,0);
+  w.stop(1); advance(w,60); assert.equal(blocks.length,301);
+});
+
+test('empty and nested loops yield while other players keep executing',()=>{
+  for (const body of [[],[{id:1,tipo:'repeticao',valor:0,blocos:[]}],[{id:1,tipo:'loop',blocos:[]}]]) {
+    const w=new PhysicsWorld({pontos:[]},[actor(1,20,50),actor(2,60,50)]);
+    w.start(1,[{id:0,tipo:'loop',blocos:body}]);
+    w.start(2,[{id:2,tipo:'Fx',valor:1000}]);
+    advance(w,60);
+    assert.ok(w.actors.get(1).program);
+    assert.ok(w.states()[1].x>60,'An empty loop blocked another player.');
+    w.stop(1,true); assert.equal(w.actors.get(1).program,null);
+  }
+  const w=new PhysicsWorld({pontos:[]},[actor(1,20,50)]);
+  w.start(1,[{id:0,tipo:'repeticao',valor:2,blocos:[{id:1,tipo:'loop',blocos:[]}]}]);
+  advance(w,60); assert.ok(w.actors.get(1).program);
+  assert.equal(compileProgram([{id:0,tipo:'repeticao',valor:0,blocos:[{id:1,tipo:'loop',blocos:[]}]}]).length,0);
+});
+
+test('loop bodies keep validation and memory/depth limits; client jump instructions are rejected',()=>{
+  assert.throws(()=>compileProgram([{id:0,tipo:'loop'}]));
+  assert.throws(()=>compileProgram([{id:0,tipo:'loop',blocos:[{id:1,tipo:'Fx',valor:Infinity}]}]));
+  assert.throws(()=>compileProgram([{id:0,tipo:'volta_loop',valor:1,salto:1}]));
+  assert.throws(()=>compileProgram([{id:0,tipo:'loop',blocos:[{id:1,tipo:'repeticao',valor:100,blocos:[{id:2,tipo:'delay',valor:1000}]}]}]));
+  let nested=[];
+  for(let id=0;id<10;id++)nested=[{id,tipo:'loop',blocos:nested}];
+  assert.throws(()=>compileProgram(nested));
+});

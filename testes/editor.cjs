@@ -1,5 +1,6 @@
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
+const { testLoop } = require('./loop.cjs');
 const base = (process.env.BABORACE_TEST_URL || 'http://127.0.0.1:18096/baborace').replace(/\/$/, '');
 const nickname = process.env.BABORACE_TEST_PLAYER || 'babolina4';
 
@@ -134,6 +135,8 @@ async function main() {
       await page.waitForFunction(() => !window.config.em_execucao);
       assert.deepEqual(await camera(), beforeEnter);
       assert.equal(await page.evaluate(() => window.config.executavel.filter(item => item.funcao === 'espera').length), 2);
+
+      await testLoop(page, 'local');
 
       await page.locator('#zoom_aumentar').press('Space');
       assert.equal(await page.locator('#nivel_zoom').innerText(), '125%');

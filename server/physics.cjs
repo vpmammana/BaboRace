@@ -43,9 +43,14 @@ function compileProgram(nodes) {
     for (const node of list) {
       if (!node || typeof node !== 'object' || ++visited > 256 || !Number.isSafeInteger(node.id) || node.id < 0) throw new Error('Comando inválido.');
       const n = node.valor;
-      if (typeof n !== 'number' || !Number.isFinite(n)) throw new Error('Informe números válidos.');
+      if (node.tipo !== 'loop' && (typeof n !== 'number' || !Number.isFinite(n))) throw new Error('Informe números válidos.');
       let part, repeat = 1;
-      if (node.tipo === 'repeticao') {
+      if (node.tipo === 'loop') {
+        part = compile(node.blocos, depth + 1);
+        // Even an empty loop has a timed step, so it always yields and can stop.
+        if (!part.length) part.push({tipo:'delay',valor:1,id:node.id});
+        part.push({tipo:'volta_loop',salto:part.length,id:node.id});
+      } else if (node.tipo === 'repeticao') {
         if (!Number.isInteger(n) || n < 0 || n > 100) throw new Error('Repetições: de 0 a 100.');
         part = compile(node.blocos, depth + 1); repeat = n;
       } else {
@@ -58,7 +63,7 @@ function compileProgram(nodes) {
         }
         part = [{ tipo: node.tipo, valor: n, id: node.id }];
       }
-      if (steps.length + part.length * repeat > MAX_STEPS) throw new Error('Limite de 10000 ciclos por programa.');
+      if (steps.length + part.length * repeat > MAX_STEPS) throw new Error('Limite de 10000 instruções após expandir as repetições.');
       for (let i = 0; i < repeat; i++) steps.push(...part);
     }
     return steps;
@@ -134,12 +139,12 @@ class PhysicsWorld {
   start(id, nodes) {
     const a = this.actors.get(id); if (!a) throw new Error('Objeto não encontrado.');
     const steps = compileProgram(nodes);
-    a.run++; a.program = steps.length ? { steps, pc: 0, next: this.tick + COMMAND_TICKS } : null;
+    a.run++; a.program = steps.length ? { steps, pc: 0, continuous: steps.some(s => s.tipo === 'volta_loop'), next: this.tick + COMMAND_TICKS } : null;
     this.report(a, 'iniciado'); return steps.length;
   }
   report(a, reason, block = null) {
     this.onProgram(a.id, { tipo: 'programa_status', execucao: a.run, ativo: !!a.program,
-      pc: a.program?.pc ?? 0, total: a.program?.steps.length ?? 0, bloco: block, motivo: reason });
+      pc: a.program?.pc ?? 0, total: a.program?.steps.length ?? 0, continuo: a.program?.continuous ?? false, bloco: block, motivo: reason });
   }
   stop(id, halt = false) {
     const a = this.actors.get(id); if (!a) return;
@@ -152,7 +157,14 @@ class PhysicsWorld {
     for (const a of this.actors.values()) {
       const run = a.program;
       if (run && this.tick >= run.next) {
-        const cmd = run.steps[run.pc++], p = a.body.getPosition();
+        let cmd = run.steps[run.pc++];
+        // Compiler-generated jumps always lead to a timed instruction. A jump
+        // does not add a pause between iterations or expand the tape in memory.
+        if (cmd.tipo === 'volta_loop') {
+          run.pc -= cmd.salto + 1;
+          cmd = run.steps[run.pc++];
+        }
+        const p = a.body.getPosition();
         if (cmd.tipo === 'Fx' || cmd.tipo === 'Fy') {
           // Preserve approximately the existing impulse at 60 display FPS.
           a.body.applyLinearImpulse(pl.Vec2(cmd.tipo === 'Fx' ? cmd.valor*.006 : 0,cmd.tipo === 'Fy' ? cmd.valor*.006 : 0),a.body.getWorldCenter(),true);

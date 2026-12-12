@@ -65,6 +65,7 @@ constructor(elemento_pai, valor_parametro_de_tamanho, valor_parametro_de_largura
 	this.pc = 0;
 	this.reset = false;
 	this.em_execucao = false;
+	this.continuo = false;
 	this.movel = null;
 }
 set parametro_de_largura(valor){
@@ -298,7 +299,14 @@ constructor (configuracoes, bloco_superior, condicional, esquerda, topo, tipo, a
 			this.opacidade = 1.0; 
 		}
 		
-	if (tipo == "desvio"    ) 
+	if (tipo === "loop" || tipo === "loop_exemplo") {
+		this.nome = tipo === "loop" ? "loop <i>(sempre)</i>" : "<span class='exemplo'>loop <i>(sempre)</i></span>";
+		this.background_tipo = this.configuracoes.backgroundcolor_repeticao;
+		this.color_tipo = this.configuracoes.color_repeticao;
+		this.opacidade = 1.0;
+	}
+
+	if (tipo == "desvio"    )
 		{
 			this.nome = "se";
 			this.background_tipo = this.configuracoes.backgroundcolor_desvio;
@@ -412,7 +420,7 @@ constructor (configuracoes, bloco_superior, condicional, esquerda, topo, tipo, a
 }
 
 mostra(baixo){
-	if (["freio_exemplo","delay_exemplo","va_para_x_exemplo","va_para_y_exemplo","Fy_exemplo","Fx_exemplo","repeticao_exemplo","desvio_exemplo"].includes(this.tipo)) {
+	if (["freio_exemplo","delay_exemplo","va_para_x_exemplo","va_para_y_exemplo","Fy_exemplo","Fx_exemplo","repeticao_exemplo","loop_exemplo","desvio_exemplo"].includes(this.tipo)) {
 	this.elemento_pai.appendChild(this.face);
 } else {
 	if (this.tipo == "principal") {
@@ -452,7 +460,7 @@ insere_instrucao(objeto){
 	limpa_todos_blink(this.configuracoes);
 	this.indice_ponto_de_insercao++;
 	this.indice_ponto_de_blinking = this.indice_ponto_de_insercao + 1;
-	if(this.indice_ponto_de_blinking <= this.instrucoes.length - 1 && ["freio", "delay", "va_para_x", "va_para_y", "Fy", "Fx", "repeticao", "desvio", "principal"].includes(this.instrucoes[this.indice_ponto_de_blinking].tipo)) {this.instrucoes[this.indice_ponto_de_blinking].inicia_blink(); }
+	if(this.indice_ponto_de_blinking <= this.instrucoes.length - 1 && ["freio", "delay", "va_para_x", "va_para_y", "Fy", "Fx", "repeticao", "loop", "desvio", "principal"].includes(this.instrucoes[this.indice_ponto_de_blinking].tipo)) {this.instrucoes[this.indice_ponto_de_blinking].inicia_blink(); }
 //	this.indice_ponto_de_insercao++;
 }
 
@@ -465,6 +473,7 @@ if (objetonics.tipo === 'principal' && this.configuracoes.movel.controle.fisica?
 let i;
 let j;
 let repeticoes = 1;
+const inicio_loop = objetonics.configuracoes.executavel.length;
 if (objetonics.tipo == "principal") {
     const invalido = [...objetonics.face.querySelectorAll('input.entrada')].find(input => input.value.trim() === '' || !Number.isFinite(Number(input.value)));
     if (invalido) {
@@ -489,12 +498,17 @@ else {
 		if (["Fx", "Fy", "va_para_x", "va_para_y", "freio", "delay"].includes(instrucao.tipo)){ //delay precisa vir aqui?
 		objetonics.configuracoes.executavel.push(instrucao.funcao_parametro);
 		}
-		if([ "repeticao", "principal", "delay"].includes(instrucao.tipo)) {
+		if([ "repeticao", "loop", "principal", "delay"].includes(instrucao.tipo)) {
 		
 			instrucao.monta_executavel(instrucao);
 		}
 	}
 }
+}
+if (objetonics.tipo === 'loop') {
+    const code = objetonics.configuracoes.executavel;
+    if (code.length === inicio_loop) code.push({funcao:'nope',id:objetonics.face});
+    code.push({funcao:'volta_loop',salto:code.length-inicio_loop,id:objetonics.face});
 }
 console.log(objetonics.configuracoes.executavel);
 
@@ -504,18 +518,30 @@ if (this.configuracoes.intervalo_execucao) clearInterval(this.configuracoes.inte
 this.configuracoes.pc = 0;
 this.configuracoes.reset = false;
 this.configuracoes.em_execucao = true;
+this.configuracoes.continuo = this.configuracoes.executavel.some(instruction => instruction.funcao === 'volta_loop');
+if (this.configuracoes.continuo) {
+    // Keep running loops independent of edits/removals in the editor, as on the server.
+    this.configuracoes.executavel = this.configuracoes.executavel.map(instruction => ({...instruction,
+        valor:Number(document.getElementById(instruction.parametro)?.value)}));
+}
 let that=this;
 let executa = this.configuracoes.intervalo_execucao = setInterval (
 function () {
 that.configuracoes.em_execucao = true;
 if (that.configuracoes.reset) { that.configuracoes.reset = false;   clearInterval(executa); that.configuracoes.em_execucao = false; return;}
 	let instrucao = that.configuracoes.executavel[that.configuracoes.pc];
+	if (instrucao.funcao === 'volta_loop') {
+		that.configuracoes.pc -= instrucao.salto;
+		instrucao = that.configuracoes.executavel[that.configuracoes.pc];
+	}
 	let carro =  that.configuracoes.movel;
-	if (instrucao.funcao == "freio") {carro.freio = parseFloat(document.getElementById(instrucao.parametro).value);}; 	
-	if (instrucao.funcao == "Fx") { carro.Fx =  parseFloat(document.getElementById(instrucao.parametro).value);}
-	if (instrucao.funcao == "Fy") { carro.Fy =  parseFloat(document.getElementById(instrucao.parametro).value);}
-	if (instrucao.funcao == "va_para_x") { carro.guarda_vx=0; carro.guarda_vy=0; carro.posicao_percentual_x =   parseInt(document.getElementById(instrucao.parametro).value);}
-	if (instrucao.funcao == "va_para_y") { carro.guarda_vx=0; carro.guarda_vy=0;carro.posicao_percentual_y =  parseInt(document.getElementById(instrucao.parametro).value);}
+	const valor = that.configuracoes.continuo ? instrucao.valor : Number(document.getElementById(instrucao.parametro)?.value);
+	if (that.configuracoes.continuo) carro.inatividade = Date.now();
+	if (instrucao.funcao == "freio") {carro.freio = valor;};
+	if (instrucao.funcao == "Fx") { carro.Fx = valor;}
+	if (instrucao.funcao == "Fy") { carro.Fy = valor;}
+	if (instrucao.funcao == "va_para_x") { carro.guarda_vx=0; carro.guarda_vy=0; carro.posicao_percentual_x = Math.trunc(valor);}
+	if (instrucao.funcao == "va_para_y") { carro.guarda_vx=0; carro.guarda_vy=0;carro.posicao_percentual_y = Math.trunc(valor);}
 	if (instrucao.funcao == "va_para_x" || instrucao.funcao == "va_para_y") {carro.controle.socket.msg_posicao(carro.usuario, carro.id_usuario, carro.id_fantasia, carro.posicao_percentual_x,carro.posicao_percentual_y);}
    	console.log("PC "+that.configuracoes.pc);	
 	let itz = instrucao.id.style.border; 
@@ -565,6 +591,7 @@ retorna_face(){
 	div.style.pai = this;
 	div.style.visibility = "visible";
 	//this.elemento_pai.appendChild(div);
+	if (this.tipo === 'loop') div.title = 'Repete sempre. Seta à direita entra no bloco; Enter interrompe a execução.';
 	div.id = "bloco_" + this.conta_id;
 	div.style.opacity=this.opacidade; // nao adianta mudar esta opacidade se o div_pai estiver com este parametro definido, porque herda do pai
 	div.style.whiteSpace = 'nowrap'
@@ -582,12 +609,12 @@ retorna_face(){
 		div.style.height = Math.round(this.elemento_pai.clientHeight * this.configuracoes.fator_reducao) +"px" ;
 		//alert(this.elemento_pai.style.width);
 	}
-	if (["delay","va_para_x","va_para_y","Fy","Fx","repeticao","desvio", "freio"].includes(this.tipo)) {
+	if (["delay","va_para_x","va_para_y","Fy","Fx","repeticao","loop","desvio", "freio"].includes(this.tipo)) {
 	div.style.width  = parseInt(this.elemento_pai.face.style.width.replace("px",""))  * this.configuracoes.fator_reducao +"px" ;
 	div.style.height = parseInt(this.elemento_pai.face.style.height.replace("px","")) * this.configuracoes.fator_reducao +"px" ;
 	}
 
-	if (["delay_exemplo","va_para_x_exemplo","va_para_y_exemplo","Fy_exemplo","Fx_exemplo","repeticao_exemplo","desvio_exemplo", "freio_exemplo"].includes(this.tipo)) {
+	if (["delay_exemplo","va_para_x_exemplo","va_para_y_exemplo","Fy_exemplo","Fx_exemplo","repeticao_exemplo","loop_exemplo","desvio_exemplo", "freio_exemplo"].includes(this.tipo)) {
 		div.style.width = this.configuracoes.largura + "px"; 
 		div.style.height = this.configuracoes.altura + "px";
 	}
@@ -610,9 +637,9 @@ retorna_face(){
 	div.style.titulo = div_nome;
 	let that=this;
 
-	if (["delay","va_para_x","va_para_y","Fy","Fx","repeticao","desvio", "freio"].includes(this.tipo)) {
+	if (["delay","va_para_x","va_para_y","Fy","Fx","repeticao","loop","desvio", "freio"].includes(this.tipo)) {
         this.edit_box = div_nome.querySelector('input.entrada');
-        this.edit_box.addEventListener("focus", function () {
+		this.edit_box?.addEventListener("focus", function () {
             that.edit_box.select();
         });
     }
@@ -624,6 +651,7 @@ inicia_blink(){
 
 
 	let that = this;
+	const alvo = this.edit_box || this.face.style.titulo;
 	this.conta_blink = 0;
 	this.blink = setInterval ( function () 
 		{
@@ -632,11 +660,11 @@ inicia_blink(){
 					//that.edit_box.focus(); vou deixar aqui porque pode ser util para criar alguma forma de interacao que varia no tempo (numero de blinks)
 				}
 			that.conta_blink++;
-			if (that.edit_box.style.backgroundColor== that.background_tipo) {
-				that.edit_box.style.backgroundColor = that.configuracoes.backgroundcolor_blink;
+			if (alvo.style.backgroundColor== that.background_tipo) {
+				alvo.style.backgroundColor = that.configuracoes.backgroundcolor_blink;
 			}
 			else {
-				that.edit_box.style.backgroundColor = that.background_tipo;
+				alvo.style.backgroundColor = that.background_tipo;
 			}
 			//console.log(that.configuracoes.delta_t_blink);
 		}  , that.configuracoes.delta_t_blink);
@@ -644,7 +672,7 @@ inicia_blink(){
 
 fim_blink(){
 	clearInterval(this.blink);
-	if (this.edit_box == null) {return;}
+	if (this.edit_box == null) {this.face.style.titulo.style.backgroundColor = this.configuracoes.background_nome; return;}
 //	document.body.focus();
 	this.edit_box.style.backgroundColor = this.background_tipo;
 } // fim fim_blink()

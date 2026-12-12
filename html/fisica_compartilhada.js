@@ -59,7 +59,7 @@ export class FisicaCompartilhada {
                 }
             }
             const label=msg.motivo==='destino_ocupado'?'Destino ocupado; programa interrompido.'
-                : msg.ativo?`Executando no servidor · ${msg.pc}/${msg.total}`
+                : msg.ativo?(msg.continuo?'Executando no servidor · loop':`Executando no servidor · ${msg.pc}/${msg.total}`)
                     : msg.motivo==='concluido'?'Programa concluído':'Física compartilhada · conectado';
             this.mensagem(label); return true;
         }
@@ -102,6 +102,7 @@ export class FisicaCompartilhada {
             if (depth>8) throw new Error('Use no máximo 8 níveis de repetição.');
             return node.instrucoes.filter(b=>b.tipo!=='insercao').map(b=>{
                 if (++count>256) throw new Error('Use no máximo 256 blocos.');
+                if (b.tipo==='loop') return {tipo:'loop',id:b.conta_id,blocos:visit(b,depth+1)};
                 const field=b.edit_box;
                 if (!field || field.value.trim()==='' || !Number.isFinite(Number(field.value))) throw new Error('Informe um número válido nos comandos.');
                 const command={tipo:b.tipo,valor:Number(field.value),id:b.conta_id};

@@ -5,7 +5,36 @@
 O branch `codex/fisica-compartilhada` está no worktree `/srv/baborace-fisica`.
 Partiu de `ac0bb748436c2ad6215b3573a72fe3dc9e250dd9`, marcado por
 `rollback/antes-fisica-compartilhada-20261212`. A entrega usa a tag
-`entrega/fisica-compartilhada-20261212`.
+`entrega/fisica-compartilhada-20261212` (commit `4c37576`). A atualização do bloco
+loop usa `entrega/loop-20261212`; o ponto de retorno desta atualização é
+`rollback/antes-loop-20261212`, também em `4c37576`.
+
+## Atualização: loop sem contador
+
+**loop (sempre)** aparece junto de repete na faixa superior e aceita comandos
+internos, sem campo numérico. Com o marcador antes do loop, seta à direita entra
+diretamente; seta à esquerda sai para o nível anterior. Clique e A/D/S inserem o
+bloco como os demais. Enter inicia ou interrompe; segurar Enter não provoca
+reinícios. A ajuda do jogo e o README descrevem o uso.
+
+No servidor, o compilador gera uma volta relativa para o início do corpo, em vez
+de expandir repetições ilimitadas. Mantém 256 blocos, 8 níveis e 10000 instruções
+compiladas como limites de tamanho, mas não limita quantas voltas um loop executa.
+A volta não acrescenta uma pausa aos ciclos de 300 ms. Loop vazio ou contendo
+somente repetições de zero vezes recebe uma espera, permitindo interrupção e
+avanço da física e dos outros jogadores. Saltos internos não são comandos aceitos
+pela API. O status do programa sinaliza execução contínua, sem total finito.
+
+O modo original do ambiente experimental também executa loops, com memória
+constante. Programas com loop guardam os valores ao iniciar; editar/apagar os
+blocos não altera a execução atual. Enter cancela sem reiniciar automaticamente.
+Um loop alcançado não deixa executar comandos seguintes. Sair, desconectar no
+modo compartilhado ou mudar a configuração física interrompe o programa.
+
+Não há mudança de DDL. A atualização exige reconstruir somente o serviço
+WebSocket experimental e recarregar as páginas. A reversão da tag
+`entrega/loop-20261212`, seguida da mesma reconstrução, remove apenas esse comando.
+O checkout antigo em `/srv/baborace` continua sem o loop.
 
 O checkout original `/srv/baborace` continua no branch
 `codex/espacamento-faixa-comandos`, no mesmo commit `ac0bb74`. O projeto Compose
@@ -41,8 +70,9 @@ O ambiente está iniciado com banco próprio, senhas novas em `.env` (600) e SMT
 montado de `/etc/msmtprc` somente para leitura. Não foram enviados e-mails reais
 nos testes. O SMTP e os administradores do orch3 não foram alterados.
 
-**A rota pública ainda precisa ser habilitada.** O agente não tem sudo sem senha.
-O script já preparado deve ser executado pelo operador:
+**A rota pública já está habilitada**, verificada nesta atualização pela resposta
+200 no Apache do host. Para reinstalar a publicação, o script deve ser executado
+pelo operador (o agente não tem sudo sem senha):
 
 ```bash
 sudo bash /srv/baborace-fisica/deploy/publish-apache.sh
@@ -86,7 +116,8 @@ Não publicar credenciais, `.env`, tokens, configuração SMTP ou arquivos de ru
   posicionamento X/Y, freio, espera e repetições, a cada 300 ms. Valores ficam
   congelados ao iniciar; editar o programa afeta a próxima execução. O condicional
   `se` continua sem implementação. Há limites de 256 blocos, 8 níveis, 100
-  repetições por bloco, 1000 ciclos de espera e 10000 ciclos expandidos.
+  repetições por bloco, 1000 ciclos de espera e 10000 instruções compiladas.
+  O bloco `loop` repete indefinidamente até interromper o programa.
 - Fx/Fy são impulsos calibrados aproximadamente para o comportamento anterior a
   60 FPS. Velocidade limitada a 30 unidades/s. Freio acrescenta amortecimento por
   um ciclo. Interromper programa cancela instruções futuras e mantém a inércia.
@@ -149,8 +180,9 @@ com `sudo apache2ctl configtest` e executar `sudo systemctl reload apache2`.
 passou, usando projeto e banco descartáveis `baborace-admin-test-*`, com captura
 SMTP. Removeu somente os containers e o volume de testes ao terminar.
 
-- Seis testes do motor: colisão entre massas iguais, corpos rápidos, paredes,
-  teleportes, círculo/polígono, validação e relógio fixo dos programas.
+- Nove testes do motor: colisão entre massas iguais, corpos rápidos, paredes,
+  teleportes, círculo/polígono, validação, relógio fixo, repetição contínua em
+  memória constante, loops vazios/aninhados e limites do compilador.
 - Administração: instalação vazia, atualização de DDL, reexecução, CSRF, conflitos
   de revisão, e-mail capturado, tokens expirados/usados, revogação, limites,
   falha de SMTP, câmera ao vivo e recuperação de notificações.
@@ -161,12 +193,18 @@ SMTP. Removeu somente os containers e o volume de testes ao terminar.
   programas inválidos são rejeitados; perfil poligonal muda ao vivo e é independente
   da imagem; reconexão não repete comandos; modo Original e retorno ao compartilhado
   funcionam sem recarga; zoom móvel preservado.
+- `testes/loop.cjs`, usado pelas suítes de editor e física: bloco sem contador,
+  repete dentro do loop, navegação/seleção/inserção por teclado e mouse, edição
+  durante execução, loop vazio e interrupção por Enter nos dois modos. Inclui
+  segurar Enter, desconectar/reconectar e trocar o modo com loop ativo.
 - Proxy experimental: redirect, cookies do jogo e da administração, login de jogador,
   WebSocket e bloqueio da rota interna, com `testes/proxy_fisica.cjs` num Apache
   temporário que carrega a configuração versionada. Não enviou e-mail real.
 
 Evidências locais: `runtime/suite-fisica-completa.log`, `runtime/proxy-fisica.log`,
 `runtime/fisica-compartilhada-desktop.png` e `runtime/fisica-compartilhada-mobile.png`.
+Para a atualização do loop: `runtime/suite-loop.log` e a verificação final
+direcionada em `runtime/loop-integracao-final.log`.
 
 ## Limites desta experiência
 

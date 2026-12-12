@@ -86,7 +86,7 @@ input[type="text"] { font-size: 1em; line-height: 1em; padding: 0; border: 1px s
         <img id="seta" src="../php/imagens/seta_boa.png" alt="Comando selecionado">
     </div>
     <div id="acoes">
-        <input id="help" type="button" value="Ajuda" onclick="alert('Clique num comando para selecioná-lo e inseri-lo em Inserir aqui. A e D selecionam comandos; S insere. Espaço alterna o foco entre Comandos e Programação. As setas movem o ponto de inserção; seta à direita edita o bloco e seta à esquerda sai dele. Nos campos, esquerda e direita movem o cursor; à direita no fim do número entra na repetição. Delete apaga o comando seguinte. Enter executa o programa. Esses atalhos também funcionam com o labirinto em foco, sem rolar o mapa. Use a rodinha ou as barras de rolagem para explorar o tabuleiro. Os botões + e − ajustam apenas o zoom do labirinto; 100% restaura o tamanho original. Cada jogador tem seu próprio zoom. O comando se ainda não está disponível.')">
+        <input id="help" type="button" value="Ajuda" onclick="alert('Clique num comando para selecioná-lo e inseri-lo em Inserir aqui. A e D selecionam comandos; S insere. Espaço alterna o foco entre Comandos e Programação. As setas movem o ponto de inserção; seta à direita edita o bloco e seta à esquerda sai dele. Nos campos, esquerda e direita movem o cursor; à direita no fim do número entra na repetição. O bloco loop repete sempre, sem contador; seta à direita entra nele. Comandos depois do loop não são alcançados. Delete apaga o comando seguinte. Enter executa o programa e interrompe um loop em execução. Esses atalhos também funcionam com o labirinto em foco, sem rolar o mapa. Use a rodinha ou as barras de rolagem para explorar o tabuleiro. Os botões + e − ajustam apenas o zoom do labirinto; 100% restaura o tamanho original. Cada jogador tem seu próprio zoom. O comando se ainda não está disponível.')">
         <input id="sair" type="button" value="Sair" onclick="window.usuarios.logout(); window.open(url_retorna, '_self')">
     </div>
 </div>
@@ -268,7 +268,7 @@ if (correcao_y< programa.scrollTop) {
 
 function entra_no_bloco (){
 let pai =  programa.style.ponto_de_insercao.elemento_pai;
-	if (["desvio", "principal", "repeticao"].includes(pai.instrucoes[pai.indice_ponto_de_blinking]?.tipo)) {
+	if (["desvio", "principal", "repeticao", "loop"].includes(pai.instrucoes[pai.indice_ponto_de_blinking]?.tipo)) {
 		programa.style.ponto_de_insercao = pai.instrucoes[pai.indice_ponto_de_blinking].ativa_ponto_de_insercao(0); // coloca no comeco
 		let removed2 = pai.instrucoes.splice(pai.indice_ponto_de_insercao,1); 
 					//console.log("direita");
@@ -333,10 +333,16 @@ if (['a', 'd', 's'].includes(tecla)) {
 habilita_programa(programa, comandos);
 let pai = programa.style.ponto_de_insercao.elemento_pai;
  
-if (tecla === 'Enter') { limpa_todos_blink(window.config);
+if (tecla === 'Enter') {
+             if (e.repeat) return;
+             limpa_todos_blink(window.config);
              if (window.controle.fisica?.ativa) {
                  if (window.config.em_execucao) window.controle.fisica.para();
                  else window.controle.fisica.executa(programa.style.principal);
+                 return;
+             }
+             if (window.config.em_execucao && window.config.continuo) {
+                 window.config.reset = true;
                  return;
              }
 			 if (window.config.em_execucao) 
@@ -354,6 +360,7 @@ if (tecla === 'Enter') { limpa_todos_blink(window.config);
 if (tecla === 'Delete' || tecla === 'Backspace') { // Backspace also deletes a block outside a value field.
 	if (pai.indice_ponto_de_blinking <= pai.instrucoes.length - 1 && pai.indice_ponto_de_blinking >0)
 	{
+		limpa_todos_blink(window.config);
 		let removed3 = pai.instrucoes.splice(pai.indice_ponto_de_blinking,1);
 		removed3[0].face.remove();
 		removed3[0]={};
@@ -372,6 +379,11 @@ if (tecla === 'ArrowUp') { if (pai.indice_ponto_de_insercao>0) { swap(pai.instru
 if (tecla === 'ArrowDown') { if (pai.indice_ponto_de_insercao< pai.instrucoes.length - 1) { swap(pai.instrucoes,pai.indice_ponto_de_insercao, pai.indice_ponto_de_insercao + 1);  pai.indice_ponto_de_insercao++; } }
 if (tecla === 'ArrowRight') { if (pai.indice_ponto_de_blinking <= pai.instrucoes.length - 1 && pai.indice_ponto_de_blinking >0)
 				{ 
+					if (pai.instrucoes[pai.indice_ponto_de_blinking].tipo === 'loop') {
+						entra_no_bloco();
+						scroll_programa(programa);
+						return;
+					}
 					if (e.target.className != "entrada") {
 						pai.instrucoes[pai.indice_ponto_de_blinking].edit_box.focus();
 						pai.instrucoes[pai.indice_ponto_de_blinking].edit_box.selectionStart = 0;
@@ -408,7 +420,7 @@ pai.indice_ponto_de_blinking = pai.indice_ponto_de_insercao + 1;
 
 limpa_todos_blink(window.config);
 if (pai.indice_ponto_de_blinking <= pai.instrucoes.length - 1) { 
-		if (["freio", "delay", "va_para_x", "va_para_y", "Fy", "Fx", "repeticao", "desvio", "principal"].includes(pai.instrucoes[pai.indice_ponto_de_blinking].tipo) ) {
+		if (["freio", "delay", "va_para_x", "va_para_y", "Fy", "Fx", "repeticao", "loop", "desvio", "principal"].includes(pai.instrucoes[pai.indice_ponto_de_blinking].tipo) ) {
 				pai.instrucoes[pai.indice_ponto_de_blinking].inicia_blink();
 		}
 }
@@ -581,6 +593,12 @@ window.bloco_repete = new bloco(config_comandos, null, null, config_comandos.esq
 bloco_repete.mostra();
 window.config_comandos.largura = ajusta_tamanho_do_exemplo(comandos, window.bloco_repete.face, window.config_comandos.borderradius);
 window.config_comandos.lista_de_exemplos.push(window.bloco_repete);
+
+window.config_comandos.esquerda += window.config_comandos.largura + espacamento;
+window.bloco_loop = new bloco(config_comandos, null, null, config_comandos.esquerda, config_comandos.topo, "loop_exemplo", config_comandos.altura, config_comandos.largura, config_comandos.elemento_pai);
+bloco_loop.mostra();
+window.config_comandos.largura = ajusta_tamanho_do_exemplo(comandos, window.bloco_loop.face, window.config_comandos.borderradius);
+window.config_comandos.lista_de_exemplos.push(window.bloco_loop);
 
 
 window.config_comandos.esquerda = window.config_comandos.esquerda + window.config_comandos.largura + espacamento;

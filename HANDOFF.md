@@ -1,4 +1,4 @@
-# Handoff — BaboRace, 11 de dezembro de 2026
+# Handoff — BaboRace, 12 de dezembro de 2026
 
 ## Objetivo e entrega atual
 
@@ -9,13 +9,18 @@ fica em https://host.simserv.com.br/baborace/html/admin.php. Somente
 O usuário pediu zoom local e, depois, dois comportamentos de câmera e prioridade
 entre mostrar o máximo do mapa e manter o carrinho no centro. Pediu também que os
 flags fossem administráveis, com acesso exclusivo de administradores, login por
-link de e-mail semelhante ao orch3 e DDL que permita instalar do zero.
+link de e-mail semelhante ao orch3 e DDL que permita instalar do zero. Em 12/12,
+pediu aplicação imediata das configurações pelo WebSocket e um terceiro
+enquadramento que centralize cada eixo somente quando o labirinto couber inteiro.
 
 A entrega adiciona:
 
 - Movimento `acompanhar` ou `margem`, com percentuais horizontal e vertical.
-- Prioridade `labirinto` (preso às bordas) ou `carrinho` (sempre no centro, prevalece
-  sobre o modo por margem). Mapas menores ficam alinhados à esquerda e ao topo.
+- Prioridade `labirinto` (preso às bordas), `carrinho` (sempre no centro, prevalece
+  sobre o modo por margem) ou `adaptativo` (centraliza o mapa por eixo quando cabe).
+  O modo labirinto continua alinhando mapas menores à esquerda e ao topo.
+- Configurações transmitidas às telas conectadas por WebSocket após salvar no
+  painel, preservando zoom, posições e programa de cada jogador.
 - Painel administrativo, autenticação por e-mail e autorização conferida no
   servidor a cada solicitação. Selecionar um carrinho não concede privilégios.
 - Migrações automáticas, versionadas e aditivas; instalação e atualização usam o
@@ -24,7 +29,9 @@ A entrega adiciona:
 
 O padrão é `acompanhar` + `labirinto`, com margens armazenadas em 10%/10%.
 As margens são percentuais da área visível do jogo, descontando os painéis.
-Salvar no painel grava no banco; recarregar cada jogo aplica os valores.
+Salvar no painel grava no banco e aplica a mudança automaticamente nos jogos
+conectados. Páginas da versão anterior precisam de uma recarga inicial para receber
+o código novo; as mudanças seguintes pelo painel não exigem recarga.
 Zoom e posição da câmera continuam locais, seguindo somente o carrinho daquela
 tela. Escala visual de 25% a 200%, sem alterar física ou colisões.
 
@@ -38,7 +45,9 @@ O `main` permanece em `bddbb50fbc6297abc0c88fac7d1cc7a43a44ac2b`, sem merge.
 | Ambiente e enquadramento inicial | `codex/ambiente-teste-e-enquadramento`, commit `9fa4d447aae0628604e51e617b01676282d771c7` |
 | Zoom local | `codex/zoom-local-do-labirinto`, commit `e28374802e1a9375cf9be684cfe234f6a1cc3572`, tag `entrega/zoom-local-20261211` |
 | Câmera e administração | `codex/modos-camera-configuracao`, tag `entrega/camera-administracao-20261211` |
-| Retorno anterior à entrega atual | `rollback/antes-modos-camera-20261211` → `e283748` |
+| Câmera em tempo real e por eixo | `codex/camera-tempo-real-e-eixos`, tag `entrega/camera-tempo-real-eixos-20261212` |
+| Retorno anterior à entrega atual | `rollback/antes-camera-tempo-real-20261212` → `912deec` |
+| Retorno anterior à administração | `rollback/antes-modos-camera-20261211` → `e283748` |
 | Retorno anterior ao zoom | `rollback/antes-zoom-20261211` → `9fa4d44` |
 
 Para desfazer somente a entrega atual:
@@ -51,7 +60,10 @@ bash deploy/revert-camera-admin.sh
 O script guarda temporariamente os ajustes locais de Compose/seed, faz o revert,
 reaplica os ajustes e reconstrói os serviços. Recusa outros trabalhos pendentes.
 `--sem-reiniciar` executa somente a parte Git, para conferência em clone isolado.
-As tabelas adicionais permanecem preservadas no banco, sem uso na versão antiga.
+As tabelas adicionais e migrações permanecem preservadas no banco. Se a prioridade
+for `adaptativo`, o script a converte para `labirinto`, conservando movimento e
+margens. A interface anterior volta a oferecer dois enquadramentos, com aplicação
+mediante recarga. Outros valores salvos e os dados de administração são mantidos.
 A reconstrução é necessária para restaurar também as imagens Docker. Recarregue
 os jogos; reiniciar o WebSocket encerra as conexões e libera os carrinhos.
 O botão 100% restaura apenas a escala. O botão Restaurar padrão no painel só
@@ -61,7 +73,8 @@ Havia alterações locais anteriores: `container_name: baborace-publico-web` em
 `compose.yaml`, nomes abreviados de Victor/Victoria em `deploy/seed.sql` e o arquivo
 `compose.yaml.bak-20261028-171453`. Elas continuam preservadas e fora do commit.
 As cópias anteriores, o diff preexistente e o backup do banco estão em
-`runtime/antes-modos-camera-20261211/`; arquivos com segredos têm permissão 600.
+`runtime/antes-camera-tempo-real-20261212/`; os backups anteriores continuam em
+`runtime/antes-modos-camera-20261211/`. Arquivos com segredos têm permissão 600.
 Não versionar `.env`, configuração SMTP, backups ou tokens.
 
 ## Infraestrutura
@@ -92,6 +105,21 @@ O orch3 em `/var/www/html/orch3` foi consultado para entender o fluxo de login;
 não foi alterado. Credenciais e outros administradores do orch3 não foram
 copiados para o repositório nem adicionados ao BaboRace.
 
+`BABORACE_CONFIG_NOTIFY_TOKEN` é gerado pelo prepare e compartilhado somente pelos
+serviços web e websocket. Após confirmar a transação, o PHP envia um POST interno
+a `http://websocket:9980/internal/camera` com essa chave. A rota valida a chave e
+lê o estado do banco; não aceita configuração enviada por jogadores. Ela não está
+publicada no proxy. Em falta do aviso, o Node confere a revisão a cada cinco
+segundos enquanto houver jogadores conectados e transmite alterações pelo socket.
+Novas conexões recebem a revisão atual. Não há polling por navegador.
+
+O cliente aplica somente revisões maiores que a última recebida. Isso evita que
+a resposta HTTP inicial atrasada, uma repetição ou mensagem antiga desfaça uma
+mudança. O receptor trata a configuração mesmo enquanto as fantasias carregam.
+Mudar a configuração não muda o zoom nem a simulação. As novas margens visuais de
+`adaptativo` são simétricas somente no eixo em que o mapa escalado cabe; onde não
+cabe, a câmera continua limitada às bordas e obedece ao movimento selecionado.
+
 ```bash
 docker compose ps
 docker compose logs --tail 50 web websocket
@@ -120,11 +148,13 @@ são limitados por e-mail e IP, com resposta genérica para e-mails desconhecido
 As gravações usam CSRF e revisão para evitar sobrescrever uma edição concorrente.
 
 DDL base: `deploy/seed.sql`, aplicado pelo MariaDB somente no volume vazio.
-DDL adicional: `sql/migrations/001_admin_camera.sql`, aplicado por `php/migrar.php`.
+DDL adicional: `sql/migrations/001_admin_camera.sql` e
+`002_camera_adaptativa.sql`, aplicados por `php/migrar.php`.
 O migrador usa lock e registra versão/checksum em `schema_migrations`. A migração
 cria `admin_usuarios`, `admin_magic_tokens`, `admin_limites`, `admin_eventos` e
 `configuracoes_camera`. Reaplicar não sobrescreve os valores existentes.
-Para próximas mudanças, crie uma nova migração; não edite a 001 já instalada.
+A 002 amplia o enum de prioridade sem modificar a configuração existente.
+Para próximas mudanças, crie uma nova migração; não edite arquivos já instalados.
 
 ## Arquivos para continuidade
 
@@ -136,7 +166,7 @@ Para próximas mudanças, crie uma nova migração; não edite a 001 já instala
 | `html/configuracoes.php`, `php/configuracao.php` | Leitura pública dos flags e validação no servidor |
 | `php/migrar.php`, `sql/migrations/` | Instalação e atualização do esquema |
 | `compose.yaml`, `deploy/` | Containers, SMTP e preparação |
-| `server/websocket.cjs` | Sincronização dos jogadores; origem autorizada inclui BABORACE_PUBLIC_URL |
+| `server/websocket.cjs`, `html/websocketa.js` | Sincronização de jogadores e revisão da configuração; avisos internos autenticados |
 
 O backoffice legado em `php/autophp/` não tem autenticação adequada, não está
 publicado e não deve ser exposto. O novo painel cobre as configurações da câmera.
@@ -150,6 +180,19 @@ o bloqueio de gravações anônimas e a ausência de acesso HTTP aos arquivos pr
 Os três serviços ficaram saudáveis, a migração foi reaplicada sem alterações e
 o banco público contém somente o administrador autorizado e os seis carrinhos.
 Sintaxe PHP/JavaScript/shell, `git diff --check` e `npm audit` passaram.
+
+Em 12/12/2026, as suítes completas passaram novamente, incluindo instalação do
+zero com duas migrações e atualização do esquema anterior preservando os valores.
+O teste de atualização ao vivo abriu três jogos, com zooms e programas distintos,
+e confirmou atualização sem recarga, sem mudança das posições ou do zoom.
+Também verificou HTTP inicial atrasado, rejeição de revisão antiga, mensagens
+forjadas por jogador, chave interna inválida e recuperação de aviso perdido.
+O teste geométrico cobriu seis combinações, dimensões cabendo separadamente e
+transições de um pixel ao redor do limite de cada eixo.
+Após a publicação, `smoke.cjs` e `camera.cjs` passaram também pelo endereço público,
+incluindo a mensagem inicial de configuração no WebSocket e o bloqueio da rota
+interna. O aviso PHP → Node foi validado com a chave real, sem alterar valores;
+a configuração pública permaneceu idêntica ao snapshot anterior à atualização.
 
 Com Playwright instalado em `runtime/browser`, execute:
 
@@ -167,7 +210,8 @@ O trap remove somente os containers, volume e arquivos temporários desse projet
 | Suíte | Cobertura |
 | --- | --- |
 | `administracao.cjs` | Banco vazio, autorização, fluxo de e-mail e configurações |
-| `camera.cjs` | Quatro combinações, oito telas, quatro escalas, margens e bordas |
+| `camera_ao_vivo.cjs` | Executado pela administração: três jogos, revisões, aviso imediato e recuperação |
+| `camera.cjs` | Seis combinações, oito telas, quatro escalas, margens, bordas e transições por eixo |
 | `zoom.cjs` | Controles, centro absoluto, física idêntica e independência entre abas |
 | `smoke.cjs` | Dois jogadores, comandos, sincronização, saída e arquivos privados |
 | `enquadramento.cjs` | Oito telas, editor, colisões, teclado e comandos |
@@ -187,7 +231,8 @@ A conexão SMTP/TLS foi conferida pelo usuário `www-data` do container usando
 ## Limitações conhecidas
 
 O comando condicional `se` continua indisponível, como na entrega anterior.
-As configurações globais entram em vigor ao recarregar cada jogo. Se o mapa for
-menor que a área visível, sobra espaço à direita/embaixo; ele continua alinhado ao
-topo/esquerda no modo preso às bordas. No modo de centro absoluto, espaço externo
-ao mapa é intencional. O zoom não altera o tamanho dos painéis de programação.
+As configurações globais chegam às telas conectadas; uma tela offline não recebe
+mensagens até voltar a conectar. Se o mapa for menor que a área visível, fica
+alinhado ao topo/esquerda no modo `labirinto` e centralizado no eixo correspondente
+em `adaptativo`. No modo de centro absoluto, espaço externo ao mapa é intencional.
+O zoom não altera o tamanho dos painéis de programação.

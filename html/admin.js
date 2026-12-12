@@ -34,10 +34,12 @@ if (cameraForm) {
     function describe() {
         descricao.textContent = limite.value === 'carrinho'
             ? 'O carrinho fica sempre no centro, mesmo que apareça espaço externo ao mapa. Essa opção prevalece sobre o movimento por margem.'
-            : 'Mostra o máximo do labirinto, sem espaço externo nas bordas. Quando o mapa cabe inteiro, fica alinhado ao canto superior esquerdo.';
-        margens.textContent = limite.value === 'labirinto' && movimento.value === 'margem'
-            ? 'O carrinho só entra nessa faixa quando a câmera atinge o limite do mapa. Se necessário, a margem diminui para manter o carrinho inteiro visível.'
-            : 'Estes percentuais serão usados ao escolher “Rolar ao chegar à margem” com o labirinto preso às bordas.';
+            : limite.value === 'adaptativo'
+                ? 'Centraliza o labirinto na largura ou altura em que ele cabe inteiro. No eixo em que ultrapassa a área visível, a câmera acompanha o carrinho respeitando as bordas.'
+                : 'Mostra o máximo do labirinto, sem espaço externo nas bordas. Quando o mapa cabe inteiro, fica alinhado ao canto superior esquerdo.';
+        margens.textContent = limite.value !== 'carrinho' && movimento.value === 'margem'
+            ? 'Nos eixos com rolagem, o carrinho só entra nessa faixa quando a câmera atinge o limite do mapa. Se necessário, a margem diminui para manter o carrinho inteiro visível.'
+            : 'Estes percentuais serão usados ao escolher “Rolar ao chegar à margem” sem a prioridade de manter o carrinho sempre no centro.';
     }
     movimento.addEventListener('change', describe);
     limite.addEventListener('change', describe);

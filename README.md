@@ -76,13 +76,29 @@ O painel permite combinar duas opções:
 | Opção | Valores e comportamento |
 | --- | --- |
 | Movimento da câmera | **Acompanhar o carrinho** ou **Rolar ao chegar à margem**. No segundo modo, o carrinho se move dentro da tela e o mapa começa a rolar ao alcançar a faixa configurada. |
-| Prioridade do enquadramento | **Prender o labirinto às bordas** ou **Manter o carrinho sempre no centro**. A prioridade do carrinho permite espaço externo ao mapa e prevalece sobre o movimento por margem. |
+| Prioridade do enquadramento | **Prender o labirinto às bordas**, **Manter o carrinho sempre no centro** ou **Centralizar por eixo quando couber**. A prioridade do carrinho permite espaço externo ao mapa e prevalece sobre o movimento por margem. |
 | Margens horizontal e vertical | De 0% a 40% da largura e altura visíveis da área do jogo. Padrão: 10% em cada eixo. O carrinho só entra na faixa ao atingir o limite do mapa; em telas muito pequenas a faixa diminui para caber o carrinho inteiro. |
 
-**Salvar configurações** grava os valores no banco. Recarregue as páginas do jogo
-para aplicar. **Restaurar padrão** preenche o formulário; é preciso salvar para
-efetivar. As opções são globais, mas cada tela acompanha apenas o próprio carrinho.
-O zoom continua independente entre jogadores.
+**Centralizar por eixo quando couber** avalia a largura e a altura separadamente,
+considerando o zoom e o espaço efetivo do jogo, sem os painéis. Se a largura do mapa
+couber inteira, ela fica centralizada horizontalmente; se a altura ultrapassar o
+espaço, a câmera rola verticalmente respeitando os limites do mapa. O inverso também
+vale. Se couber nos dois eixos, o mapa inteiro fica centralizado. Onde houver
+rolagem, continuam valendo o movimento e as margens escolhidas.
+
+**Salvar configurações** grava os valores no banco e atualiza automaticamente os
+jogos conectados pelo WebSocket, sem recarregar, reiniciar o programa ou alterar o
+zoom. **Restaurar padrão** preenche o formulário; é preciso salvar para efetivar.
+As opções são globais, mas cada tela acompanha apenas o próprio carrinho.
+Após instalar esta versão, recarregue uma vez as páginas que ainda usam o código
+anterior. Nas próximas mudanças pelo painel, a aplicação é automática.
+
+Depois do commit no banco, o PHP avisa o serviço WebSocket por uma rota interna
+autenticada. O serviço lê a configuração salva e transmite sua revisão. Clientes
+ignoram revisões antigas ou repetidas, inclusive uma resposta HTTP de inicialização
+que chegue atrasada. Novas conexões recebem a configuração vigente. Se o aviso
+interno falhar, o serviço recupera a mudança em até cerca de cinco segundos com o
+banco disponível; não há consultas periódicas de configuração por navegador.
 
 ## Instalar do zero e atualizar o DDL
 
@@ -101,6 +117,8 @@ Requisitos: Docker com Compose, Python 3 e um servidor SMTP. Os testes usam
    `BABORACE_ADMIN_EMAILS` e `BABORACE_MSMTP_CONFIG`. O caminho SMTP pode ser
    absoluto ou relativo ao repositório. [.env.example](.env.example) documenta as
    variáveis. Mantenha `.env` com permissão 600 e as credenciais fora do Git.
+   `deploy/prepare.sh` gera também `BABORACE_CONFIG_NOTIFY_TOKEN`, a chave privada
+   compartilhada entre PHP e WebSocket; ela não é enviada aos navegadores.
 4. Execute `bash deploy/prepare.sh` novamente. Para uso apenas local, defina
    `BABORACE_PUBLIC_URL=http://127.0.0.1:18096/baborace`; para publicação, use a URL
    HTTPS e configure o proxy Apache.
@@ -110,6 +128,7 @@ seis tabelas e os carrinhos originais em um volume vazio, e pelas migrações em
 [sql/migrations](sql/migrations). O serviço web executa `php/migrar.php` antes de
 iniciar o Apache, tanto na instalação quanto nas atualizações. A migração 001 cria
 usuários administrativos, links, limites de solicitações, auditoria e configurações.
+A migração 002 acrescenta a prioridade `adaptativo`, preservando os valores salvos.
 `schema_migrations` registra a versão e o SHA-256 de cada arquivo aplicado. Não
 altere migrações já aplicadas: acrescente um novo arquivo numerado. O DDL é
 reexecutável e não apaga configurações nem dados dos jogadores.
@@ -165,8 +184,9 @@ npm install --prefix runtime/browser --no-audit --no-fund playwright@1.56.1
 NODE_PATH=/srv/baborace/runtime/browser/node_modules node testes/zoom.cjs
 ```
 
-`testes/camera.cjs` verifica as quatro combinações dos modos, margens em cada
+`testes/camera.cjs` verifica as seis combinações dos modos, margens em cada
 direção, oito janelas, quatro escalas, bordas e mapas menores que a área visível.
+Inclui largura e altura cabendo separadamente e transições a um pixel do limite.
 Aceita `BABORACE_TEST_PLAYER` e `BABORACE_TEST_URL`.
 
 Para validar **instalação do zero, administração e todas as regressões do jogo**:
@@ -179,14 +199,18 @@ O script requer Playwright no `NODE_PATH` e Chrome no `CHROME_PATH` (padrão
 `/opt/google/chrome/chrome`). Usa as portas locais 18106 e 18107, um projeto Compose
 exclusivo, banco vazio e SMTP de captura que não envia mensagens reais. Valida
 perfis, CSRF, login, expiração, uso único, logout, revogação, falha de envio,
-limites de pedidos, persistência e reaplicação do DDL; depois executa as cinco
+limites de pedidos, persistência, atualização do esquema anterior e reaplicação do
+DDL. `camera_ao_vivo.cjs`, chamado pela suíte administrativa, verifica três jogos
+abertos, zoom independente, mensagens forjadas, revisões fora de ordem e recuperação
+de aviso perdido. Depois o script executa as cinco
 suítes do jogo. Ao terminar, remove somente seu ambiente e volume de teste.
 
-## Reverter os modos da câmera e a administração
+## Reverter a atualização em tempo real e o terceiro enquadramento
 
-A entrega fica no branch `codex/modos-camera-configuracao`, na tag
-`entrega/camera-administracao-20261211`. A versão anterior, com zoom local, está
-marcada por `rollback/antes-modos-camera-20261211`. Para voltar:
+A entrega fica no branch `codex/camera-tempo-real-e-eixos`, na tag
+`entrega/camera-tempo-real-eixos-20261212`. A versão anterior, com dois modos de
+prioridade e administração, está marcada por
+`rollback/antes-camera-tempo-real-20261212`. Para voltar:
 
 ```bash
 bash deploy/revert-camera-admin.sh
@@ -196,11 +220,18 @@ O script cria um commit de reversão e reconstrói os serviços. Preserva os aju
 locais de `compose.yaml` e `deploy/seed.sql` usando um stash temporário; interrompe
 se houver outros trabalhos pendentes. A opção `--sem-reiniciar` permite reverter
 somente o código. Em um checkout limpo, o equivalente é
-`git revert entrega/camera-administracao-20261211`, seguido da reconstrução Docker.
+`git revert entrega/camera-tempo-real-eixos-20261212`, seguido da reconstrução Docker.
 
 Recarregue o jogo depois. As tabelas novas permanecem no banco para preservar os
-dados, mas deixam de ser usadas pela versão anterior. Não remova o volume.
+dados. Se a prioridade salva for `adaptativo`, o script a troca por `labirinto`,
+compatível com a versão anterior, preservando movimento e margens. Os demais
+valores salvos são mantidos. Não remova o volume.
 O serviço WebSocket reinicia e jogadores conectados precisam entrar novamente.
+
+A entrega anterior continua no branch `codex/modos-camera-configuracao`, tag
+`entrega/camera-administracao-20261211`. Depois de reverter a entrega atual,
+o script restaurado passa a reverter aquela entrega anterior, até
+`rollback/antes-modos-camera-20261211`.
 
 ## Histórico: reverter a mudança original de zoom
 

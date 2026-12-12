@@ -11,7 +11,7 @@ export function normaliza_camera(valor) {
         ? Math.max(0, Math.min(40, numero)) : padrao;
     return {
         movimento: ['acompanhar', 'margem'].includes(config.movimento) ? config.movimento : CAMERA_PADRAO.movimento,
-        limite: ['labirinto', 'carrinho'].includes(config.limite) ? config.limite : CAMERA_PADRAO.limite,
+        limite: ['labirinto', 'carrinho', 'adaptativo'].includes(config.limite) ? config.limite : CAMERA_PADRAO.limite,
         margem_x: percentual(config.margem_x, CAMERA_PADRAO.margem_x),
         margem_y: percentual(config.margem_y, CAMERA_PADRAO.margem_y),
     };

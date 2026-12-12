@@ -33,6 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } else {
                 admin_evento($db, $id, 'camera_salva', true, json_encode($config));
                 $db->commit();
+                baborace_notifica_camera();
                 header('Location: ./admin.php?salvo=1', true, 303); exit;
             }
         } catch (Throwable $exception) { $db->rollback(); throw $exception; }
@@ -40,7 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 } elseif ($_SERVER['REQUEST_METHOD'] !== 'GET' && $_SERVER['REQUEST_METHOD'] !== 'HEAD') {
     header('Allow: GET, HEAD, POST'); http_response_code(405); exit;
 }
-if (!$error && isset($_GET['salvo'])) $message = 'Configuração salva. Recarregue as páginas do jogo para aplicar.';
+if (!$error && isset($_GET['salvo'])) $message = 'Configuração salva. As telas conectadas recebem a atualização automaticamente.';
 $config = baborace_camera($db);
 admin_cabecalho('Configurações da câmera');
 ?>
@@ -59,6 +60,7 @@ admin_cabecalho('Configurações da câmera');
     <select id="camera_limite" name="limite">
         <option value="labirinto" <?= $config['limite'] === 'labirinto' ? 'selected' : '' ?>>Prender o labirinto às bordas</option>
         <option value="carrinho" <?= $config['limite'] === 'carrinho' ? 'selected' : '' ?>>Manter o carrinho sempre no centro</option>
+        <option value="adaptativo" <?= $config['limite'] === 'adaptativo' ? 'selected' : '' ?>>Centralizar por eixo quando couber</option>
     </select>
     <p id="descricao_limite"></p>
     <fieldset id="margens_camera">

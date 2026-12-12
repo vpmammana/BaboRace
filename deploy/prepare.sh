@@ -17,8 +17,13 @@ fi
 mkdir -p runtime
 /usr/bin/python3 - <<'PY'
 import os
+import secrets
 from pathlib import Path
 values = dict(line.split('=', 1) for line in Path('.env').read_text().splitlines() if '=' in line and not line.lstrip().startswith('#'))
+if not os.environ.get('BABORACE_CONFIG_NOTIFY_TOKEN') and not values.get('BABORACE_CONFIG_NOTIFY_TOKEN', '').strip('"\''):
+    with Path('.env').open('a') as config:
+        config.write('\nBABORACE_CONFIG_NOTIFY_TOKEN=' + secrets.token_hex(32) + '\n')
+    Path('.env').chmod(0o600)
 path = Path(os.environ.get('BABORACE_MSMTP_CONFIG', values.get('BABORACE_MSMTP_CONFIG', './runtime/msmtprc')).strip('"\''))
 if not path.is_file():
     raise SystemExit('Configure BABORACE_MSMTP_CONFIG em .env com um arquivo SMTP existente. Modelo: deploy/msmtprc.example. Defina também BABORACE_MAIL_FROM e BABORACE_ADMIN_EMAILS; não versione credenciais.')

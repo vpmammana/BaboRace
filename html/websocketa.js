@@ -35,12 +35,17 @@ for (i=0; i < this.controle.objetos_remotos.length; i++){
 }
 
 trata_mensagem(data){
+    let msg_json;
+    try { msg_json = JSON.parse(data); } catch { return; }
+    if (!msg_json || typeof msg_json !== 'object') return;
+    if (msg_json.tipo === 'configuracao_camera' && this.controle?.palco) {
+        this.controle.palco.recebe_configuracao_camera(msg_json.configuracao);
+        return;
+    }
     if (!this.controle?.central || !this.controle?.usuarios) {
         setTimeout(() => this.trata_mensagem(data), 100);
         return;
     }
-    let msg_json;
-    try { msg_json = JSON.parse(data); } catch { return; }
     if (!this.controle.usuarios.usuarios[msg_json.id_u]) return;
 	if (msg_json.tipo == "outro") {
 		let that=this;

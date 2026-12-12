@@ -21,6 +21,13 @@ async function main() {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     contexts.push(context);
     const page = await context.newPage();
+    page.cameraSnapshots = [];
+    page.on('websocket', ws => ws.on('framereceived', frame => {
+      try {
+        const data = JSON.parse(frame.payload);
+        if (data.tipo === 'configuracao_camera') page.cameraSnapshots.push(data.configuracao);
+      } catch {}
+    }));
     page.on('pageerror', error => errors.push(error.message));
     page.on('response', response => {
       if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`);
@@ -30,6 +37,8 @@ async function main() {
   }
   async function ready(page) {
     await page.waitForFunction(() => window.bloco1 && window.controle?.central && window.conexao_socket?.websocket_aberto, null, { timeout: 15000 });
+    await waitUntil(() => page.cameraSnapshots.length > 0, 'The socket did not send the current camera settings.');
+    assert.ok(await page.evaluate(rev => window.controle.palco.revisao_camera >= rev, page.cameraSnapshots.at(-1).revisao));
     assert.equal(await page.evaluate(() => [...document.images].filter(image => !image.complete || !image.naturalWidth).length), 0);
   }
   async function playerStatus(nickname) {
@@ -83,7 +92,8 @@ async function main() {
     await waitUntil(async () => await playerStatus(nicknames[1]) === 'out', 'Closing the browser did not release the car');
 
     const paths = ['/.env', '/.git/config', '/php/conexao.php', '/php/autophp/backoffice.html', '/sql/gera_sql_vigla.sql',
-      '/php/admin.php', '/php/admin_cli.php', '/php/migrar.php', '/sql/migrations/001_admin_camera.sql', '/php/read_json.php?arquivo=../../.env'];
+      '/php/admin.php', '/php/admin_cli.php', '/php/migrar.php', '/sql/migrations/001_admin_camera.sql',
+      '/sql/migrations/002_camera_adaptativa.sql', '/internal/camera', '/ws/internal/camera', '/php/read_json.php?arquivo=../../.env'];
     for (const path of paths) {
       const response = await fetch(base + path);
       assert.ok([403, 404].includes(response.status), `Unexpected access to ${path}`);
@@ -91,7 +101,7 @@ async function main() {
     const injection = await fetch(`${base}/php/busca_usuario.php?usuario=${encodeURIComponent("' OR '1'='1")}`);
     assert.equal(injection.status, 404);
     assert.deepEqual(errors, []);
-    console.log('PASS: six cars, game/assets, command execution, two-player synchronization, reload, logout, tab closure and private-file isolation.');
+    console.log('PASS: six cars, game/assets, current camera over WebSocket, commands, two-player synchronization, reload/logout and private-file isolation.');
   } finally {
     await browser.close();
   }

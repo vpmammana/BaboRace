@@ -376,18 +376,23 @@ constructor (div, movel_central, controle) {
 	this.zoom_minimo = 0.25;
 	this.zoom_maximo = 2;
 	this.configuracao_camera = normaliza_camera();
+	this.revisao_camera = 0;
 	this.controle = controle;
 	this.cenario_json = null;
 	this.redimensiona();
 }
 
 redimensiona() {
-    // Só a prioridade do carrinho permite mostrar área externa ao mapa.
-    const centralizar = this.configuracao_camera.limite === 'carrinho';
-    this.margem_x = centralizar ? this.viewport.clientWidth / 2 : 0;
-    this.margem_y = centralizar ? this.viewport.clientHeight / 2 : 0;
-    this.superficie.style.width = (this.tabuleiro.clientWidth * this.zoom + 2 * this.margem_x) + 'px';
-    this.superficie.style.height = (this.tabuleiro.clientHeight * this.zoom + 2 * this.margem_y) + 'px';
+    const limite = this.configuracao_camera.limite;
+    const largura = this.tabuleiro.clientWidth * this.zoom;
+    const altura = this.tabuleiro.clientHeight * this.zoom;
+    // In adaptive mode, only an axis that fits entirely gains symmetric space.
+    const margem = (visivel, mapa) => limite === 'carrinho' ? visivel / 2
+        : limite === 'adaptativo' ? Math.max(0, (visivel - mapa) / 2) : 0;
+    this.margem_x = margem(this.viewport.clientWidth, largura);
+    this.margem_y = margem(this.viewport.clientHeight, altura);
+    this.superficie.style.width = (largura + 2 * this.margem_x) + 'px';
+    this.superficie.style.height = (altura + 2 * this.margem_y) + 'px';
     this.tabuleiro.style.left = this.margem_x + 'px';
     this.tabuleiro.style.top = this.margem_y + 'px';
     // A escala é só visual: o mapa e as colisões continuam nas coordenadas originais.
@@ -406,9 +411,20 @@ define_zoom(valor) {
 }
 
 define_configuracao_camera(valor) {
+    const x = this.viewport.scrollLeft - this.margem_x;
+    const y = this.viewport.scrollTop - this.margem_y;
     this.configuracao_camera = normaliza_camera(valor);
     this.redimensiona();
+    this.viewport.scrollLeft = x + this.margem_x;
+    this.viewport.scrollTop = y + this.margem_y;
     if (this.central?.fantasia_pronta()) this.controle.correcao_de_palco();
+}
+
+recebe_configuracao_camera(valor) {
+    // HTTP startup and WebSocket updates may arrive in either order.
+    if (!Number.isSafeInteger(valor?.revisao) || valor.revisao <= this.revisao_camera) return;
+    this.revisao_camera = valor.revisao;
+    this.define_configuracao_camera(valor);
 }
 
 carrega_objetos_cenario(){ // carrega os objetos do cenario a partir do json que foi lido no servidor. Estes objetos nao serao animados (serao fixos)
@@ -470,7 +486,7 @@ corrige_palco(x, y) {
     const altura = imagem.height * this.zoom;
     let rolagemX = esquerda + largura / 2 - area.clientWidth / 2;
     let rolagemY = topo + altura / 2 - area.clientHeight / 2;
-    if (config.movimento === 'margem' && config.limite === 'labirinto') {
+    if (config.movimento === 'margem' && config.limite !== 'carrinho') {
         // Reduz a margem quando o carrinho ocupa quase toda a área visível.
         const margemX = Math.min(area.clientWidth * config.margem_x / 100, Math.max(0, (area.clientWidth - largura) / 2));
         const margemY = Math.min(area.clientHeight * config.margem_y / 100, Math.max(0, (area.clientHeight - altura) / 2));

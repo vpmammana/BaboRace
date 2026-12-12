@@ -41,7 +41,10 @@ async function main() {
         label + ': center priority is not honored');
     } else {
       for (const [axis, size] of [['x', 'w'], ['y', 'h']]) {
-        if (s.map[size] <= s[size]) assert.ok(Math.abs(s.map[axis]) <= 1 && s[axis] === 0, label + ': small maze is not anchored at top-left');
+        if (s.map[size] <= s[size]) {
+          const expected = s.config.limite === 'adaptativo' ? (s[size] - s.map[size]) / 2 : 0;
+          assert.ok(Math.abs(s.map[axis] - expected) <= 1 && s[axis] === 0, label + ': small maze is not correctly aligned');
+        }
         else assert.ok(s.map[axis] <= 1 && s.map[axis] + s.map[size] >= s[size] - 1, label + ': external margin wastes visible maze');
       }
     }
@@ -66,7 +69,7 @@ async function main() {
     await ready();
     for (const [width, height] of [[1366,768], [1920,1080], [1024,768], [800,600], [390,844], [320,568], [844,390], [3840,2160]]) {
       await page.setViewportSize({ width, height }); await ready();
-      for (const movimento of ['acompanhar', 'margem']) for (const limite of ['labirinto', 'carrinho']) {
+      for (const movimento of ['acompanhar', 'margem']) for (const limite of ['labirinto', 'carrinho', 'adaptativo']) {
         await page.evaluate(config => window.controle.palco.define_configuracao_camera(config), { movimento, limite, margem_x: 20, margem_y: 25 });
         for (const zoom of [0.25, 0.75, 1, 2]) {
           await page.evaluate(zoom => window.controle.palco.define_zoom(zoom), zoom); await ready();
@@ -77,7 +80,33 @@ async function main() {
         }
       }
     }
-    console.log('PASS: four flag combinations, eight viewports, four zoom levels, all corners, small-map top-left alignment and full car visibility.');
+    console.log('PASS: six flag combinations, eight viewports, four zoom levels, all corners, small-map alignment and full car visibility.');
+
+    for (const movimento of ['acompanhar', 'margem']) {
+      await page.evaluate(movimento => {
+        window.controle.palco.define_configuracao_camera({ movimento, limite: 'adaptativo', margem_x: 20, margem_y: 25 });
+        window.controle.palco.define_zoom(0.25);
+      }, movimento);
+      for (const [width, height, fitsX, fitsY] of [[1366,768,true,false], [650,1400,false,true], [1920,1080,true,true], [390,844,false,false],
+        [749,1400,false,true], [750,1400,true,true], [751,1400,true,true], [1600,813,true,false], [1600,814,true,true], [1600,815,true,true]]) {
+        await page.setViewportSize({ width, height }); await ready();
+        for (const [x,y] of [[0,100], [100,0], [50,50]]) {
+          await position(x,y);
+          const s = await state();
+          assert.equal(s.map.w <= s.w, fitsX, `Unexpected width fit at ${width}x${height}`);
+          assert.equal(s.map.h <= s.h, fitsY, `Unexpected height fit at ${width}x${height}`);
+          geometry(s, `${movimento} adaptive axis ${width}x${height}`);
+        }
+      }
+    }
+    await page.setViewportSize({ width: 1366, height: 768 }); await ready();
+    await page.locator('#zoom_restaurar').click();
+    for (let count = 0; count < 3; count++) await page.locator('#zoom_diminuir').click();
+    await position(10, 88);
+    await page.screenshot({ path: 'runtime/camera-adaptativa-horizontal.png' });
+    await page.setViewportSize({ width: 650, height: 1400 }); await ready();
+    await page.screenshot({ path: 'runtime/camera-adaptativa-vertical.png' });
+    console.log('PASS: independent horizontal/vertical fit, both/neither fitting and transitions within one pixel of each boundary.');
 
     await page.setViewportSize({ width: 1366, height: 768 }); await ready();
     for (const zoom of [0.75, 1, 2]) {

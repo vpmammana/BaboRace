@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
 const { randomBytes, createHash } = require('node:crypto');
 const { chromium } = require('playwright');
+const { testLiveCamera } = require('./camera_ao_vivo.cjs');
 const project = process.env.BABORACE_TEST_PROJECT;
 const envFile = process.env.BABORACE_TEST_ENV_FILE;
 assert.ok(/^baborace-admin-test-[a-z0-9-]+$/.test(project || '') && envFile, 'An isolated test project and env file are required.');
@@ -36,8 +37,19 @@ async function main() {
   for (const table of ['registrados', 'schema_migrations', 'admin_usuarios', 'admin_magic_tokens', 'admin_limites', 'admin_eventos', 'configuracoes_camera']) assert.ok(tables.includes(table), 'Fresh DDL missing ' + table);
   assert.equal(Number(sql('SELECT COUNT(*) n FROM registrados')[0].n), 6);
   assert.deepEqual(sql('SELECT email, papel, ativo FROM admin_usuarios'), [{ email: 'admin@example.test', papel: 'admin', ativo: '1' }]);
-  assert.equal(Number(sql('SELECT COUNT(*) n FROM schema_migrations')[0].n), 1);
+  assert.equal(Number(sql('SELECT COUNT(*) n FROM schema_migrations')[0].n), 2);
   console.log('PASS: fresh database creates game data, admin identity, tokens, audit, settings and migration history.');
+
+  // Reproduce the previously deployed schema with saved settings, then upgrade.
+  sql("UPDATE configuracoes_camera SET limite = 'carrinho', margem_x = 19, revisao = revisao + 1 WHERE id = 1");
+  const beforeUpgrade = await config();
+  sql("ALTER TABLE configuracoes_camera MODIFY limite ENUM('labirinto', 'carrinho') NOT NULL DEFAULT 'labirinto'");
+  sql("DELETE FROM schema_migrations WHERE versao = '002_camera_adaptativa.sql'");
+  execFileSync('docker', [...compose, 'exec', '-T', 'web', 'php', '/var/www/baborace/php/migrar.php']);
+  assert.deepEqual(await config(), beforeUpgrade, 'Upgrade modified previously saved settings.');
+  assert.ok(sql("SHOW COLUMNS FROM configuracoes_camera LIKE 'limite'")[0].Type.includes('adaptativo'));
+  sql("UPDATE configuracoes_camera SET limite = 'labirinto', margem_x = 10, revisao = revisao + 1 WHERE id = 1");
+  console.log('PASS: upgrading the old schema preserves settings and enables the third framing priority.');
 
   const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/opt/google/chrome/chrome', headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
   const context = await browser.newContext();
@@ -92,9 +104,9 @@ async function main() {
     await page.locator('#margem_y').fill('24');
     await page.getByRole('button', { name: 'Salvar configurações', exact: true }).click();
     await page.getByRole('status').waitFor();
-    const saved = await config();
+    let saved = await config();
     assert.deepEqual(saved, { movimento: 'margem', limite: 'labirinto', margem_x: 18, margem_y: 24, revisao: oldRevision + 1 });
-    const form = { ...saved, csrf: await csrf(page) };
+    let form = { ...saved, csrf: await csrf(page) };
     response = await context.request.post(`${base}/html/admin.php`, { form: { ...form, csrf: 'invalid' } });
     assert.equal(response.status(), 403);
     for (const invalid of [{ margem_x: -1 }, { margem_y: 41 }, { movimento: 'invalido' }, { limite: 'invalido' }, { margem_x: 1.5 }]) {
@@ -110,6 +122,8 @@ async function main() {
     await game.waitForFunction(() => window.controle?.pronto_para_animar);
     assert.deepEqual(await game.evaluate(() => window.controle.palco.configuracao_camera), { movimento: 'margem', limite: 'labirinto', margem_x: 18, margem_y: 24 });
     await gameContext.close();
+    saved = await testLiveCamera({ browser, admin: page, base, sql, php });
+    form = { ...saved, csrf: await csrf(page) };
     await page.screenshot({ path: 'runtime/admin-camera.png' });
     await page.setViewportSize({ width: 390, height: 844 });
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));

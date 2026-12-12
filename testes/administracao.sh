@@ -19,6 +19,7 @@ smtp.chmod(0o644)
 Path(os.environ['BABORACE_TEST_ENV_FILE']).write_text(
     'BABORACE_DB_PASSWORD=' + secrets.token_hex(24) + '\n'
     'BABORACE_DB_ROOT_PASSWORD=' + secrets.token_hex(24) + '\n'
+    'BABORACE_CONFIG_NOTIFY_TOKEN=' + secrets.token_hex(32) + '\n'
     'BABORACE_PUBLIC_URL=http://127.0.0.1:18106/baborace\n'
     'BABORACE_MAIL_FROM=admin@example.test\nBABORACE_ADMIN_EMAILS=admin@example.test\n'
     'BABORACE_MSMTP_CONFIG=' + str(smtp) + '\nBABORACE_TEST_PROJECT=' + project + '\n')

@@ -29,6 +29,7 @@ services:
       BABORACE_DB_USER: baborace
       BABORACE_DB_PASSWORD: ${BABORACE_DB_PASSWORD}
       BABORACE_PUBLIC_URL: ${BABORACE_PUBLIC_URL:-https://host.simserv.com.br/baborace}
+      BABORACE_CONFIG_NOTIFY_TOKEN: ${BABORACE_CONFIG_NOTIFY_TOKEN:-}
     depends_on:
       db:
         condition: service_healthy
@@ -57,6 +58,7 @@ services:
       BABORACE_PUBLIC_URL: ${BABORACE_PUBLIC_URL:-https://host.simserv.com.br/baborace}
       BABORACE_MAIL_FROM: ${BABORACE_MAIL_FROM:-}
       BABORACE_ADMIN_EMAILS: ${BABORACE_ADMIN_EMAILS:-}
+      BABORACE_CONFIG_NOTIFY_TOKEN: ${BABORACE_CONFIG_NOTIFY_TOKEN:-}
     volumes:
       - ./html:/var/www/baborace/html:ro
       - ./php:/var/www/baborace/php:ro

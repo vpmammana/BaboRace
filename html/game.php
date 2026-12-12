@@ -489,7 +489,7 @@ const [, , configuracaoCamera] = await Promise.all([
         return resposta.json();
     }).catch(() => null),
 ]);
-window.controle.palco.define_configuracao_camera(configuracaoCamera);
+window.controle.palco.recebe_configuracao_camera(configuracaoCamera);
 
 	window.controle.inicia_animacao();
 

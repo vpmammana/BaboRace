@@ -1,6 +1,7 @@
 'use strict';
 
 const http = require('node:http');
+const { timingSafeEqual } = require('node:crypto');
 const mysql = require('mysql2/promise');
 const { WebSocket, WebSocketServer } = require('ws');
 const pool = mysql.createPool({
@@ -12,6 +13,19 @@ const pool = mysql.createPool({
 });
 const players = new Map();
 const server = http.createServer(async (request, response) => {
+  if (request.url === '/internal/camera') {
+    request.resume();
+    if (request.method !== 'POST') return void response.writeHead(405, { Allow: 'POST' }).end();
+    const secret = process.env.BABORACE_CONFIG_NOTIFY_TOKEN || '';
+    const expected = Buffer.from('Bearer ' + secret);
+    const supplied = Buffer.from(request.headers.authorization || '');
+    if (!secret || supplied.length !== expected.length || !timingSafeEqual(supplied, expected)) {
+      return void response.writeHead(403).end();
+    }
+    try { await refreshCamera(); response.writeHead(204).end(); }
+    catch (error) { console.error('Configuração:', error.message); response.writeHead(503).end(); }
+    return;
+  }
   if (request.url !== '/health') return void response.writeHead(404).end();
   try {
     await pool.query('SELECT 1');
@@ -35,15 +49,40 @@ server.on('upgrade', (request, socket, head) => {
   sockets.handleUpgrade(request, socket, head, ws => sockets.emit('connection', ws, request));
 });
 
-function broadcast(message, sender) {
+function broadcast(message, sender, authenticatedOnly = false) {
   const data = JSON.stringify(message);
   for (const client of sockets.clients) {
-    if (client !== sender && client.readyState === WebSocket.OPEN) {
+    if (client !== sender && client.readyState === WebSocket.OPEN && (!authenticatedOnly || client.player)) {
       if (client.bufferedAmount > 65536) client.terminate();
       else client.send(data);
     }
   }
 }
+
+let cameraRevision = 0;
+let cameraQueue = Promise.resolve();
+function refreshCamera() {
+  // Serial reads prevent a slower query from publishing an older revision last.
+  cameraQueue = cameraQueue.catch(() => {}).then(async () => {
+    const [rows] = await pool.query('SELECT movimento, limite, margem_x, margem_y, revisao FROM configuracoes_camera WHERE id = 1');
+    if (!rows.length) throw new Error('Configuração da câmera ausente.');
+    const row = rows[0];
+    const config = { movimento: row.movimento, limite: row.limite, margem_x: Number(row.margem_x),
+      margem_y: Number(row.margem_y), revisao: Number(row.revisao) };
+    if (config.revisao > cameraRevision) {
+      cameraRevision = config.revisao;
+      broadcast({ tipo: 'configuracao_camera', configuracao: config }, null, true);
+    }
+    return config;
+  });
+  return cameraQueue;
+}
+
+// Recover a notification lost between the PHP commit and the internal request.
+// Browsers receive WebSocket messages, with no configuration polling per player.
+setInterval(() => {
+  if (players.size) refreshCamera().catch(error => console.error('Configuração:', error.message));
+}, 5000).unref();
 
 async function logout(ws) {
   const player = ws.player;
@@ -76,6 +115,10 @@ async function receive(ws, data, binary) {
     players.set(id, ws);
     if (previous && previous !== ws) previous.close(1000, 'Reconectado');
     broadcast({ tipo: 'in', id_u: String(id), user: ws.player.apelido }, ws);
+    try {
+      const config = await refreshCamera();
+      if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ tipo: 'configuracao_camera', configuracao: config }));
+    } catch (error) { console.error('Configuração inicial:', error.message); }
     return;
   }
   if (!ws.player || ws.player.id !== id || players.get(id) !== ws) return;

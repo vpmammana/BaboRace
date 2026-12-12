@@ -1,5 +1,16 @@
 # Handoff — física compartilhada do BaboRace, 12/12/2026
 
+## Especificação da expansão em andamento
+
+As definições da conversa estão consolidadas em
+[docs/ESPECIFICACAO.md](docs/ESPECIFICACAO.md), com rastreabilidade em
+[docs/HISTORICO_DECISOES.md](docs/HISTORICO_DECISOES.md). Consultar esses documentos
+antes de alterar escopo ou interpretar propostas antigas como decisões vigentes.
+A expansão está em desenvolvimento no branch `codex/biblioteca-objetos`, checkout
+`/srv/baborace-biblioteca`; a base de retorno é `d8319d9`, também marcada por
+`rollback/antes-biblioteca-objetos-20261212`. O conteúdo abaixo descreve a entrega
+anterior, não declara a expansão já implementada ou publicada.
+
 ## Entrega e isolamento
 
 O branch `codex/fisica-compartilhada` está no worktree `/srv/baborace-fisica`.

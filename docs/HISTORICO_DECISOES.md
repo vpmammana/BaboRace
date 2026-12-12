@@ -1,0 +1,86 @@
+# BaboRace — sequência e rastreabilidade das decisões
+
+Registro consolidado do histórico disponível em 12/12/2026. Preserva a ordem dos
+assuntos e as mudanças de direção; não pretende reproduzir literalmente mensagens
+anteriores. A especificação vigente está em [ESPECIFICACAO.md](ESPECIFICACAO.md).
+
+| Ordem | Discussão ou pedido | Resultado / referência vigente |
+| --- | --- | --- |
+| 01 | Trazer o branch mais atualizado de github.com/vpmammana/baborace.git para o diretório local | Repositório e ambiente local; §1 |
+| 02 | Verificar acesso por host.simserv.com.br e configurar para testar | Publicação acessível; §1 |
+| 03 | Alerta de falha ao definir posição da fantasia, possivelmente carga lenta | Corrigir carga e posicionamento; §2 |
+| 04 | Parte esquerda do tabuleiro escondida pela viewport | Revisar enquadramento completo; §2 |
+| 05 | Fazer handoff | Manter documentação de continuidade e retorno; §1 |
+| 06 | Criar branch novo, fazer commit e push sem alterar anterior | Isolamento Git e rollback; §1 |
+| 07 | Debater zoom independente das divs fixas, com + e −, sem alterar ainda | Zoom exclusivo do labirinto; §2 |
+| 08 | Centralizar no carrinho do usuário daquela tela, independentemente do outro jogador | Câmera por tela; §2 |
+| 09 | Avaliar complexidade e depois implementar com possibilidade de voltar | Entrega reversível; §§1–2 |
+| 10 | Carro visível sem desperdiçar área com margem externa; ajustar shiftX/shiftY | Prioridade de enquadramento; §2 |
+| 11 | Dois movimentos: acompanhar continuamente ou só mover câmera perto da borda | Flags acompanhar/margem e percentuais; §2 |
+| 12 | Flags de priorizar bordas do labirinto ou centro do carro; explicar antes | Movimento e prioridade independentes; §2 |
+| 13 | Implementar e conferir se existe suíte administrativa de configurações | Flags na administração; §§1–2 |
+| 14 | Administração apenas para administradores | Autorização administrativa separada; §1 |
+| 15 | Login por e-mail semelhante ao orch3; DDL instalável do zero | Login e migrações; §1 |
+| 16 | Apenas vpmammana@gmail.com como administrador | Allowlist específica do BaboRace; §1 |
+| 17 | Perguntar se câmera atualiza ao vivo ou exige recarga | Distribuição por WebSocket; §2 |
+| 18 | Terceira prioridade: centralizar eixo que cabe e limitar bordas no eixo que excede | Modo adaptativo; §2 |
+| 19 | Verificar inserção de comandos por clique, explicar complexidade antes | Clique insere em Inserir aqui; §3 |
+| 20 | Esclarecimento do detalhe da interação | Fluxo de seleção/inserção preservado; §3 |
+| 21 | Autorizar clique; corrigir Espaço e impedir setas de rolar labirinto | Teclado encaminhado ao editor; §3 |
+| 22 | Comandos sobrepondo borda superior; inspecionar game.php?usuario=victor | Regressão de layout corrigida; §§2–3 |
+| 23 | Debater necessidade de fila no WebSocket, sem alterar | Evitar filas de estados obsoletos; §9 |
+| 24 | Debater frequência de mensagens em função da velocidade | Política de publicação de estados; §9 |
+| 25 | Trajetória segmentada dos remotos; transmitir velocidade, animar e discutir sincronização | Suavização e autoridade do servidor; §9 |
+| 26 | Questionar colisões/sobreposição; cogitar leap frog | Leap frog não foi requisito escolhido; §9 |
+| 27 | Exigir colisão entre carrinhos e imagens intercambiáveis | Física independente de imagem; §9 |
+| 28 | Avaliar branch versus fork e risco de sobrepor main | Branch isolado e proteção de main; §1 |
+| 29 | Autorizar regras de proteção e física compartilhada no servidor | Experimento autorizado; §§1 e 9 |
+| 30 | Garantir /baborace preservado e novo em /baborace-fisica | Ambientes separados; §1 |
+| 31 | Esclarecer deploy e diretório de desenvolvimento do novo | Documentar paths e publicação; §1 |
+| 32 | Perguntar função de Escape | Não converter pergunta em requisito já implementado; §§3 e 6 |
+| 33 | Comando loop equivalente a repete sem número de repetições | Loop contínuo entregue; §3 |
+| 34 | Confirmar execução do programa de cada jogador no servidor após física | Autoridade no modo compartilhado; §7 |
+| 35 | Onde selecionar Compartilhada e se Original continua pelo admin | Compatibilidade anterior; evolução em §7 |
+| 36 | Debater queda de internet e parada imediata do carro | Reconexão e solo; §8 |
+| 37 | Especificar simulação local offline, remotos congelados e mensagem modal | Solo e informação ao usuário; §8 |
+| 38 | Volta ao grupo com consentimento se servidor estiver compartilhado; retorno normal se Original | Reconciliação sem replay offline; §8 |
+| 39 | Conferir modo atual e debugar especificação antes de alterar | Separar consulta factual de configuração permanente; §§7–8 |
+| 40 | Perguntar acesso ao admin experimental | URL administrativa; §1 |
+| 41 | Dar dez segundos de reconexão com contagem e só então oferecer solo; seguir recomendações | Prazo único entregue; §8 |
+| 42 | Dividir barra superior; criar/nomear variáveis, dropdowns e atribuir/incrementar/decrementar | Variáveis e comandos; §4 |
+| 43 | Perguntar se comandos estão no MySQL e se variáveis deveriam estar | Persistência relacional nova; §5 |
+| 44 | Perguntar onde ficam comandos/programas e se o BaboRace antigo tinha banco | Registrar constatação sem inventar persistência antiga; §5 |
+| 45 | Alterar DDL para salvar programas por jogador, inicialmente sem autenticação, com biblioteca pública | Rascunhos e biblioteca por labirinto; §5 |
+| 46 | Guardar referência do arquivo do mapa no MySQL e oferecer labirintos/instâncias/vagas/carrinhos | Cadastro e lobby; §6 |
+| 47 | Autosave de inserção/deleção relacional normalizada com cascatas | Estrutura e sincronização; §5 |
+| 48 | Programa sobrevive à instância e queda; trocar instância preserva programa no mesmo labirinto | Independência entre biblioteca e partida; §§5–6 |
+| 49 | Outro labirinto começa vazio, com sua própria biblioteca | Isolamento por labirinto; §5 |
+| 50 | Catálogo de comandos, sequência para executar no servidor ou browser, variáveis na DDL; estudar lacunas antes | Modelo normalizado e motor; §§3–5 e 7 |
+| 51 | Mensagem isolada '[' | Sem definição funcional adicional |
+| 52 | Mover bloco não é necessário; apagar/recriar basta; clipboard só se fácil | Movimento/clipboard fora dos requisitos essenciais; §3 |
+| 53 | Transformar em PWA | Treino/edição com recursos offline; §7 |
+| 54 | Esclarecer tabela de carrinhos e acrescentar entidade objetos; massa e atrito em ambos | Modelo físico comum; §9 |
+| 55 | Biblioteca é leitura pública; edição de programa carregado vira nova versão | Publicações imutáveis e derivação; §5 |
+| 56 | Nova instância pública somente se todas as vagas das atuais estiverem ocupadas | Regra de lotação por labirinto; §6 |
+| 57 | Encerrar por inatividade/todos saírem; tecla de sair; mostrar ativos/vagas; reservar carro dez segundos | Ciclo de vida e reconexão; §§6 e 8 |
+| 58 | Preferir sempre compartilhado; Original seria treino individual livre em qualquer labirinto | Direção atual substitui escolha de modo por instância pública; §7 |
+| 59 | Valores atuais não acompanham programa; setup por comandos; Enter zera; definição pertence ao programa | Variáveis e execução; §4 |
+| 60 | Chips de variáveis e ação Gravar e publicar | Interface e distinção rascunho/publicação; §§4–5 |
+| 61 | Alterar mapa cria novo labirinto; ainda não fazer, decidir em sequência | Imutabilidade e discussão anterior à autorização; §6 |
+| 62 | Correção explícita: valor no chip serve para debug e não é editável | Prevalece sobre qualquer interpretação anterior; §4 |
+| 63 | Perguntar massa enorme para imóvel e divisão por zero | Corpos estáticos e massa inversa zero; §9 |
+| 64 | Conservação de momento, absorção, restituição e módulo de Young | Corpos rígidos nesta etapa; deformação física real adiada; §9 |
+| 65 | Stretch na batida respeitando seu eixo, com som e checkbox | Efeito visual direcional e áudio local; §10 |
+| 66 | Confirmar independência de cada caixa; incluir coletas e eventos | Estado próprio por objeto/instância; §11 |
+| 67 | Opinar sobre programa: funciona/não funciona/funciona em parte, opções fixas no banco | Avaliações sem texto livre; §12 |
+| 68 | Contar opiniões e impedir repetição pela identidade anônima | Restrição única por identidade e versão; §12 |
+| 69 | Autorizar implementação: 'pode fazer' | Início no branch codex/biblioteca-objetos; §1 |
+| 70 | Pedir recuperação do histórico inteiro sem perder definições | Estes documentos tornam-se referência versionada; alterações posteriores devem atualizá-los |
+
+## Regras de continuidade
+
+1. Atualizar a especificação quando surgir correção; registrar a mudança neste histórico.
+2. Antes de simplificar uma entrega, conferir se o requisito retirado foi pedido pelo usuário.
+3. Não marcar sugestão como decisão explícita nem implementação como entregue sem teste.
+4. Preservar decisões abertas, limitações e comportamento de retorno.
+5. HANDOFF referencia estes documentos; não depende de memória informal da conversa.

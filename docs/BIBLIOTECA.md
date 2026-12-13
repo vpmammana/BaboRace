@@ -10,8 +10,12 @@ ao motor comum e ao catálogo SQL, mantendo o mesmo endereço e checkout de exec
 
 ## Uso
 
-1. Escolher labirinto pela miniatura das paredes e objetos, partida e carrinho
-   livre, ou **Treinar sozinho**. Miniaturas usam a geometria publicada, sem simular
+1. Escolher labirinto clicando na miniatura, título ou botão. A borda amarela
+   acompanha a seleção imediatamente, inclusive após reconexão e offline. No
+   celular, a página rola até as opções de corrida/treino; com movimento reduzido,
+   a rolagem é imediata. Respostas atrasadas de outra escolha são ignoradas e as
+   ações ficam indisponíveis enquanto o mapa escolhido carrega. Escolher partida
+   e carrinho livre, ou **Treinar sozinho**. Miniaturas usam a geometria publicada, sem simular
    partidas; a cópia local permanece disponível offline. Treinos
    não ocupam vagas públicas; partidas públicas sempre executam no servidor.
 2. Clicar nos comandos para inserir em **Inserir aqui**. A/D selecionam, S insere,

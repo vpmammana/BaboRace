@@ -18,8 +18,8 @@ O Baborace está sempre em tempo de execução e é projetado para que a crianç
 
 ## Labirintos, biblioteca, variáveis e objetos — ambiente experimental
 
-O branch atual, `codex/miniaturas-insercao`, acrescenta miniaturas dos labirintos e
-ajusta os pontos de inserção e a navegação por teclado, mantendo cores, PWA, volume,
+O branch atual, `codex/selecao-labirinto`, corrige o destaque da seleção e leva o
+celular às opções de partidas após escolher o mapa, mantendo miniaturas, cores, PWA, volume,
 biblioteca e comando **Multiplique**. O ambiente oferece seleção de labirintos e partidas,
 programas salvos no MySQL, variáveis, publicação e opiniões, objetos interativos e
 treino offline em PWA. O checkout é `/srv/baborace-biblioteca`, publicado na rota
@@ -34,6 +34,10 @@ pública só pode ser criada quando as existentes daquele labirinto estão lotad
 
 Cada labirinto mostra uma miniatura das suas paredes e objetos, gerada com os dados
 do mapa publicado. As miniaturas já carregadas ficam disponíveis offline.
+Clique na miniatura, no título ou no botão para selecionar: a borda amarela muda
+imediatamente. No celular, a página rola até as opções de corrida e treino,
+respeitando a preferência de movimento reduzido. Trocas rápidas preservam os dados
+da última escolha, mesmo quando uma resposta anterior demora a chegar.
 
 Use **+ Variável** para criar um chip de debug. Nos comandos, escolha número ou
 variável; **Defina**, **Incremente** e **Multiplique** alteram valores. Multiplique

@@ -45,9 +45,11 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
 
 ### Trabalho atual
 
-- Branch `codex/miniaturas-insercao`, checkout de execução `/srv/baborace-biblioteca`;
+- Branch `codex/selecao-labirinto`, checkout de execução `/srv/baborace-biblioteca`;
   desenvolvimento/verificação desta atualização em `/srv/baborace-miniaturas`.
-- Base `bbea388`, retorno `rollback/antes-miniaturas-insercao-20261212`. A expansão anterior
+- O branch fica no desenvolvimento; publicação fixa o checkout de execução no
+  commit testado, permitindo novas edições no dev sem alterar o site.
+- Base `8313a51`, retorno `rollback/antes-selecao-labirinto-20261213`. A expansão anterior
   permanece no branch `codex/biblioteca-objetos`; seu retorno inicial é `d8319d9`.
 - Desenvolver e testar fora dos bind mounts da aplicação pública.
 - Não incluir credenciais, arquivos `.env`, tokens ou runtime nos commits.
@@ -197,6 +199,13 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
 - Ao entrar, mostrar labirintos e instâncias com jogadores reais em andamento.
 - Mostrar uma miniatura das paredes e objetos iniciais de cada mapa publicado,
   sem simulação. Guardar as miniaturas carregadas para exibição offline.
+- Miniatura, título e botão selecionam o mapa. O destaque acompanha cada escolha
+  imediatamente, incluindo seleções após reconexão e offline. Dados e partidas de
+  respostas antigas não podem substituir a escolha atual; bloquear ações durante
+  o carregamento do mapa selecionado.
+- Em telas de até 800 px, uma seleção feita pelo usuário rola até a seção de
+  partidas e treino. Respeitar movimento reduzido; atualizações automáticas da
+  lista e reconexões não devem iniciar essa rolagem.
 - Mostrar jogadores ativos, carrinhos livres e reservas de reconexão.
 - Escolher instância e depois um carrinho disponível nela.
 - Uma nova instância pública só pode ser criada se **todas** as instâncias públicas

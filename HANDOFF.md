@@ -1,5 +1,39 @@
 # Handoff — biblioteca, labirintos e objetos do BaboRace, 13/12/2026
 
+## Atualização: seleção do labirinto e rolagem no celular
+
+Branch de desenvolvimento `codex/selecao-labirinto`, em `/srv/baborace-miniaturas`.
+Base `8313a51`, retorno `rollback/antes-selecao-labirinto-20261213`.
+Publicação pelo checkout `/srv/baborace-biblioteca`, fixado no commit testado;
+o branch permanece disponível no desenvolvimento para próximas alterações.
+
+Diagnóstico reproduzido no site: escolher Aristeu alterava os detalhes, mas a
+borda permanecia em Oficina. A classe `selecionado` só era recalculada ao
+reconstruir o catálogo, como após uma reconexão, e o clique não a atualizava.
+Evidências anteriores à correção no dev: `runtime/diagnostico-selecao.log` e
+`runtime/diagnostico-selecao-borda-presa.png`.
+
+Cada escolha agora atualiza imediatamente o destaque e `aria-pressed`. Miniatura,
+título, botão e área do cartão selecionam o mesmo mapa; o botão conserva acesso
+por teclado. Em telas até 800 px, o clique rola até partidas/treino, com animação
+suave ou imediata conforme movimento reduzido. Reconexões e reconstruções
+automáticas não solicitam rolagem. Durante a carga, ações ficam desabilitadas;
+respostas antigas de mapas, erros e listas de partidas não substituem a escolha
+atual. A lista periódica só é substituída quando a resposta vigente chega.
+
+Cache PWA `baborace-lab-10`. Sem mudanças de servidor, API, DDL ou dados;
+publicação somente por arquivos web, sem reiniciar serviços.
+
+`testes/administracao.sh selecao_labirinto biblioteca pwa` aprovado com banco
+descartável. Cobre seleção por clique/toque/teclado, reconexão, respostas fora
+de ordem, uso offline, rolagem em 390×844 e 320×568 (com movimento reduzido),
+entrada/execução em treino e grupo, reconexão solo e atualização da PWA preservando
+programas/preferências. Evidências no desenvolvimento:
+`runtime/selecao-integracao.log` e `runtime/selecao-mobile-*.png`.
+
+Retorno: fixar o checkout de publicação em `8313a51` (ou no tag acima) e usar o
+atualizador da PWA nos clientes. Banco e serviços continuam os mesmos.
+
 ## Atualização: miniaturas, inserção à direita e seta nos campos numéricos
 
 Branch `codex/miniaturas-insercao`, base `bbea388`, retorno

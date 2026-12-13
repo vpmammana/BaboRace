@@ -6,7 +6,7 @@ import {miniaturaLabirinto} from './miniatura_labirinto.js';
 if(document.readyState==='loading')await new Promise(resolve=>document.addEventListener('DOMContentLoaded',resolve,{once:true}));
 const $=id=>document.getElementById(id),rpc=new ClienteRPC();
 let selecionado=null,pacote=null,modo='lobby',carro=null,sala=null,executando=false,queda=null,retomando=false,recusouGrupo=false;
-let catalogo=[],listando=false,limiteBiblioteca=0,bibliotecaMaze=null,entradaInicial=true,instalacao=null,atividade=0;
+let catalogo=[],listando=null,selecaoPedido=0,limiteBiblioteca=0,bibliotecaMaze=null,entradaInicial=true,instalacao=null,atividade=0;
 const miniaturas=new Map();
 // A new page gets its own identity; only reconnects of this page reuse the session.
 // A reservation can be reclaimed by the same anonymous visitor after a reload.
@@ -79,20 +79,29 @@ async function mostrarMiniatura(maze,container){
         if(container.isConnected)container.replaceChildren(miniaturaLabirinto(preview,maze.nome));
     }catch{if(container.isConnected)container.textContent='Miniatura indisponível';}
 }
+function atualizarDestaqueLabirinto(){
+    for(const button of $('labirintos').querySelectorAll('[data-labirinto]')){
+        const atual=Number(button.dataset.labirinto)===selecionado;
+        button.closest('.cartao').classList.toggle('selecionado',atual);
+        button.setAttribute('aria-pressed',String(atual));
+    }
+}
 async function atualizarCatalogo(){
     try{
         if(rpc.aberto){catalogo=await rpc.pedir('biblioteca','labirintos');await localGravar('catalogo',catalogo);}
         else catalogo=await localLer('catalogo')||[];
         $('labirintos').replaceChildren();
-        for(const maze of catalogo){const card=elemento('article',undefined,{class:'cartao'+(selecionado===Number(maze.id)?' selecionado':'')});
+        for(const maze of catalogo){const card=elemento('article',undefined,{class:'cartao'});
             const preview=elemento('div','Carregando miniatura…',{class:'miniatura_labirinto'});card.append(preview,elemento('h2',maze.nome));
-            const b=elemento('button','Ver partidas e treinos',{'data-labirinto':maze.id});b.onclick=()=>escolherLabirinto(Number(maze.id)).catch(e=>avisar(e.message));card.append(b);$('labirintos').append(card);mostrarMiniatura(maze,preview);}
+            const b=elemento('button','Ver partidas e treinos',{'data-labirinto':maze.id});
+            card.onclick=()=>escolherLabirinto(Number(maze.id),{revelar:true}).catch(e=>avisar(e.message));card.append(b);$('labirintos').append(card);mostrarMiniatura(maze,preview);}
+        atualizarDestaqueLabirinto();
         if(!catalogo.length)$('labirintos').append(elemento('p','Conecte-se à internet para carregar os labirintos na primeira visita.'));
         $('rede_lobby').textContent=rpc.aberto?'Conectado · escolha uma partida com vagas ou abra um treino.':'Sem conexão · treinos preparados anteriormente continuam disponíveis.';
         if(entradaInicial){
             const q=new URLSearchParams(location.search),id=Number(q.get('labirinto'));
             if(id&&catalogo.some(x=>Number(x.id)===id)){
-                entradaInicial=false;await escolherLabirinto(id);
+                entradaInicial=false;if(!await escolherLabirinto(id))return;
                 if(q.get('treino')==='1')await entrarTreino(Number(q.get('carrinho'))||pacote.carrinhos[0].id);
                 else if(q.get('instancia')&&q.get('carrinho')){
                     sala=q.get('instancia');carro=Number(q.get('carrinho'));
@@ -103,20 +112,39 @@ async function atualizarCatalogo(){
         }
     }catch(e){avisar(e.message);}
 }
-async function escolherLabirinto(id){
-    selecionado=id;$('partidas').hidden=false;
-    try{if(rpc.aberto){pacote=await rpc.pedir('biblioteca','labirinto',{labirinto_id:id});await localGravar('labirinto:'+id,pacote);}
-        else {pacote=await localLer('labirinto:'+id);if(!pacote)throw Error('Este labirinto ainda não foi preparado para jogar offline.');}
-        $('nome_labirinto').textContent=pacote.nome;$('treinar').disabled=false;
+async function escolherLabirinto(id,{revelar=false}={}){
+    const pedido=++selecaoPedido;
+    selecionado=id;pacote=null;atualizarDestaqueLabirinto();$('partidas').hidden=false;
+    $('nome_labirinto').textContent=catalogo.find(maze=>Number(maze.id)===id)?.nome||'Labirinto';
+    $('lista_partidas').replaceChildren();$('regra_partidas').textContent='Carregando labirinto…';
+    for(const action of ['treinar','criar_partida','biblioteca_lobby'])$(action).disabled=true;
+    if(revelar&&matchMedia('(max-width:800px)').matches)$('partidas').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+    try{
+        let escolhido;
+        if(rpc.aberto){
+            escolhido=await rpc.pedir('biblioteca','labirinto',{labirinto_id:id});
+            if(pedido!==selecaoPedido)return false;
+            await localGravar('labirinto:'+id,escolhido);
+        }else{escolhido=await localLer('labirinto:'+id);if(!escolhido)throw Error('Este labirinto ainda não foi preparado para jogar offline.');}
+        if(pedido!==selecaoPedido)return false;
+        pacote=escolhido;$('nome_labirinto').textContent=pacote.nome;$('treinar').disabled=false;$('biblioteca_lobby').disabled=false;
         preparaOffline(pacote).catch(()=>{});await listarPartidas();
-    }catch(e){pacote=null;$('treinar').disabled=true;throw e;}
+        return pedido===selecaoPedido;
+    }catch(e){
+        if(pedido!==selecaoPedido)return false;
+        pacote=null;$('regra_partidas').textContent=e.message;
+        for(const action of ['treinar','criar_partida','biblioteca_lobby'])$(action).disabled=true;
+        throw e;
+    }
 }
 async function listarPartidas(){
-    if(listando||!selecionado||modo!=='lobby')return;listando=true;
+    const pedido=selecaoPedido,id=selecionado;
+    if(listando===pedido||!pacote||pacote.id!==id||modo!=='lobby')return;listando=pedido;
     try{
+        if(!rpc.aberto){$('lista_partidas').replaceChildren();$('criar_partida').disabled=true;$('regra_partidas').textContent='Partidas em grupo precisam de conexão. Você pode abrir um treino já preparado.';return;}
+        const rooms=await rpc.pedir('sala','listar',{labirinto_id:id});
+        if(pedido!==selecaoPedido||modo!=='lobby')return;
         $('lista_partidas').replaceChildren();
-        if(!rpc.aberto){$('criar_partida').disabled=true;$('regra_partidas').textContent='Partidas em grupo precisam de conexão. Você pode abrir um treino já preparado.';return;}
-        const rooms=await rpc.pedir('sala','listar',{labirinto_id:selecionado});
         const free=rooms.some(r=>r.vagas>0);$('criar_partida').disabled=free;
         $('regra_partidas').textContent=free?'Há vagas nas partidas abaixo. Uma nova partida só é criada quando todas estiverem cheias.':rooms.length?'Todas as vagas estão ocupadas ou reservadas. Você pode criar outra partida.':'Nenhuma partida em andamento. Crie a primeira ou treine sozinho.';
         for(const room of rooms){const article=elemento('article',undefined,{class:'cartao'});article.append(elemento('h3','Partida '+room.id.slice(0,6)),elemento('p',`${room.ativos} ativos · ${room.vagas} vagas · ${room.reservados} reservas`,{class:'ocupacao'}));
@@ -125,7 +153,8 @@ async function listarPartidas(){
                 if(car.imagem)b.append(elemento('img',undefined,{src:car.imagem,alt:''}));b.append(elemento('span',car.nome+(car.estado==='reservado'?` · reservado por ${car.reserva_segundos} s`:car.estado==='ocupado'?' · ocupado':'')));
                 b.onclick=()=>entrarGrupo(room.id,car.id).catch(e=>{avisar(e.message);listarPartidas();});cars.append(b);}
             article.append(cars);$('lista_partidas').append(article);}
-    }catch(e){$('regra_partidas').textContent=e.message;}finally{listando=false;}
+    }catch(e){if(pedido===selecaoPedido&&modo==='lobby'){$('criar_partida').disabled=true;$('regra_partidas').textContent=e.message;}}
+    finally{if(listando===pedido)listando=null;}
 }
 async function prepararJogo(id,descriptors){
     carro=id;
@@ -257,8 +286,8 @@ async function preparaOffline(pkg){
         const channel=new MessageChannel();
         const result=new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('cache')),15000);channel.port1.onmessage=e=>{clearTimeout(timer);resolve(e.data);};});
         worker.postMessage({tipo:'preparar',urls:[...pkg.carrinhos,...pkg.objetos].map(x=>x.imagem).filter(Boolean)},[channel.port2]);
-        const ok=await result;$('status_offline').textContent=ok.ok?`${pkg.nome}: pronto para treino offline.`:'O labirinto foi guardado, mas algumas imagens ainda precisam de conexão.';
-    }catch{$('status_offline').textContent='O labirinto foi guardado neste navegador. A preparação das imagens offline ainda está pendente.';}
+        const ok=await result;if(pacote===pkg)$('status_offline').textContent=ok.ok?`${pkg.nome}: pronto para treino offline.`:'O labirinto foi guardado, mas algumas imagens ainda precisam de conexão.';
+    }catch{if(pacote===pkg)$('status_offline').textContent='O labirinto foi guardado neste navegador. A preparação das imagens offline ainda está pendente.';}
 }
 rpc.addEventListener('conexao',async e=>{
     if(!e.detail){perdeuConexao();return;}

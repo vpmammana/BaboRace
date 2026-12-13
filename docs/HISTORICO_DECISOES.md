@@ -88,6 +88,8 @@ anteriores. A especificação vigente está em [ESPECIFICACAO.md](ESPECIFICACAO.
 | 80 | Borda de Repete um pouco mais grossa e tudo que se aplica visualmente a Repete também em Sempre | Repete e Loop com borda 2 px, sombra e gradação comuns, inclusive em aninhamento misto; §3 |
 | 81 | Reduzir + para 1/6 da largura do bloco principal, à direita; miniatura na escolha do labirinto | Marcadores alinhados à direita e miniaturas SVG da geometria publicada, com cópia offline; §§3 e 6 |
 | 82 | Seta para baixo no campo numérico deve mover o cursor de inserção, sem diminuir o número | Foco na Programação e marcador depois do comando, preservando seu nível e valor; §3 |
+| 83 | Borda amarela às vezes não acompanha o clique no labirinto | Atualizar destaque em cada seleção; selecionar pelo cartão e ignorar respostas atrasadas de outra escolha; §6 |
+| 84 | No mobile, escolher o labirinto deve levar às opções de nova corrida | Rolar até partidas/treino após seleção do usuário, respeitando movimento reduzido; §6 |
 
 ## Escolhas de implementação desta entrega
 

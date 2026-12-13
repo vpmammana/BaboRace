@@ -22,7 +22,7 @@ fieldset { margin: 24px 0; border: 1px solid #c9d3e7; border-radius: 8px; }
 fieldset p, #descricao_limite { font-size: .9rem; }
 button { margin-top: 20px; padding: 11px 18px; border: 1px solid #214786; border-radius: 6px; color: white; background: #214786; font: inherit; cursor: pointer; }
 button:disabled { opacity: .5; cursor: wait; }
-button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid #edac0d; outline-offset: 2px; }
+button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid #edac0d; outline-offset: 2px; }
 .secundario, #camera_padrao { background: white; color: #214786; }
 .botoes { display: flex; flex-wrap: wrap; gap: 12px; }
 .mensagem { padding: 12px; border: 1px solid #7596bc; border-radius: 6px; background: #e9f2fc; }
@@ -31,6 +31,23 @@ a { color: #214786; }
 @media (max-width: 480px) { main { padding: 20px 16px; margin: 0 auto; } }
 [hidden] { display: none !important; }
 main:has(.posicionamento) { max-width: 1060px; }
+.secao_labirintos { margin: 12px 0; padding: 12px 16px; border: 1px solid #c9d3e7; border-radius: 8px; background: #f8faff; }
+.secao_labirintos > summary { cursor: pointer; font-weight: 600; overflow-wrap: anywhere; }
+.secao_labirintos input, .secao_labirintos select { min-width: 0; }
+.lista_labirintos { padding-left: 20px; }
+.lista_labirintos li { margin: 12px 0; overflow-wrap: anywhere; }
+.lista_labirintos a[aria-current] { font-weight: 700; }
+.lista_labirintos .estado_labirinto { margin-left: 8px; }
+.labirinto_atual { margin: 28px 0; padding-top: 20px; border-top: 2px solid #c9d3e7; }
+.titulo_labirinto { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.titulo_labirinto h2 { min-width: 0; margin: 0; overflow-wrap: anywhere; line-height: 1.3; }
+.titulo_labirinto button { margin: 0; padding: 7px 12px; }
+.estado_labirinto { display: inline-block; padding: 3px 9px; border-radius: 12px; background: #fff0c2; color: #725000; font-size: .8rem; font-weight: 600; }
+.estado_labirinto.publicado { background: #dcf2e5; color: #205e38; }
+#form_renomear { max-width: 600px; margin: 16px 0; padding: 0 16px 16px; border: 1px solid #c9d3e7; border-radius: 8px; }
+.publicacao_labirinto { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin: 16px 0; }
+.publicacao_labirinto p { flex: 1 1 280px; margin: 0; }
+.publicacao_labirinto button { margin: 0; }
 .posicionamento { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(260px, 1fr); gap: 24px; align-items: start; margin: 24px 0; }
 .previa_labirinto { margin: 0; position: sticky; top: calc(var(--altura-cabecalho-admin) + 16px); min-width: 0; }
 .previa_labirinto #mapa_previa > svg { display: block; width: 100%; height: auto; border: 2px solid #7490ba; border-radius: 6px; }

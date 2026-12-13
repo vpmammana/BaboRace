@@ -1,5 +1,19 @@
 import {miniaturaLabirinto} from './miniatura_labirinto.js';
 
+const renomear=document.getElementById('renomear_labirinto'),nomeForm=document.getElementById('form_renomear');
+if(renomear&&nomeForm){
+    const nome=nomeForm.elements.namedItem('nome');
+    function fecharNome(){
+        nome.value=nomeForm.elements.namedItem('nome_anterior').value;
+        nomeForm.hidden=true;renomear.setAttribute('aria-expanded','false');renomear.focus();
+    }
+    renomear.addEventListener('click',()=>{
+        nomeForm.hidden=false;renomear.setAttribute('aria-expanded','true');nome.focus();nome.select();
+    });
+    document.getElementById('cancelar_renomear').addEventListener('click',fecharNome);
+    nomeForm.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();fecharNome();}});
+}
+
 const data=JSON.parse(document.getElementById('dados_previa').textContent),mapa=document.getElementById('mapa_previa');
 const form=document.getElementById('form_posicao'),aviso=document.getElementById('aviso_previa');
 const modelos=new Map(data.modelos.map(m=>[String(m.id),m]));

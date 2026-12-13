@@ -111,6 +111,10 @@ configurada ao vivo em `admin.php`. O flag Original/Compartilhada de
 `admin_fisica.php` controla a interface clássica; o novo lobby sempre usa partidas
 compartilhadas e oferece treino local separadamente.
 
+Antes de publicar um rascunho, use **Renomear**, ao lado do nome, e **Salvar nome**.
+Isso altera o labirinto aberto, preservando seu mapa e objetos. **Criar uma cópia**
+é uma ação separada e cria outro labirinto; mapas publicados continuam imutáveis.
+
 Em **Administração → Aparência da Programação** (`html/admin_editor.php`),
 `cor_da_instancia_do_comando` vem ativado (`true`): o bloco inteiro recebe a cor
 do tipo, incluindo blocos dentro de Repete e Loop. Desativar restaura o visual

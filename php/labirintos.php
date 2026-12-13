@@ -13,8 +13,9 @@ function lab_number(mixed $value,float $min,float $max): float {
     return $n;
 }
 function lab_nome(mixed $value,int $max=100): string {
-    $nome=trim((string)$value);
-    if ($nome===''||strlen($nome)>$max) throw new InvalidArgumentException('Informe um nome válido.');
+    if (!is_string($value)) throw new InvalidArgumentException('Informe um nome válido.');
+    $nome=trim($value);$length=preg_match_all('/./us',$nome);
+    if ($nome===''||$length===false||$length>$max||preg_match('/[\x00-\x1F\x7F]/u',$nome)) throw new InvalidArgumentException('Informe um nome válido, com até '.$max.' caracteres.');
     return $nome;
 }
 function lab_mapas(): array {

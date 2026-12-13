@@ -46,6 +46,7 @@ async function main(){
         await login(page);
         for(const path of ['admin.php','admin_fisica.php','admin_editor.php','admin_labirintos.php?labirinto=3']){await page.goto(base+'/html/'+path);await header(page);}
         await page.waitForSelector('#mapa_previa > svg');assert.equal(await page.locator('#mapa_previa .desenho_chegada').count(),0);
+        await page.locator('#copiar_labirinto>summary').click();
         const clone=acao(page,'clonar');await clone.locator('[name=nome]').fill('Oficina com chegadas '+Date.now());await clone.getByRole('button').click();await page.getByRole('status').waitFor();
         const id=Number(new URL(page.url()).searchParams.get('labirinto')),initial=contar(id),csrf=await page.locator('[name=csrf]').first().inputValue();
         await page.waitForSelector('#mapa_previa .desenho_chegada');
@@ -118,7 +119,7 @@ async function main(){
         await catalog.screenshot({path:'runtime/chegada-jogo.png'});
         await context.setOffline(true);await catalog.reload();await catalog.waitForFunction(()=>window.baborace?.rpc);
         const offline=await catalog.evaluate(async()=>typeof(await import('./chegada.js')).desenhoChegada);assert.equal(offline,'function');await context.setOffline(false);
-        await page.goto(base+`/html/admin_labirintos.php?labirinto=${id}`);await acao(page,'clonar').locator('[name=nome]').fill('Cópia preserva proporções '+Date.now());await acao(page,'clonar').getByRole('button').click();await page.getByRole('status').waitFor();
+        await page.goto(base+`/html/admin_labirintos.php?labirinto=${id}`);await page.locator('#copiar_labirinto>summary').click();await acao(page,'clonar').locator('[name=nome]').fill('Cópia preserva proporções '+Date.now());await acao(page,'clonar').getByRole('button').click();await page.getByRole('status').waitFor();
         const cloneId=Number(new URL(page.url()).searchParams.get('labirinto'));
         assert.deepEqual(sql(`SELECT largura,altura FROM labirinto_objetos WHERE labirinto_id=${cloneId} AND largura IS NOT NULL ORDER BY id`),[{largura:'12',altura:'3'},{largura:'2',altura:'8'}]);
         assert.deepEqual(errors,[]);

@@ -2,7 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__.'/../php/labirintos.php';
 admin_inicia_sessao();$db=baborace_db();$user=admin_exige_usuario($db);
-$message=isset($_GET['salvo'])?'Alterações salvas.':'';$error=false;$chosen=(int)($_GET['labirinto']??0);
+$message=isset($_GET['renomeado'])?'Nome do labirinto atualizado.':(isset($_GET['salvo'])?'Alterações salvas.':'');$error=false;$chosen=(int)($_GET['labirinto']??0);
 if ($_SERVER['REQUEST_METHOD']==='POST') {
     admin_confere_csrf();
     try {
@@ -40,7 +40,12 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
             } else {
                 $maze=lab_query($db,'SELECT * FROM labirintos WHERE id=? FOR UPDATE',[$id])->get_result()->fetch_assoc();
                 if (!$maze||(int)$maze['publicado']===1) throw new InvalidArgumentException('Labirintos publicados são imutáveis. Crie uma cópia para alterar.');
-                if ($action==='posicionar') {
+                if ($action==='renomear') {
+                    $name=lab_nome($_POST['nome']??'');
+                    if (!is_string($_POST['nome_anterior']??null)||!hash_equals($maze['nome'],$_POST['nome_anterior'])) throw new RuntimeException('O nome foi alterado em outra tela. Confira o nome atual e salve novamente.',409);
+                    lab_query($db,'UPDATE labirintos SET nome=? WHERE id=?',[$name,$id]);
+                    $anchor='&renomeado=1#labirinto_atual';
+                } elseif ($action==='posicionar') {
                     $count=lab_query($db,'SELECT COUNT(*) n FROM labirinto_objetos WHERE labirinto_id=?',[$id])->get_result()->fetch_assoc();
                     if ((int)$count['n']>=120) throw new InvalidArgumentException('Limite de objetos atingido.');
                     $model=lab_query($db,'SELECT o.*,p.forma,p.largura,p.altura FROM objetos o JOIN perfis_fisicos p ON p.id=o.perfil_fisico_id WHERE o.id=?',[(int)($_POST['objeto_id']??0)])->get_result()->fetch_assoc();
@@ -71,7 +76,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
         header('Location: ./admin_labirintos.php?salvo=1&labirinto='.$id.$anchor,true,303);exit;
     } catch (InvalidArgumentException|JsonException $e) {http_response_code(422);$message=$e->getMessage();$error=true;}
       catch (mysqli_sql_exception $e) {http_response_code(422);$message='Confira os modelos, perfis e objetos selecionados.';$error=true;}
-      catch (RuntimeException $e) {http_response_code(503);$message=$e->getMessage();$error=true;}
+      catch (RuntimeException $e) {http_response_code($e->getCode()===409?409:503);$message=$e->getMessage();$error=true;}
 } elseif (!in_array($_SERVER['REQUEST_METHOD'],['GET','HEAD'],true)){header('Allow: GET, HEAD, POST');http_response_code(405);exit;}
 $mazes=$db->query('SELECT * FROM labirintos ORDER BY id DESC')->fetch_all(MYSQLI_ASSOC);
 $profiles=$db->query('SELECT id,nome,massa,atrito,elasticidade FROM perfis_fisicos ORDER BY id')->fetch_all(MYSQLI_ASSOC);
@@ -86,19 +91,50 @@ $positionValue=fn(string $key,mixed $default)=>admin_html((string)($positionInpu
 $modelId=(int)($positionInput['objeto_id']??($models[0]['id']??0));$selectedModel=null;
 foreach ($models as $model) if ((int)$model['id']===$modelId) $selectedModel=$model;
 $isArrival=($selectedModel['aparencia']??'')==='chegada';
+$failedAction=$error?(string)($_POST['acao']??''):'';
+$formValue=fn(string $action,string $field,string $default='')=>admin_html((string)($failedAction===$action&&is_string($_POST[$field]??null)?$_POST[$field]:$default));
 function lab_fields(string $action,int $id=0): void { ?><input type="hidden" name="csrf" value="<?=admin_html(admin_csrf())?>"><input type="hidden" name="acao" value="<?=admin_html($action)?>"><input type="hidden" name="labirinto_id" value="<?=$id?>"><?php }
 admin_cabecalho('Labirintos, objetos e partidas', 'labirintos'); ?>
 <?php if ($message): ?><p role="<?=$error?'alert':'status'?>" class="mensagem"><?=admin_html($message)?></p><?php endif; ?>
-<p>Partidas públicas usam física compartilhada. Treinos são individuais. Labirintos publicados preservam mapa, carrinhos, perfis e objetos; alterações exigem uma nova cópia, com biblioteca própria.</p>
-<h2>Labirintos</h2><ul><?php foreach($mazes as $m): ?><li><a href="?labirinto=<?=$m['id']?>"><?=admin_html($m['nome'])?></a> — <?=$m['publicado']?'publicado':'rascunho'?></li><?php endforeach; ?></ul>
-<form method="post"><?php lab_fields('novo'); ?><h3>Novo labirinto a partir de arquivo</h3><label>Nome<input name="nome" required maxlength="100"></label><label>Mapa<select name="arquivo"><?php foreach(lab_mapas() as $f): ?><option><?=admin_html($f)?></option><?php endforeach; ?></select></label><button>Criar rascunho de labirinto</button></form>
+<details class="secao_labirintos" id="escolher_labirinto" <?=!$maze&&$failedAction!=='novo'?'open':''?>>
+    <summary><?=$maze?'Trocar labirinto':'Escolher labirinto'?></summary>
+    <ul class="lista_labirintos"><?php foreach($mazes as $m): ?><li><a href="?labirinto=<?=$m['id']?>#labirinto_atual" <?=(int)$m['id']===$chosen?'aria-current="true"':''?>><?=admin_html($m['nome'])?></a><span class="estado_labirinto <?=$m['publicado']?'publicado':''?>"><?=$m['publicado']?'Publicado':'Rascunho'?></span></li><?php endforeach; ?></ul>
+</details>
+<details class="secao_labirintos" id="novo_labirinto" <?=$failedAction==='novo'?'open':''?>>
+    <summary>Novo labirinto a partir de arquivo</summary>
+    <form method="post"><?php lab_fields('novo'); ?>
+        <label>Nome do novo labirinto<input name="nome" required maxlength="100" value="<?=$formValue('novo','nome')?>"></label>
+        <label>Arquivo do mapa<select name="arquivo" required><option value="">Escolha um mapa</option><?php foreach(lab_mapas() as $f): ?><option value="<?=admin_html($f)?>" <?=$failedAction==='novo'&&($_POST['arquivo']??'')===$f?'selected':''?>><?=admin_html($f)?></option><?php endforeach; ?></select></label>
+        <button>Criar rascunho de labirinto</button>
+    </form>
+</details>
 <?php if($maze): ?>
-<h2><?=admin_html($maze['nome'])?></h2>
-<form method="post"><?php lab_fields('clonar',$chosen); ?><label>Nome da cópia<input name="nome" required maxlength="100" value="<?=admin_html($maze['nome'].' — cópia')?>"></label><button>Criar cópia para alterar</button></form>
+<section class="labirinto_atual" id="labirinto_atual" aria-labelledby="nome_labirinto_atual">
+<div class="titulo_labirinto">
+    <h2 id="nome_labirinto_atual"><?=admin_html($maze['nome'])?></h2>
+    <?php if(!$maze['publicado']): ?><button type="button" class="secundario" id="renomear_labirinto" aria-controls="form_renomear" aria-expanded="<?=$failedAction==='renomear'?'true':'false'?>">Renomear</button><?php endif; ?>
+    <span class="estado_labirinto <?=$maze['publicado']?'publicado':''?>"><?=$maze['publicado']?'Publicado':'Rascunho'?></span>
+</div>
+<?php if(!$maze['publicado']): ?>
+<form method="post" id="form_renomear" <?=$failedAction==='renomear'?'':'hidden'?>>
+    <?php lab_fields('renomear',$chosen); ?><input type="hidden" name="nome_anterior" value="<?=admin_html($maze['nome'])?>">
+    <label>Nome do labirinto<input name="nome" required maxlength="100" value="<?=$formValue('renomear','nome',$maze['nome'])?>"></label>
+    <div class="botoes"><button>Salvar nome</button><button type="button" class="secundario" id="cancelar_renomear">Cancelar</button></div>
+</form>
+<div class="publicacao_labirinto">
+    <p>As alterações ficam salvas neste rascunho. Publique quando estiver pronto para disponibilizá-lo na escolha de labirintos.</p>
+    <form method="post"><?php lab_fields('publicar',$chosen); ?><button>Publicar labirinto</button></form>
+</div>
+<?php else: ?><p>Este labirinto está disponível no jogo. Mapa, carrinhos, perfis e objetos estão preservados; para alterar, crie uma cópia com biblioteca própria.</p><?php endif; ?>
+<details class="secao_labirintos" id="copiar_labirinto" <?=$failedAction==='clonar'?'open':''?>>
+    <summary>Criar uma cópia</summary>
+    <p>Cria outro labirinto para edição, mantendo este intacto.</p>
+    <form method="post"><?php lab_fields('clonar',$chosen); ?><label>Nome da nova cópia<input name="nome" required maxlength="100" value="<?=$formValue('clonar','nome')?>"></label><button>Criar cópia para alterar</button></form>
+</details>
 <section class="posicionamento" id="posicionamento" aria-label="Posicionamento de objetos">
 <figure class="previa_labirinto">
     <div id="mapa_previa"></div>
-    <figcaption>Prévia de <?=admin_html($maze['nome'])?>. X cresce para a direita; Y cresce para cima. As coordenadas indicam o centro do objeto.</figcaption>
+    <figcaption>X cresce para a direita; Y cresce para cima. As coordenadas indicam o centro do objeto.</figcaption>
     <p id="aviso_previa" class="ajuda_campo" aria-live="polite"></p>
     <noscript>Ative o JavaScript para ver o posicionamento no mapa.</noscript>
 </figure>
@@ -126,20 +162,27 @@ admin_cabecalho('Labirintos, objetos e partidas', 'labirintos'); ?>
     <label>Rotação (radianos)<input type="number" name="angulo" min="-6.284" max="6.284" step="any" value="<?=$positionValue('angulo',0)?>" required></label>
     <button>Adicionar objeto ao labirinto</button>
 </form>
-<?php else: ?><p>Este labirinto está publicado. A prévia mostra a geometria e os objetos preservados no jogo. Crie uma cópia para alterar posições e formatos.</p><?php endif; ?>
+<?php else: ?><p>A prévia mostra as posições iniciais dos carrinhos e objetos desta versão publicada.</p><?php endif; ?>
 </section>
 <script type="application/json" id="dados_previa"><?=json_encode(['pacote'=>$preview,'nome'=>$maze['nome'],'modelos'=>$models,'adicionado'=>(int)($_GET['colocado']??0)],JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_THROW_ON_ERROR)?></script>
 <script type="module" src="./admin_labirintos.js"></script>
-<p>Objetos colocados neste labirinto:</p><ul class="objetos_colocados"><?php foreach($placements as $p): ?><li>#<?=$p['id']?> <?=admin_html($p['nome'])?> — X <?=admin_html((string)$p['x'])?>, Y <?=admin_html((string)$p['y'])?><?php if($p['largura']!==null): ?> · <?=admin_html($p['largura'].' × '.$p['altura'])?> (% do mapa)<?php endif; ?>
+<h3>Objetos neste labirinto</h3><?php if(!$placements): ?><p>Nenhum objeto adicionado.</p><?php endif; ?><ul class="objetos_colocados"><?php foreach($placements as $p): ?><li>#<?=$p['id']?> <?=admin_html($p['nome'])?> — X <?=admin_html((string)$p['x'])?>, Y <?=admin_html((string)$p['y'])?><?php if($p['largura']!==null): ?> · <?=admin_html($p['largura'].' × '.$p['altura'])?> (% do mapa)<?php endif; ?>
 <?php if(!$maze['publicado']): ?><form method="post"><?php lab_fields('remover',$chosen); ?><input type="hidden" name="colocacao_id" value="<?=$p['id']?>"><button>Remover objeto #<?=$p['id']?></button></form><?php endif; ?></li><?php endforeach; ?></ul>
+<details class="secao_labirintos" id="eventos_labirinto" <?=in_array($failedAction,['evento','remover_evento'],true)?'open':''?>>
+<summary>Eventos deste labirinto (<?=count($events)?>)</summary>
 <?php if(!$maze['publicado']): ?>
 <form method="post"><?php lab_fields('evento',$chosen); ?><h3>Acionar evento</h3><label>Coleta ou gatilho de origem<select name="origem"><?php foreach($placements as $p): if(!in_array($p['comportamento'],['coleta','gatilho','objetivo'],true))continue; ?><option value="<?=$p['id']?>">#<?=$p['id']?> <?=admin_html($p['nome'])?></option><?php endforeach; ?></select></label><label>Ação<select name="tipo"><option value="abrir">Abrir objeto ou porta</option><option value="concluir">Concluir objetivo</option></select></label><label>Objeto a abrir (somente na ação Abrir)<select name="destino"><?php foreach($placements as $p): ?><option value="<?=$p['id']?>">#<?=$p['id']?> <?=admin_html($p['nome'])?></option><?php endforeach; ?></select></label><button>Adicionar evento</button></form>
 <?php endif; ?>
 <ul><?php foreach($events as $e): ?><li>Objeto #<?=$e['origem_objeto_id']?> → <?=admin_html($e['tipo_codigo'])?> <?=$e['destino_objeto_id']?'#'.$e['destino_objeto_id']:''?><?php if(!$maze['publicado']): ?><form method="post"><?php lab_fields('remover_evento',$chosen); ?><input type="hidden" name="evento_id" value="<?=$e['id']?>"><button>Remover evento</button></form><?php endif; ?></li><?php endforeach; ?></ul>
-<?php if(!$maze['publicado']): ?><form method="post"><?php lab_fields('publicar',$chosen); ?><p>Publicar congela a geometria e os modelos atuais. O servidor verificará os corpos antes da publicação.</p><button>Publicar labirinto</button></form><?php endif; ?>
+</details>
+</section>
 <?php endif; ?>
-<h2>Modelos de objetos</h2><p>Massa, atrito, restituição e forma vêm do perfil físico. O tipo estático mantém o objeto imóvel; não exige massa artificialmente grande. Coletas e gatilhos detectam passagem sem bloquear. Nesta versão, coleta é única para a partida, sem reaparecimento.</p>
+<details class="secao_labirintos" id="modelos_objetos" <?=$failedAction==='modelo'?'open':''?>>
+<summary>Catálogo de modelos de objetos</summary><p>Massa, atrito, restituição e forma vêm do perfil físico. O tipo estático mantém o objeto imóvel; não exige massa artificialmente grande. Coletas e gatilhos detectam passagem sem bloquear. Nesta versão, coleta é única para a partida, sem reaparecimento.</p>
 <ul><?php foreach($models as $o): ?><li><?=admin_html($o['nome'].' · '.$o['corpo'].' · '.$o['comportamento'].' · '.$o['perfil_nome'])?></li><?php endforeach; ?></ul>
 <form method="post"><?php lab_fields('modelo',$chosen); ?><label>Nome do modelo<input name="nome" required maxlength="80"></label><label>Perfil físico<select name="perfil_id"><?php foreach($profiles as $p): ?><option value="<?=$p['id']?>"><?=admin_html($p['nome'].' · massa '.$p['massa'].' · atrito '.$p['atrito'].' · restituição '.$p['elasticidade'])?></option><?php endforeach; ?></select></label><label>Tipo de corpo<select name="corpo"><option value="dinamico">Móvel</option><option value="estatico">Estático (imóvel)</option></select></label><label>Comportamento<select name="comportamento"><option value="solido">Sólido</option><option value="coleta">Coleta</option><option value="gatilho">Gatilho</option><option value="porta">Porta</option><option value="objetivo">Objetivo</option></select></label><label>Imagem<select name="imagem"><option value="">Forma simples</option><?php foreach($images as $f): ?><option value="<?=admin_html($f['photo_filename_fantasia'])?>"><?=admin_html($f['nome_fantasia'])?></option><?php endforeach; ?></select></label><label>Deformação visual máxima de referência (0 a 0,3)<input name="deformacao" type="number" min="0" max=".3" step=".01" value=".12"></label><button>Criar modelo de objeto</button></form>
-<h2>Inatividade das partidas</h2><form method="post"><?php lab_fields('inatividade',$chosen); ?><label>Segundos sem atividade<input type="number" name="segundos" min="60" max="86400" value="<?=$db->query('SELECT inatividade_segundos FROM configuracoes_partidas WHERE id=1')->fetch_row()[0]?>" required></label><p>Programa em execução ou interação do jogador mantém a partida ativa. Reservas de reconexão duram dez segundos. O encerramento não apaga programas publicados ou rascunhos.</p><button>Salvar prazo de inatividade</button></form>
+</details>
+<details class="secao_labirintos" id="config_partidas" <?=$failedAction==='inatividade'?'open':''?>>
+<summary>Inatividade das partidas</summary><form method="post"><?php lab_fields('inatividade',$chosen); ?><label>Segundos sem atividade<input type="number" name="segundos" min="60" max="86400" value="<?=$db->query('SELECT inatividade_segundos FROM configuracoes_partidas WHERE id=1')->fetch_row()[0]?>" required></label><p>Partidas públicas usam física compartilhada; treinos são individuais. Programa em execução ou interação do jogador mantém a partida ativa. Reservas de reconexão duram dez segundos. O encerramento não apaga programas publicados ou rascunhos.</p><button>Salvar prazo de inatividade</button></form>
+</details>
 <?php admin_rodape(); ?>

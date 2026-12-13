@@ -164,6 +164,22 @@ dos blocos). A seção atual fica destacada; no celular a faixa rola horizontalm
 e mantém a aba atual visível. A navegação continua disponível por teclado e pelo
 histórico do navegador. Login e confirmação de e-mail não exibem as abas.
 
+O labirinto aberto tem título único e indicação **Rascunho**/**Publicado**.
+Em rascunhos, **Renomear**, ao lado do título, abre o campo do nome atual;
+**Salvar nome** (ou Enter) atualiza esse mesmo labirinto. **Cancelar** ou Escape
+descarta a edição do nome. Objetos, eventos, mapa e identidade do labirinto
+permanecem iguais. O nome aceita até 100 caracteres, inclusive acentuados.
+O salvamento exige sessão administrativa/CSRF e bloqueia alterações em publicados;
+uma aba com nome antigo recebe conflito em vez de sobrescrever outra renomeação.
+Não requer migração: utiliza `labirintos.nome` existente.
+
+**Trocar labirinto**, **Novo labirinto a partir de arquivo** e **Criar uma cópia**
+expandem apenas os campos da ação escolhida. Criar uma cópia pede um nome novo,
+sem acumular sufixos “cópia”; criar a partir de arquivo exige escolher o mapa
+explicitamente. **Publicar labirinto** fica junto do estado do rascunho. Eventos
+do labirinto, catálogo global de modelos e inatividade ficam em seções recolhidas.
+Erros reabrem o formulário correspondente. Renomear não publica o rascunho.
+
 Ao selecionar um labirinto, **Posicionamento de objetos** exibe a geometria,
 os objetos e os carrinhos iniciais. Em rascunhos, trocar o modelo, X/Y, rotação
 ou dimensões atualiza a prévia sem gravar. Clique/toque no mapa preenche X/Y;

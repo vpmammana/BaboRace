@@ -69,12 +69,12 @@ class Biblioteca {
     const v=rows[0];if(!v || (v.estado!=='publicado'&&Number(v.autor_visitante_id)!==visitor))fail('Programa não encontrado.','ausente');
     const [variables]=await db.execute('SELECT chave,nome FROM variaveis_programa WHERE versao_id=? ORDER BY chave',[v.id]);
     const [commands]=await db.execute('SELECT chave,pai_chave,ordem,tipo_codigo FROM comandos_programa WHERE versao_id=? AND chave<>0 ORDER BY ordem,chave',[v.id]);
-    const [args]=await db.execute('SELECT comando_chave,parametro,literal,variavel_chave FROM argumentos_comando WHERE versao_id=?',[v.id]);
+    const [args]=await db.execute('SELECT comando_chave,parametro,literal,variavel_chave,sistema_codigo FROM argumentos_comando WHERE versao_id=?',[v.id]);
     const byId=new Map(commands.map(c=>[Number(c.chave),{id:Number(c.chave),tipo:c.tipo_codigo,...(BLOCOS.includes(c.tipo_codigo)?{blocos:[]}:{} )}]));
     for(const a of args) {
       const n=byId.get(Number(a.comando_chave));
       if(a.parametro==='destino')n.destino=a.variavel_chave;
-      else n[a.parametro]=a.variavel_chave===null?Number(a.literal):{variavel:a.variavel_chave};
+      else n[a.parametro]=a.sistema_codigo?{sistema:a.sistema_codigo}:a.variavel_chave===null?Number(a.literal):{variavel:a.variavel_chave};
     }
     const blocks=[];
     for(const c of commands) (Number(c.pai_chave)===0?blocks:byId.get(Number(c.pai_chave)).blocos).push(byId.get(Number(c.chave)));
@@ -96,8 +96,8 @@ class Biblioteca {
         await db.execute('INSERT INTO comandos_programa (versao_id,chave,pai_chave,ordem,tipo_codigo) VALUES (?,?,?,?,?)',[id,n.id,parent,i,n.tipo]);
         for(const parametro of PARAMETROS[n.tipo]){
           const valor=n[parametro];
-          await db.execute('INSERT INTO argumentos_comando (versao_id,comando_chave,tipo_codigo,parametro,literal,variavel_chave) VALUES (?,?,?,?,?,?)',
-            [id,n.id,n.tipo,parametro,typeof valor==='number'?valor:null,typeof valor==='object'?valor.variavel:null]);
+          await db.execute('INSERT INTO argumentos_comando (versao_id,comando_chave,tipo_codigo,parametro,literal,variavel_chave,sistema_codigo) VALUES (?,?,?,?,?,?,?)',
+            [id,n.id,n.tipo,parametro,typeof valor==='number'?valor:null,valor?.variavel||null,valor?.sistema||null]);
         }
         if(n.destino)await db.execute("INSERT INTO argumentos_comando (versao_id,comando_chave,tipo_codigo,parametro,variavel_chave) VALUES (?,?,?,'destino',?)",[id,n.id,n.tipo,n.destino]);
         if(n.blocos)await visit(n.blocos,n.id);

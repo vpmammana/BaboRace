@@ -19,13 +19,13 @@ async function main(){
  let page;const errors=[];
  try{
   const a=await browser.newContext({viewport:{width:1440,height:1000}});page=await open(a);page.on('pageerror',e=>errors.push(e.message));
-  const before=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');assert.equal(before.length,7);
+  const before=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');assert.equal(before.length,8);
   let legacy=await rpc(page,'biblioteca','criar',{labirinto_id:1,operacao:randomUUID()});
   legacy=await rpc(page,'biblioteca','salvar',{...legacy,variaveis:[{chave:'a',nome:'antiga'}],blocos:[{id:1,tipo:'definir',destino:'a',valor:7}],operacao:randomUUID()});
   // Recreate schema 006 in this disposable DB with an existing normalized tree.
   sql("DELETE FROM parametros_comando WHERE tipo_codigo='se'");sql("DELETE FROM tipos_comando WHERE codigo IN ('se','sair_laco','parar')");
   sql("ALTER TABLE argumentos_comando DROP CONSTRAINT ck_argumento_valor, ADD CONSTRAINT CONSTRAINT_1 CHECK ((literal IS NOT NULL AND variavel_chave IS NULL AND parametro='valor') OR (literal IS NULL AND variavel_chave IS NOT NULL))");
-  sql("DELETE FROM schema_migrations WHERE versao='007_controle_fluxo.sql'");
+  sql("DELETE FROM schema_migrations WHERE versao IN ('007_controle_fluxo.sql','008_variaveis_posicao.sql')");
   for(let i=0;i<2;i++)execFileSync('docker',[...compose,'exec','-T','web','php','/var/www/baborace/php/migrar.php']);
   assert.deepEqual(sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao'),before);
   assert.deepEqual(await rpc(page,'biblioteca','ler',{id:legacy.id}),legacy);

@@ -18,8 +18,9 @@ O Baborace está sempre em tempo de execução e é projetado para que a crianç
 
 ## Labirintos, biblioteca, variáveis e objetos — ambiente experimental
 
-O branch atual, `codex/controle-fluxo`, acrescenta **Se**, **Saia do laço** e
-**Pare o programa**. Mantém a confirmação de exclusão, biblioteca em cards com
+O branch atual, `codex/variaveis-posicao`, acrescenta as variáveis permanentes
+**posição X** e **posição Y** do próprio carrinho. Mantém **Se**, **Saia do laço**,
+**Pare o programa**, confirmação de exclusão, biblioteca em cards com
 prévias e os comandos como blocos
 com aba e campo único para número/variável, além de miniaturas, cores, PWA, volume,
 biblioteca e comando **Multiplique**. O ambiente oferece seleção de labirintos e partidas,
@@ -49,6 +50,17 @@ e decimais. Enter zera as variáveis e inicia o programa. O chip não é editáv
 O rascunho é salvo automaticamente; **Gravar e publicar** disponibiliza uma versão
 imutável na biblioteca. Editar uma publicação cria outro rascunho. As opiniões são
 **Funciona**, **Não funciona** e **Funciona em parte**, uma por identidade e versão.
+
+**posição X** e **posição Y** estão sempre disponíveis, inclusive em programas
+antigos ou vazios. Mostram o centro do carrinho na escala de 0 a 100 do labirinto:
+X cresce para a direita e Y para cima, independentemente do zoom. São automáticas,
+sem botão de apagar e sem atribuição por Defina/Incremente/Multiplique; podem ser
+usadas como valores ou nos dois lados do Se. Os chips acompanham o carrinho visível
+mesmo com o programa parado, com até duas casas decimais; os comandos consultam
+a posição da simulação ao executar, com sua precisão completa. No compartilhado,
+o servidor usa a posição real daquele jogador. O treino offline usa a física local.
+Essas duas variáveis não ocupam as 32 declarações disponíveis para o jogador e
+seus valores atuais não são gravados no programa.
 
 **Se … = … então** aceita número ou variável em cada lado. Use seu **+** interno
 para inserir comandos, outros Se ou laços. A comparação numérica é avaliada ao
@@ -377,6 +389,10 @@ ativado por padrão, revisão e vínculo ao administrador que salvou a opção.
 A migração 007 acrescenta `se`, `sair_laco` e `parar`, os operandos normalizados
 `esquerda`/`direita` da condição e o CHECK que permite literais nesses dois lados.
 Destinos continuam exigindo referências de variável. Programas anteriores são preservados.
+A migração 008 cria `variaveis_sistema` e a referência `sistema_codigo` em
+`argumentos_comando`, com FK e exclusão mútua entre literal, variável do programa
+e variável do sistema. Destinos não aceitam variáveis do sistema. Posições atuais
+permanecem na simulação; programas/publicações anteriores não são reescritos.
 `schema_migrations` registra a versão e o SHA-256 de cada arquivo aplicado. Não
 altere migrações já aplicadas: acrescente um novo arquivo numerado. O DDL é
 reexecutável e não apaga configurações nem dados dos jogadores.

@@ -2,7 +2,7 @@ import {cores,elemento,criarBloco} from './programa_visual.js';
 import {campoValor,fecharOpcoes} from './campo_valor.js';
 export {cores,elemento} from './programa_visual.js';
 const $=id=>document.getElementById(id);
-const {BLOCOS,LACOS,PARAMETROS}=window.BaboPrograma;
+const {BLOCOS,LACOS,PARAMETROS,VARIAVEIS_SISTEMA}=window.BaboPrograma;
 export class EditorPrograma {
     constructor({mudou,executar,perguntar,avisar}) {
         this.mudou=mudou;this.executar=executar;this.perguntar=perguntar;this.avisar=avisar;
@@ -85,7 +85,16 @@ export class EditorPrograma {
         if(emUso()){avisarUso();return;}
         doc.variaveis=doc.variaveis.filter(x=>x!==v);this.mudou();this.renderizar();$('criar_variavel').focus({preventScroll:true});
     }
-    atualizarValores(values){this.valores=values||{};for(const out of $('chips').querySelectorAll('output'))out.textContent=String(this.valores[out.dataset.chave]??0);}
+    atualizarValores(values){this.valores=values||{};for(const out of $('chips').querySelectorAll('output[data-chave]'))out.textContent=String(this.valores[out.dataset.chave]??0);}
+    atualizarPosicao(posicao){
+        this.posicao=posicao;
+        for(const out of $('chips').querySelectorAll('output[data-sistema]')){
+            const value=posicao?.[VARIAVEIS_SISTEMA[out.dataset.sistema].eixo];
+            const text=Number.isFinite(value)?value.toLocaleString('pt-BR',{maximumFractionDigits:2}):'—';
+            if(out.textContent!==text)out.textContent=text;
+            out.title=Number.isFinite(value)?String(value):'Aguardando posição do carrinho';
+        }
+    }
     dropdownVariavel(selected,label,change){
         const select=elemento('select',undefined,{'aria-label':label});
         for(const v of this.doc.variaveis){const option=elemento('option',v.nome,{value:v.chave});option.selected=v.chave===selected;select.append(option);}
@@ -96,6 +105,11 @@ export class EditorPrograma {
         fecharOpcoes();
         const active=document.activeElement?.id;
         $('chips').replaceChildren();
+        for(const [codigo,v] of Object.entries(VARIAVEIS_SISTEMA)){
+            const chip=elemento('span',undefined,{class:'chip chip_sistema',title:'Coordenada do centro do seu carrinho · somente leitura'});
+            chip.append(elemento('span',v.nome),elemento('output','—',{'data-sistema':codigo,'aria-label':`Valor de ${v.nome}`,'aria-live':'off'}));$('chips').append(chip);
+        }
+        this.atualizarPosicao(this.posicao);
         for(const v of this.doc.variaveis){
             const chip=elemento('span',undefined,{class:'chip'});chip.append(elemento('span',v.nome));
             chip.append(elemento('output',String(this.valores[v.chave]??0),{'data-chave':v.chave,'aria-label':`Valor de ${v.nome}`}));

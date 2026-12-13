@@ -4,7 +4,7 @@
   else root.BaboFisica=factory(root.planck,root.BaboPrograma);
 })(typeof globalThis==='object'?globalThis:this,function(pl,programa){
 'use strict';
-const {ProgramaVM}=programa;
+const {ProgramaVM,VARIAVEIS_SISTEMA}=programa;
 const STEP = 1 / 60;
 const COMMAND_TICKS = 18; // The existing editor's 300 ms cycle, independent of display FPS.
 const MAX_STEPS = 10000;
@@ -177,7 +177,7 @@ class PhysicsWorld {
     const a = this.actors.get(id); if (!a) throw new Error('Objeto não encontrado.');
     if(a.kind!=='carrinho')throw new Error('Somente carrinhos executam programas.');
     if(variables!==undefined) {
-      const vm=new ProgramaVM(nodes,variables);
+      const vm=new ProgramaVM(nodes,variables,codigo=>a.body.getPosition()[VARIAVEIS_SISTEMA[codigo].eixo]);
       a.valores=vm.valores; a.run++;a.program={vm,steps:[],pc:0,continuous:vm.continuo,next:this.tick+COMMAND_TICKS};
       this.report(a,'iniciado'); return;
     }

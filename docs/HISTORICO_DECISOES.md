@@ -101,6 +101,7 @@ anteriores. A especificação vigente está em [ESPECIFICACAO.md](ESPECIFICACAO.
 | 93 | Criar break de Repete/Sempre que continue depois do laço; sem continuação o programa termina | Saia do laço, ancestral de laço mais próximo, atravessando Se internos e preservando laços externos; sem argumentos; §3 |
 | 94 | Criar kill ou nome canônico para interromper imediatamente | Pare o programa encerra todas as instruções do próprio carrinho no ciclo em que é executado, preservando jogadores remotos e física; Freio controla a frenagem; §3 |
 | 95 | Se variável = número ou outra variável, então, abrindo bloco que aceita comandos | Se com igualdade, campos de número/variável nos dois lados, + interno, aninhamento, biblioteca e DDL 007; sem Senão nesta etapa; §3 |
+| 96 | Criar duas variáveis para posição X/Y do carro que sempre existam | Variáveis permanentes de leitura do próprio carrinho, chips ao vivo, operandos e condições, servidor/treino/offline, catálogo e referências normalizados na migração 008; §4 |
 
 ## Escolhas de implementação desta entrega
 

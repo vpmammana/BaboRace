@@ -2,8 +2,8 @@ import {normaliza_camera} from './configuracao_camera.js';
 import {elemento} from './editor_programa.js';
 const $=id=>document.getElementById(id);
 export class MundoVisual {
-    constructor({status,evento}){
-        this.status=status;this.evento=evento;this.config=normaliza_camera({});this.zoom=1;this.x=0;this.y=0;
+    constructor({status,evento,posicao}){
+        this.status=status;this.evento=evento;this.posicao=posicao;this.config=normaliza_camera({});this.zoom=1;this.x=0;this.y=0;
         this.frames=[];this.offsets=[];this.views=new Map();this.lastStates=new Map();this.effects=new Map();this.events=[];
         this.sequence=0;this.impactSeen=new Set();this.eventSeen=new Set();this.last=performance.now();this.acc=0;this.pausado=false;
         this.audioAt=0;this.vozes=0;this.som=localStorage.getItem('baborace.som')==='1';$('som').checked=this.som;
@@ -24,6 +24,7 @@ export class MundoVisual {
         const render=now=>{this.frame(now);requestAnimationFrame(render);};requestAnimationFrame(render);
     }
     carregar(pkg,carId,descriptors){
+        this.posicao?.(null);
         this.pkg=pkg;this.carId=carId;this.world=null;this.frozen=[];this.frames=[];this.offsets=[];this.sequence=0;this.room=null;
         this.lastStates.clear();this.effects.clear();this.events=[];this.impactSeen.clear();this.eventSeen.clear();this.views.clear();$('cena').replaceChildren();
         for(const wall of pkg.mapa.pontos){const e=elemento('div',undefined,{class:'parede'});
@@ -90,6 +91,7 @@ export class MundoVisual {
     }
     pintar(states,now){
         for(const s of states){
+            if(s.id===this.carId)this.posicao?.(s);
             this.lastStates.set(s.id,s);const v=this.views.get(s.id);if(!v)continue;
             v.body.hidden=s.ativo===false;v.body.style.left=s.x*10+'px';v.body.style.top=(100-s.y)*10+'px';
             v.body.style.transform=`translate(-50%,-50%) rotate(${-s.angulo}rad)`;

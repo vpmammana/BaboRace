@@ -52,8 +52,8 @@ export class BibliotecaProgramas {
         article.append(resumo,preview);
         const render=doc=>{
             if(doc.estado==='rascunho'&&!doc.blocos?.length){article.remove();return;}
-            const n=mostrarPrograma(doc,preview),v=doc.variaveis.length;
-            resumo.textContent=`${n} ${n===1?'comando':'comandos'} · ${v} ${v===1?'variável':'variáveis'}`;preview.dataset.pronto='true';article.hidden=false;
+            const n=mostrarPrograma(doc,preview),automaticas=Object.keys(window.BaboPrograma.VARIAVEIS_SISTEMA).length,v=doc.variaveis.length+automaticas;
+            resumo.textContent=`${n} ${n===1?'comando':'comandos'} · ${v} variáveis (${automaticas} do carrinho)`;preview.dataset.pronto='true';article.hidden=false;
         };
         if(local)render(row);
         else {this.pendentes++;this.fila.push(async()=>{

@@ -12,7 +12,7 @@ const rpc=(page,area,acao,data={})=>page.evaluate(({area,acao,data})=>window.bab
 const settled=page=>page.waitForFunction(()=>window.baborace.repo.doc?.id&&!window.baborace.repo.doc.dirty&&!window.baborace.repo.doc.pending&&!window.baborace.repo.busy);
 async function open(context){const p=await context.newPage();await p.goto(base+'/html/laboratorio.html');await p.waitForFunction(()=>window.baborace?.rpc.aberto);await p.locator('[data-labirinto="3"]').waitFor();return p;}
 async function main(){
-  assert.equal(Number(sql('SELECT COUNT(*) n FROM schema_migrations')[0].n),7);
+  assert.equal(Number(sql('SELECT COUNT(*) n FROM schema_migrations')[0].n),8);
   assert.equal(Number(sql('SELECT COUNT(*) n FROM labirintos WHERE publicado=1')[0].n),3);
   const before=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');
   execFileSync('docker',[...compose,'exec','-T','web','php','/var/www/baborace/php/migrar.php']);
@@ -60,7 +60,7 @@ async function main(){
     await assert.rejects(()=>rpc(pb,'biblioteca','ler',{id:saved.id}),/não encontrado/);
     await assert.rejects(()=>rpc(pb,'biblioteca','salvar',{id:saved.id,revisao:saved.revisao,operacao:randomUUID(),titulo:'forjado',blocos:[],variaveis:[]}),/não pode ser editada/);
     await pa.locator('#executar').click();await pa.waitForFunction(()=>!window.baborace.visual.world.actors.get(window.baborace.carro).program);
-    assert.equal(await pa.locator('#chips output').innerText(),'-1.5');assert.equal(await pa.locator('#chips input').count(),0);
+    assert.equal(await pa.locator('#chips output[data-chave]').innerText(),'-1.5');assert.equal(await pa.locator('#chips input').count(),0);
     await pa.screenshot({path:'runtime/biblioteca-variaveis-desktop.png'});
     console.log('PASS: variable chips, dropdown references, negative increments, multiplication in training, normalized autosave and private drafts.');
 
@@ -201,7 +201,7 @@ async function main(){
     for(const type of ['definir','multiplicar'])await pm.locator(`#comandos [data-tipo="${type}"]`).click();
     await pm.locator('#valor_1').fill('7');await pm.getByLabel('Multiplicador',{exact:true}).fill('3');await settled(pm);
     await pm.locator('#executar').click();await pm.waitForFunction(()=>!window.baborace.visual.world.actors.get(window.baborace.carro).program);
-    assert.equal(await pm.locator('#chips output').innerText(),'21');
+    assert.equal(await pm.locator('#chips output[data-chave]').innerText(),'21');
     await pm.locator('#comandos [data-tipo="repeticao"]').tap();await pm.locator('#valor_3').fill('3');await pm.locator('#valor_3').press('ArrowDown');
     assert.equal(await pm.locator('#valor_3').inputValue(),'3');assert.deepEqual(await pm.evaluate(()=>window.baborace.editor.cursor),{pai:0,indice:3});
     await pm.locator('.inserir[data-pai="3"][data-indice="0"]').tap();await pm.locator('#comandos [data-tipo="delay"]').tap();

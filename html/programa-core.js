@@ -10,6 +10,10 @@
     const LACOS=Object.freeze(['repeticao','loop']), BLOCOS=Object.freeze([...LACOS,'se']);
     const PARAMETROS=Object.freeze(Object.fromEntries(Object.keys(TIPOS).map(tipo=>[tipo,Object.freeze(
         tipo==='se'?['esquerda','direita']:['loop','sair_laco','parar'].includes(tipo)?[]:['valor'])])));
+    const VARIAVEIS_SISTEMA=Object.freeze({
+        posicao_x:Object.freeze({nome:'posição X',eixo:'x'}),
+        posicao_y:Object.freeze({nome:'posição Y',eixo:'y'})
+    });
     function validaPrograma(blocos, variaveis = []) {
         if (!Array.isArray(variaveis) || variaveis.length > 32) throw new Error('Use no máximo 32 variáveis.');
         const keys = new Set(), names = new Set(), ids = new Set();
@@ -30,8 +34,10 @@
                     const valor=n[parametro];
                     if (typeof valor === 'number' && Number.isFinite(valor)) {
                         limite(n.tipo,valor); out[parametro]=valor;
-                    } else if (valor && typeof valor === 'object' && keys.has(valor.variavel)) {
+                    } else if (valor && typeof valor === 'object' && keys.has(valor.variavel) && !Object.hasOwn(valor,'sistema')) {
                         out[parametro]={variavel:valor.variavel};
+                    } else if (valor && typeof valor === 'object' && Object.hasOwn(VARIAVEIS_SISTEMA,valor.sistema) && !Object.hasOwn(valor,'variavel')) {
+                        out[parametro]={sistema:valor.sistema};
                     } else throw new Error('Escolha um número válido ou uma variável declarada.');
                 }
                 if (['definir','incrementar','multiplicar'].includes(n.tipo)) {
@@ -55,12 +61,13 @@
         return value;
     }
     class ProgramaVM {
-        constructor(blocos, variaveis) {
+        constructor(blocos, variaveis, lerSistema=()=>{throw new Error('Posição do carrinho indisponível.');}) {
             const ast=validaPrograma(blocos,variaveis);
             this.valores=Object.fromEntries(ast.variaveis.map(v=>[v.chave,0]));
             this.stack=[{nodes:ast.blocos,index:0,remaining:1,id:null}];
             this.espera=0; this.passos=0;
             this.continuo=JSON.stringify(ast.blocos).includes('"loop"');
+            this.lerSistema=lerSistema;
         }
         proximo() {
             if (this.espera>0) {this.espera--;return {tipo:'delay',valor:1,id:this.esperaId};}
@@ -73,7 +80,7 @@
                     continue;
                 }
                 const n=f.nodes[f.index++];
-                const avaliar=valor=>limite(n.tipo,typeof valor==='number'?valor:this.valores[valor.variavel]);
+                const avaliar=valor=>limite(n.tipo,typeof valor==='number'?valor:valor.sistema?this.lerSistema(valor.sistema):this.valores[valor.variavel]);
                 if(n.tipo==='parar') {this.stack=[];this.espera=0;this.passos++;return {tipo:n.tipo,id:n.id};}
                 if(n.tipo==='sair_laco') {
                     // Discard the nearest loop and any conditional frames inside it.
@@ -101,5 +108,5 @@
             return {tipo:'delay',valor:1,id:this.stack.at(-1)?.id??null};
         }
     }
-    return {TIPOS,LACOS,BLOCOS,PARAMETROS,validaPrograma,ProgramaVM};
+    return {TIPOS,LACOS,BLOCOS,PARAMETROS,VARIAVEIS_SISTEMA,validaPrograma,ProgramaVM};
 });

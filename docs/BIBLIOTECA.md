@@ -39,7 +39,16 @@ ao motor comum e ao catálogo SQL, mantendo o mesmo endereço e checkout de exec
    visual redundante "Variável". Repete mostra "vezes" depois do campo.
    Valores e resultados devem permanecer entre −10⁹ e 10⁹;
    exceder o limite interrompe somente o programa daquele carrinho.
-4. Enter inicia/interrompe. Cada início zera as variáveis e captura o programa:
+   **posição X** e **posição Y** são permanentes e de leitura, inclusive com zero
+   declarações. Mostram o centro do seu carrinho na escala do labirinto (0–100),
+   X para a direita e Y para cima. Aparecem nos campos de valor/condição, mas não
+   nos destinos de Defina/Incremente/Multiplique nem têm botão de exclusão.
+   Os chips acompanham a posição exibida, com até duas casas decimais e valor
+   completo no tooltip, sem alterar o rascunho. O interpretador consulta a posição
+   física de seu próprio carrinho no instante da instrução, também após novo
+   programa, troca de carrinho, reconexão e treino offline. Usa mensagens de estado
+   existentes; não envia coordenadas extras pelo WebSocket para os chips.
+4. Enter inicia/interrompe. Cada início zera as variáveis criadas pelo jogador e captura o programa:
    edição durante execução só vale na próxima execução. Ler antes de atribuir dá
    zero. `repete` avalia o contador na entrada; `loop` repete até interrupção.
    **Se … = … então** compara números ou variáveis e executa seu bloco uma vez
@@ -89,11 +98,18 @@ nova, sem retroceder revisões do servidor nem alterar publicações consolidada
 ## Banco relacional e estado em memória
 
 O banco continua sendo `baboracex`, no volume experimental
-`baborace-fisica_database`. O seed e as migrações 001–007 instalam do zero. A 004
+`baborace-fisica_database`. O seed e as migrações 001–008 instalam do zero. A 004
 cria a biblioteca; a 005 acrescenta o comando de multiplicação e seus parâmetros;
 a 006 acrescenta a configuração visual e a 007 registra Se, Saia do laço e Pare
 o programa. A 007 permite operandos literais ou referências em `esquerda` e
 `direita` de Se, mantendo as FKs e a obrigatoriedade de variável nos destinos.
+A 008 cria o catálogo `variaveis_sistema` e o argumento `sistema_codigo`, com FK,
+para referências a posição X/Y. Um argumento contém exatamente um literal,
+uma variável do programa ou uma variável do sistema; destinos exigem variável do
+programa. Não grava coordenadas atuais, não acrescenta declarações aos programas
+nem modifica publicações anteriores. Referências de sistema usam namespace
+próprio, preservando nomes/chaves de variáveis antigas. A biblioteca conta as
+duas variáveis automáticas além das declarações do jogador e identifica essa parcela.
 Migrações anteriores não foram alteradas. `schema_migrations` registra checksums.
 
 | Entidade | Tabelas e responsabilidade |
@@ -281,6 +297,15 @@ nenhum programa ou opinião foi publicado. O original manteve os mesmos containe
 e conteúdo da página inicial durante a atualização.
 
 ## Retorno
+
+Para variáveis de posição, a base é `rollback/antes-variaveis-posicao-20261213`
+(`3aae655`). Antes de voltar ao leitor/interpreter anterior, verificar que não
+existem argumentos com `sistema_codigo IS NOT NULL`. O leitor anterior ignora
+essa coluna e pode interpretar uma referência do sistema como zero. Se programas
+já usarem posição X/Y, conservar o leitor/interpretador novo e corrigir a entrega
+sem apagar dados; não fazer downgrade completo. Cópias locais offline também
+precisam da versão nova para usar essas referências. Banco/migração 008 permanecem
+no retorno; backup não deve ser restaurado sobre trabalho posterior.
 
 Para a entrega de controle de fluxo, a base é
 `rollback/antes-controle-fluxo-20261213` (`97d6bae`). O retorno de código preserva

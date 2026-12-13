@@ -28,7 +28,9 @@ export function mostrarPrograma(doc,container){
             for(const parametro of window.BaboPrograma.PARAMETROS[n.tipo]){
                 if(parametro==='direita')linha.append(elemento('span','='));
                 const valor=n[parametro];
-                linha.append(argumento(valor?.variavel?nomes.get(valor.variavel)||'Variável indisponível':Number.isFinite(valor)?String(valor):'—',!!valor?.variavel));
+                const sistema=window.BaboPrograma.VARIAVEIS_SISTEMA[valor?.sistema];
+                const label=sistema?sistema.nome+' (carrinho)':valor?.variavel?nomes.get(valor.variavel)||'Variável indisponível':Number.isFinite(valor)?String(valor):'—';
+                linha.append(argumento(label,!!sistema||!!valor?.variavel));
             }
             if(n.tipo==='se')linha.append(elemento('span','então'));
             if(n.tipo==='repeticao')linha.append(elemento('span','vezes'));

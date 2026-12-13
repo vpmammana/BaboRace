@@ -45,11 +45,11 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
 
 ### Trabalho atual
 
-- Branch `codex/controle-fluxo`, checkout de execução `/srv/baborace-biblioteca`;
+- Branch `codex/variaveis-posicao`, checkout de execução `/srv/baborace-biblioteca`;
   desenvolvimento/verificação desta atualização em `/srv/baborace-miniaturas`.
 - O branch fica no desenvolvimento; publicação fixa o checkout de execução no
   commit testado, permitindo novas edições no dev sem alterar o site.
-- Base `97d6bae`, retorno `rollback/antes-controle-fluxo-20261213`. A expansão anterior
+- Base `3aae655`, retorno `rollback/antes-variaveis-posicao-20261213`. A expansão anterior
   permanece no branch `codex/biblioteca-objetos`; seu retorno inicial é `d8319d9`.
 - Desenvolver e testar fora dos bind mounts da aplicação pública.
 - Não incluir credenciais, arquivos `.env`, tokens ou runtime nos commits.
@@ -159,6 +159,26 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
 - Dividir a área fixa superior para acomodar comandos e variáveis.
 - Botão **Criar variável**, com nome escolhido pelo jogador.
 - Variáveis aparecem como **chips** na área superior.
+- **posição X** e **posição Y** sempre existem, inclusive com programa vazio e
+  nas publicações antigas, sem criação manual. Representam o centro do próprio
+  carrinho na escala 0–100 do labirinto; X cresce à direita, Y para cima, sem
+  depender do zoom/pan do navegador ou da câmera.
+- As duas posições são automáticas e de leitura: sem botão de excluir e fora
+  dos destinos de Defina/Incremente/Multiplique. Estão disponíveis nos valores
+  numéricos e em ambos os lados de Se. Não ocupam o limite de 32 variáveis do jogador.
+- Ler posição usa o corpo físico atual daquele carrinho na simulação que executa
+  o programa: servidor no compartilhado, navegador no treino/solo. Atualização
+  não depende de executar programa nem de um valor informado pelo cliente.
+- Chips acompanham a posição visível, com até duas casas e precisão completa no
+  tooltip. A execução usa precisão física completa; durante interpolação, o chip
+  pode estar visualmente atrasado em relação ao servidor, como o próprio carrinho.
+  Reusar frames já existentes, sem novas mensagens por variável. Não salvar
+  coordenadas continuamente nem marcar o programa como alterado ao mover o carro.
+- Migração 008: catálogo normalizado `variaveis_sistema` e FK `sistema_codigo`
+  nos argumentos. Exclusão mútua literal/local/sistema; destino só aceita local.
+  AST `{sistema:'posicao_x'}` / `{sistema:'posicao_y'}`, separado de `{variavel:...}`.
+  Publicações e declarações antigas permanecem intactas. Nomes iguais a uma variável
+  do jogador são diferenciados na escolha pela indicação "(carrinho)".
 - Mostrar o valor atual no chip para debug, **somente leitura**. Não editar valor
   clicando no chip nem criar um campo de valor inicial fora do programa.
 - Nova variável deve ficar imediatamente disponível em todos os dropdowns.
@@ -174,7 +194,7 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
 - Multiplicação aceita zero, negativos e decimais. Resultado fora do limite
   numérico interrompe somente esse programa, conservando o valor anterior.
 - A definição/declaracão de variável pertence ao programa e deve ser persistida.
-- Ao iniciar a execução com Enter, valores são zerados. Comandos do próprio
+- Ao iniciar a execução com Enter, valores das variáveis do jogador são zerados. Comandos do próprio
   programa realizam o setup dos valores desejados.
 - Valores atuais de execução não acompanham a versão publicada; acompanharão
   apenas o estado de debug da execução correspondente.

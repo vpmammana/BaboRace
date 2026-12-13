@@ -1,5 +1,63 @@
 # Handoff — biblioteca, labirintos e objetos do BaboRace, 13/12/2026
 
+## Atualização: variáveis permanentes de posição do carrinho
+
+Desenvolvimento em `/srv/baborace-miniaturas`, branch `codex/variaveis-posicao`.
+Base `3aae655`, retorno `rollback/antes-variaveis-posicao-20261213`.
+Execução permanece em `/srv/baborace-biblioteca`; publicação pendente nesta revisão.
+Original e main preservados. Reorganização da biblioteca e undo continuam em discussão.
+
+**posição X** e **posição Y** são permanentes, de leitura e pertencem ao próprio
+carrinho. Existem em programas vazios/antigos, sem criação manual, sem × e fora
+dos destinos de Defina/Incremente/Multiplique. Estão em todos os campos numéricos
+e nos dois lados de Se. Não contam no limite de 32 variáveis do jogador. A escala
+é a do labirinto (0–100), para o centro visual do carro: X à direita e Y para cima.
+
+O interpretador recebe um leitor ligado ao corpo daquele carrinho e consulta a
+posição completa no instante de cada instrução. Cliente não informa o valor das
+posições ao servidor. Os chips usam os frames já exibidos pelo MundoVisual,
+inclusive após encerrar programa; mostram até duas casas, com valor completo
+no tooltip, e não anunciam cada frame a leitores de tela. Não geram novas
+mensagens de WebSocket nem alteram/gravam rascunhos conforme o carrinho anda.
+Durante interpolação, o chip acompanha a imagem; execução compartilhada usa a
+posição física do servidor. Zoom/pan não alteram as coordenadas.
+
+AST usa `{sistema:'posicao_x'}` / `{sistema:'posicao_y'}` em namespace separado
+das declarações locais `{variavel:chave}`. Nomes/chaves antigos são preservados;
+o seletor diferencia nomes iguais com "(carrinho)". Migração **008** cria
+`variaveis_sistema`, `argumentos_comando.sistema_codigo` com FK e CHECK para
+exatamente um literal/referência local/referência do sistema. Destinos só aceitam
+variável local. Não salva coordenadas nem reescreve publicações. Reaplicação do
+DDL separa drop/add da FK, como exigido pelo MariaDB para o mesmo nome.
+Prévia identifica referências automáticas e contagem de variáveis inclui as duas
+do carro. Cache PWA **baborace-lab-14**.
+
+36 testes unitários passaram: `node --test testes/posicao-unit.cjs
+testes/controle-fluxo-unit.cjs testes/biblioteca-unit.cjs testes/physics-unit.cjs
+testes/partidas-unit.cjs`. Integração em banco/SMTP descartáveis:
+`testes/administracao.sh controle_fluxo variaveis_posicao biblioteca
+blocos_biblioteca confirmacao_exclusao pwa`. Logs no dev:
+`runtime/posicao-unit.log`, `runtime/posicao-integracao.log`.
+Cobertura inclui DDL do zero/007→008/reexecução, publicações anteriores intactas,
+namespace, proteção de escrita, FKs/CHECK, leitura do próprio corpo a cada passo,
+dois jogadores lendo posições diferentes, chips após fim do programa sem autosave,
+independência do zoom, seleção/armazenamento/prévia, mobile, offline e PWA.
+Imagens: `runtime/posicao-desktop.png`, `runtime/posicao-mobile-offline.png`.
+
+Publicação precisa de imagens web e WebSocket novas. Preparar backup fora da
+raiz web e tags das imagens anteriores; migrar pelo web novo ainda com assets
+antigos, atualizar WebSocket e só depois fixar o checkout no novo commit.
+Uma consulta pública encontrou 1 jogador ativo no Gigante em 13/12 às 16h40.
+Conferir novamente ao concluir a preparação; reinício com partida ativa precisa
+da confirmação específica para encerrar essa corrida. Não reiniciar o original/banco.
+
+Retorno completo para `3aae655` só enquanto não houver referência do sistema
+persistida (`argumentos_comando.sistema_codigo IS NOT NULL`). O leitor anterior
+ignora essa coluna e pode converter a referência em zero; não usá-lo sobre novos
+programas. Quando já existirem referências, manter leitor/interpretador novo e
+corrigir a entrega sem apagar dados. Manter migração 008 e backup; não restaurar
+backup sobre edições/publicações posteriores como retorno normal.
+
 ## Atualização: Se, Saia do laço e Pare o programa
 
 Desenvolvimento em `/srv/baborace-miniaturas`, branch `codex/controle-fluxo`.

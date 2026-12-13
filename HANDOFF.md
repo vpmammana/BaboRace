@@ -1,5 +1,73 @@
 # Handoff — biblioteca, labirintos e objetos do BaboRace, 13/12/2026
 
+## Atualização: Se tocar por categoria e Bloco
+
+Dev `/srv/baborace-miniaturas`, branch `codex/se-tocar-bloco`, base `f159dec`.
+Retorno `rollback/antes-se-tocar-bloco-20261213`. Implementação `423033a`, publicada
+em 13/12/2026 às 18h53 (America/Bahia). Branch/tag enviados ao GitHub. Execução
+`/srv/baborace-biblioteca` fixada na entrega; dev permanece no branch. Main e
+`/baborace/` original preservados.
+
+Usuário esclareceu dois pontos: **somente categorias** (Qualquer objeto,
+Qualquer carrinho, Qualquer um) e **manter a ordem de execução**, sem interrupção.
+Se tocar é uma condição composta alcançada pela sequência normal. Verdadeiro
+executa os filhos uma vez, falso os pula; depois segue o próximo comando. Repete/
+Loop reavalia. + interno aceita qualquer comando válido, inclusive Bloco e laços.
+Bloco agrupa uma sequência executada uma vez, sem contador nem argumento oculto.
+Reutiliza frames, estrutura visual, borda, sombra e escurecimento de Repete;
+Saia do laço atravessa os agrupamentos/condições até o laço de repetição mais próximo.
+
+Detecção usa os contatos reais do Planck, independente da imagem. Considera
+objetos sólidos e sensores (coletas, gatilhos, chegada), e outros carrinhos;
+exclui paredes e o próprio carrinho. Cada carro mantém duas contagens de contatos
+ativos e a sequência do último toque por categoria, com memória constante.
+Cada Se tocar tem cursor independente durante a execução: um toque encerrado
+entre passos ainda chega à próxima verificação, inclusive uma coleta já removida.
+Vários toques entre verificações são uma condição verdadeira, não uma fila de
+execuções. Contato mantido continua verdadeiro; iniciar novamente descarta toques
+antigos já encerrados. Não adiciona mensagens ao WebSocket. Servidor e navegador
+usam o mesmo interpretador/motor. No treino não há outros carros físicos; os
+remotos congelados do solo seguem sendo referência visual.
+
+Migração **010_se_tocar_bloco.sql** registra ambos os tipos e cria a tabela
+`alvos_contato_comando`, com enum das três categorias, FK composta para o comando
+Se tocar e exclusão em cascata. Árvore e ordem continuam normalizadas nas tabelas
+existentes. Bloco não tem parâmetro de repetição. Autossalvamento, publicação,
+cópia derivada, prévia da biblioteca e recuperação offline preservam os tipos e
+categorias. Não altera DDL anterior nem programas existentes. Cache PWA **17**;
+usar **Atualizar aplicativo** se uma instalação mantiver a faixa antiga.
+
+Verificação: 48 testes unitários aprovados; integração com banco/SMTP descartáveis
+`administracao biblioteca`, depois outro projeto com `controle_fluxo
+variaveis_posicao chegada_admin se_tocar pwa`, e `se_tocar` final usando a imagem
+exata da entrega. A separação evita a partida vazia residual de uma suíte afetar
+a criação de partida pela seguinte. Logs no dev: `runtime/se-tocar-unit-categorias.log`,
+`se-tocar-regressao-base.log`, `se-tocar-regressao-categorias.log`, `se-tocar-final.log`.
+Instalação vazia, atualização 009, reaplicação, cascata, imutabilidade, contatos
+rápidos/sensores, categorias, dois jogadores, Bloco, break/stop, mobile e offline
+aprovados. Imagens em `runtime/se-tocar-{desktop,mobile,biblioteca}.png`.
+
+Publicação: backup protegido em
+`/srv/backups/baborace-fisica/antes-se-tocar-bloco-20261213-185134.sql` (600).
+Imagens anteriores preservadas em `baborace-fisica-{web,websocket}:antes-se-tocar-bloco-20261213`.
+Imagens da entrega `:se-tocar-bloco` são as que passaram na integração final,
+com hashes de motor/interpretador/repositório/DDL conferidos. Web novo aplicou
+010 ainda com frontend antigo; depois WS novo saudável e checkout atualizado.
+Consultas imediatamente antes dos reinícios encontraram zero instâncias,
+jogadores e reservas nos quatro labirintos publicados.
+
+Os seis serviços estão saudáveis. Só web/WS experimentais foram recriados;
+original e banco experimental mantiveram IDs/início. Assets públicos, PHP migration
+checksum e arquivos da imagem Node conferidos. Fingerprints preservaram todos
+os quatro mapas publicados (paredes, perfis, carrinhos, modelos/posições e eventos).
+Fixture apenas no navegador verificou PWA 17, três categorias, layout 320/390/1440
+e ordem da reação/continuação, sem criar programa ou partida público. Logs na
+execução: `runtime/se-tocar-{publicacao,publico,deploy-web,deploy-websocket}.log`,
+`se-tocar-partidas-antes-{web,websocket}.log`; manifestos `se-tocar-antes.json`,
+`se-tocar-congelados.json`. Retorno: preservar DDL 010 e dados. Depois de programas
+usarem os novos tipos, manter leitor/interpretador compatíveis; não fazer downgrade
+completo nem restaurar backup sobre edições posteriores.
+
 ## Atualização: renomear rascunhos e organizar a edição de labirintos
 
 Dev `/srv/baborace-miniaturas`, branch `codex/renomear-labirinto-admin`, base

@@ -1,5 +1,5 @@
 /* Cache only the public application and image assets. Identity/admin responses stay on the network. */
-const VERSION='baborace-lab-2',CACHE=VERSION+'-publico';
+const VERSION='baborace-lab-3',CACHE=VERSION+'-publico';
 const BASE=new URL('../',self.location).pathname;
 const ASSETS=['./laboratorio.html','./laboratorio.css','./laboratorio.js','./cliente_rpc.js','./editor_programa.js',
     './repositorio_programa.js','./mundo_visual.js','./configuracao_camera.js','./programa-core.js','./physics-core.js',

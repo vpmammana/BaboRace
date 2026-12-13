@@ -18,8 +18,8 @@ O Baborace está sempre em tempo de execução e é projetado para que a crianç
 
 ## Labirintos, biblioteca, variáveis e objetos — ambiente experimental
 
-O branch atual, `codex/comando-multiplicar`, amplia a entrega de biblioteca com o
-comando **Multiplique**. O ambiente oferece seleção de labirintos e partidas,
+O branch atual, `codex/volume-som`, acrescenta controle de volume à entrega de
+biblioteca e ao comando **Multiplique**. O ambiente oferece seleção de labirintos e partidas,
 programas salvos no MySQL, variáveis, publicação e opiniões, objetos interativos e
 treino offline em PWA. O checkout é `/srv/baborace-biblioteca`, publicado na rota
 experimental `https://host.simserv.com.br/baborace-fisica/`. O jogo original continua
@@ -44,6 +44,11 @@ imutável na biblioteca. Editar uma publicação cria outro rascunho. As opiniõ
 segundos, com contagem antes de oferecer solo. Voltar ao grupo depois de jogar solo
 exige consentimento; o percurso offline não é reproduzido no servidor. A PWA permite
 reabrir o editor e treinar sem rede nos labirintos previamente preparados online.
+
+No canto superior direito, **Som ativado** liga/desliga os impactos e **Volume**
+ajusta de 0% a 100%. As duas preferências ficam guardadas neste navegador. O padrão
+de volume é 75%; o ganho máximo é quatro vezes o anterior. O controle funciona
+por toque ou teclado, mantendo a mesma altura da barra no celular.
 
 Administração de mapas e objetos: `/baborace-fisica/html/admin_labirintos.php`,
 protegida pelo mesmo login administrativo por e-mail. Somente
@@ -416,6 +421,10 @@ apenas essas suítes com o mesmo isolamento:
 ```bash
 NODE_PATH=/srv/baborace/runtime/browser/node_modules bash testes/administracao.sh biblioteca labirintos-admin
 ```
+
+`testes/audio.cjs` mede a saída do Web Audio, verifica ganho, volume zero/mute,
+persistência das preferências, toque e disposição dos controles em cinco tamanhos
+de tela. Pode ser executado pelo mesmo runner com o argumento `audio`.
 
 ## Histórico e retirada da publicação experimental
 

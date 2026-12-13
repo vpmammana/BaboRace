@@ -24,7 +24,10 @@
     <header id="barra_superior">
         <div id="comandos" tabindex="0" role="toolbar" aria-label="Comandos de programação"></div>
         <div id="variaveis"><button id="criar_variavel">+ Variável</button><div id="chips" aria-label="Variáveis e valores de debug"></div></div>
-        <div id="acoes_jogo"><label><input id="som" type="checkbox"> Som ativado</label><button id="ajuda">Ajuda</button><button id="sair">Sair</button></div>
+        <div id="acoes_jogo"><label><input id="som" type="checkbox"> Som ativado</label>
+            <label id="controle_volume" for="volume_som"><span>Volume <output id="nivel_volume" for="volume_som">75%</output></span><input id="volume_som" type="range" min="0" max="100" step="1" value="75" aria-label="Volume do som"></label>
+            <div class="botoes_jogo"><button id="ajuda">Ajuda</button><button id="sair">Sair</button></div>
+        </div>
     </header>
     <section id="jogo" aria-label="Labirinto">
         <div id="area_jogo" tabindex="0" aria-label="Tabuleiro do jogo"><div id="cena"></div></div>

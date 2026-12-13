@@ -127,6 +127,12 @@ sequência/tempo evitam repetição ao reconectar. O checkbox **Som ativado** gu
 preferência local. Áudio sintetizado é desbloqueado após interação e limitado para
 não produzir ruído contínuo de contato.
 
+**Volume** ajusta o ganho dos impactos de 0% a 100%, inicialmente em 75%. O máximo
+equivale a quatro vezes o ganho anterior; 25% mantém o ganho antigo e 0% silencia.
+Volume e checkbox são preferências independentes, guardadas neste navegador.
+A alteração vale imediatamente no treino e no grupo, sem mensagem ao servidor.
+O slider aceita toque e teclado e não altera o volume de outras abas/aplicativos.
+
 ## Rede e PWA
 
 Na detecção da queda, o jogo tenta reconectar com contagem de dez segundos antes

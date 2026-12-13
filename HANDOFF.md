@@ -1,5 +1,35 @@
 # Handoff — biblioteca, labirintos e objetos do BaboRace, 12/12/2026
 
+## Atualização: volume do som
+
+Branch `codex/volume-som`, base `275b6be`, retorno
+`rollback/antes-volume-som-20261212`. Desenvolvimento/teste no worktree
+`/srv/baborace-volume`; execução continua em `/srv/baborace-biblioteca` após a
+troca para o branch novo. O branch `codex/comando-multiplicar` permanece preservado.
+Estado: implementação validada, pronta para publicação.
+
+Controle de 0% a 100% no canto superior direito, junto de **Som ativado**, com
+percentual visível. Padrão 75%; máximo quatro vezes o ganho anterior (25% equivale
+ao anterior). Preferência em `localStorage`, chave `baborace.volume`, separada do
+checkbox. Um GainNode comum aplica o volume a todos os impactos, com transição
+curta para evitar estalos. Volume zero e checkbox desligado silenciam; nós de cada
+impacto são desconectados ao terminar. Funciona no treino e no grupo.
+
+Os botões Ajuda/Sair ficam na mesma linha para acomodar o slider no celular sem
+aumentar a barra de 136 px. Cache PWA `baborace-lab-3`; fechar e reabrir abas/PWA
+permite a atualização. Não há nova migração, alteração do servidor ou necessidade
+de reiniciar partidas. A entrega só modifica arquivos web e documentação/testes.
+
+`testes/audio.cjs` passou: verifica o sinal real do Web Audio, a proporção do ganho,
+volume zero/mute, persistência após recarga, cache atualizado, toque e cinco
+tamanhos de tela. Runner: `bash testes/administracao.sh audio`, em banco descartável
+e SMTP de captura. Evidência: `runtime/volume-integracao.log` e
+`runtime/volume-mobile.png` no worktree de desenvolvimento.
+
+Retorno: selecionar `codex/comando-multiplicar` no checkout de execução. Como são
+assets web, não precisa reconstruir/reiniciar os serviços; PWA com versão nova
+em cache exige fechar abas e atualizar/remover seu cache pelo navegador.
+
 ## Atualização: comando Multiplique
 
 Branch `codex/comando-multiplicar`, base `f7ef56c`, com retorno em

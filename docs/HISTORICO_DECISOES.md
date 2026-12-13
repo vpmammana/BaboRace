@@ -78,6 +78,8 @@ anteriores. A especificação vigente está em [ESPECIFICACAO.md](ESPECIFICACAO.
 | 70 | Pedir recuperação do histórico inteiro sem perder definições | Estes documentos tornam-se referência versionada; alterações posteriores devem atualizá-los |
 | 71 | Pedir continuação do trabalho | Implementação no branch separado, mantendo a especificação e o ambiente original |
 | 72 | Criar comando multiplicar uma variável por um número | Multiplique, com destino por dropdown, fator numérico, execução comum e catálogo na migração 005; §4 |
+| 73 | Confirmar funcionamento móvel | Verificação em viewport de celular, inclusive gestos e toque no endereço público; sem afirmar teste em aparelho físico |
+| 74 | Acrescentar volume porque o som está muito baixo | Slider de 0% a 100%, ganho ampliado e preferência local; §10 |
 
 ## Escolhas de implementação desta entrega
 

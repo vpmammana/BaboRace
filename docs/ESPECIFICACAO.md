@@ -45,9 +45,9 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
 
 ### Trabalho atual
 
-- Branch `codex/comando-multiplicar`, checkout de execução `/srv/baborace-biblioteca`;
-  desenvolvimento/teste desta atualização em `/srv/baborace-multiplicar`.
-- Base `f7ef56c`, retorno `rollback/antes-multiplicar-20261212`. A expansão anterior
+- Branch `codex/volume-som`, checkout de execução `/srv/baborace-biblioteca`;
+  desenvolvimento/teste desta atualização em `/srv/baborace-volume`.
+- Base `275b6be`, retorno `rollback/antes-volume-som-20261212`. A expansão anterior
   permanece no branch `codex/biblioteca-objetos`; seu retorno inicial é `d8319d9`.
 - Desenvolver e testar fora dos bind mounts da aplicação pública.
 - Não incluir credenciais, arquivos `.env`, tokens ou runtime nos commits.
@@ -288,6 +288,9 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
 - Servidor decide impacto; cliente apresenta som/deformação no instante visual
   correspondente. Treino calcula o mesmo evento localmente.
 - Som de batida e checkbox **Som ativado**, preferência por navegador.
+- Controle **Volume** de 0% a 100%, persistente no navegador e atualizado ao vivo;
+  padrão adotado de 75% e ganho máximo quatro vezes o anterior. Zero silencia.
+- Controle por toque/teclado; preservar a área do labirinto e a altura da barra.
 - Respeitar desbloqueio de áudio por interação; volume depende de intensidade.
 - Limiar e intervalo mínimo evitam ruído contínuo em contato persistente.
 - Evitar repetir efeitos por mensagens duplicadas, snapshots ou reconexão.

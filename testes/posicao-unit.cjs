@@ -8,7 +8,7 @@ const pos=eixo=>({sistema:'posicao_'+eixo});
 const leitura=[{id:1,tipo:'definir',destino:'a',valor:pos('x')},{id:2,tipo:'definir',destino:'b',valor:pos('y')}];
 const advance=(world,n)=>{for(let i=0;i<n;i++)world.step();};
 test('position variables are available without declarations, consume no user variable slots and normalize as system references',()=>{
- assert.deepEqual(Object.keys(VARIAVEIS_SISTEMA),['posicao_x','posicao_y']);
+ assert.deepEqual(Object.keys(VARIAVEIS_SISTEMA),['posicao_x','posicao_y','batidas_parede']);
  const ast=validaPrograma([{id:1,tipo:'se',esquerda:pos('x'),direita:pos('y'),blocos:[]}],[]);
  assert.deepEqual(ast.variaveis,[]);assert.deepEqual(ast.blocos[0].esquerda,pos('x'));
  const max=Array.from({length:32},(_,i)=>({chave:'v'+i,nome:'v'+i}));assert.equal(validaPrograma(ast.blocos,max).variaveis.length,32);

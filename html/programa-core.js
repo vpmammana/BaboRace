@@ -11,8 +11,9 @@
     const PARAMETROS=Object.freeze(Object.fromEntries(Object.keys(TIPOS).map(tipo=>[tipo,Object.freeze(
         tipo==='se'?['esquerda','direita']:['loop','sair_laco','parar','bloco','se_tocar'].includes(tipo)?[]:['valor'])])));
     const VARIAVEIS_SISTEMA=Object.freeze({
-        posicao_x:Object.freeze({nome:'posição X',eixo:'x'}),
-        posicao_y:Object.freeze({nome:'posição Y',eixo:'y'})
+        posicao_x:Object.freeze({nome:'posição X',eixo:'x',campo:'x',descricao:'Coordenada do centro do seu carrinho · somente leitura'}),
+        posicao_y:Object.freeze({nome:'posição Y',eixo:'y',campo:'y',descricao:'Coordenada do centro do seu carrinho · somente leitura'}),
+        batidas_parede:Object.freeze({nome:'batidas na parede',campo:'batidas_parede',descricao:'Batidas nas paredes nesta partida ou treino · somente leitura; executar novamente não zera'})
     });
     const ALVOS_CONTATO=Object.freeze({objeto:'Qualquer objeto',carrinho:'Qualquer carrinho',qualquer:'Qualquer um'});
     function validaAlvoContato(alvo) {

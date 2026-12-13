@@ -56,6 +56,7 @@ export class MundoVisual {
         if(solo)for(const a of this.world.actors.values()){
             const s=previous.get(a.id);if(!s)continue;
             a.body.setTransform(window.planck.Vec2(s.x,s.y),s.angulo);a.ativo=s.ativo!==false;a.acionado=!!s.acionado;a.body.setActive(a.ativo);
+            if(a.kind==='carrinho')a.batidas_parede=Number.isSafeInteger(s.batidas_parede)&&s.batidas_parede>=0?s.batidas_parede:0;
         }
         this.frozen=solo?[...previous.values()].filter(s=>s.id>0&&s.id!==this.carId):[];
         for(const [id,v] of this.views)if(id>0&&id!==this.carId){v.body.hidden=!solo;v.body.style.opacity=solo?'.6':'';}
@@ -76,7 +77,7 @@ export class MundoVisual {
         const elapsed=Math.min(.1,(now-this.last)/1000);this.last=now;
         if(!this.pkg||$('tela_jogo').hidden)return;
         if(this.world){
-            if(!this.pausado&&!document.querySelector('dialog[open]')){this.acc+=elapsed;for(let i=0;this.acc>=window.BaboFisica.STEP&&i<6;i++){this.world.step();this.acc-=window.BaboFisica.STEP;}}
+            if(!this.pausado&&!document.querySelector('dialog[open]:not(#variaveis)')){this.acc+=elapsed;for(let i=0;this.acc>=window.BaboFisica.STEP&&i<6;i++){this.world.step();this.acc-=window.BaboFisica.STEP;}}
             this.pintar([...this.world.states(),...this.frozen],now);
         }else if(this.frames.length){
             const target=now-Math.min(...this.offsets)-100;

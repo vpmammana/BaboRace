@@ -10,6 +10,11 @@
 .bloco:is([data-tipo=repeticao],[data-tipo=loop],[data-tipo=se],[data-tipo=bloco],[data-tipo=se_tocar]){--espessura:2px;filter:drop-shadow(0 3px 3px #07112755)}
 .programa_visual[data-cor-da-instancia-do-comando=true] .bloco{--fundo-bloco:var(--cor-do-comando);--texto-bloco:#112145;--borda-bloco:#526783}
 .programa_visual[data-cor-da-instancia-do-comando=true] .bloco :is(button,input,select):focus-visible{outline-color:#112145}
+.template_comando{--fundo-bloco:var(--cor-do-comando);--texto-bloco:#112145;--borda-bloco:#526783;display:flex;flex-direction:column;align-items:start}
+#comandos .template_comando{margin:0;padding:0;min-height:44px;border:0;border-radius:8px;background:transparent;justify-self:start;align-self:center}
+#comandos .nome_bloco{margin-right:12px;padding:3px 7px;white-space:nowrap;font-size:inherit}
+#comandos .corpo_bloco{display:block;width:100%;min-height:16px;padding:0;flex:1}
+#comandos .template_comando:hover{filter:brightness(1.08)}
 .bloco.executando>.corpo_bloco{outline:3px solid #ff7979;outline-offset:1px}
 .programa_visual[data-cor-da-instancia-do-comando=true] .bloco.executando>.corpo_bloco{outline-color:#9d174d}
 .ponto_insercao{display:flex;justify-content:flex-end;margin:3px 0}

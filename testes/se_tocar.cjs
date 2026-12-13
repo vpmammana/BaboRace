@@ -15,7 +15,7 @@ async function main(){
  let page;
  try{
   const context=await browser.newContext({viewport:{width:1440,height:1000}});page=await open(context);page.on('pageerror',e=>errors.push(e.message));
-  const before=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');assert.equal(before.length,10);
+  const before=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');assert.equal(before.length,11);
   let legacy=await rpc(page,'biblioteca','criar',{labirinto_id:1,operacao:randomUUID()});
   legacy=await rpc(page,'biblioteca','salvar',{...legacy,variaveis:[{chave:'a',nome:'antiga'}],blocos:[{id:1,tipo:'definir',destino:'a',valor:7}],operacao:randomUUID()});
   sql('DROP TABLE alvos_contato_comando');sql("DELETE FROM tipos_comando WHERE codigo IN ('bloco','se_tocar')");sql("DELETE FROM schema_migrations WHERE versao='010_se_tocar_bloco.sql'");migrate();migrate();
@@ -33,7 +33,7 @@ async function main(){
     $db->query("UPDATE modelos_objetos_labirinto SET corpo='estatico',comportamento='solido' WHERE labirinto_id=$id");
     $db->query("UPDATE labirintos SET publicado=1 WHERE id=$id");$db->commit();echo json_encode(['id'=>$id,'object'=>$object]);`));
   await page.reload();await page.locator(`[data-labirinto="${fixture.id}"]`).click();await page.locator('#treinar').click();await page.locator('#dialogo_acoes button').first().click();await page.waitForFunction(()=>window.baborace.modo==='treino');
-  await page.locator('#criar_variavel').click();await page.getByLabel('Nome da variável',{exact:true}).fill('toques');await page.locator('#dialogo_acoes').getByRole('button',{name:'Criar',exact:true}).click();
+  await page.locator('#mostrar_variaveis').click();await page.locator('#criar_variavel').click();await page.getByLabel('Nome da variável',{exact:true}).fill('toques');await page.locator('#dialogo_acoes').getByRole('button',{name:'Criar',exact:true}).click();await page.locator('#fechar_variaveis').click();
   const key=await page.evaluate(()=>window.baborace.repo.doc.variaveis[0].chave),insert=tipo=>page.locator(`#comandos [data-tipo="${tipo}"]`).click();
   await insert('Fx');await page.locator('#valor_1').fill('5000');await insert('se_tocar');
   const target=page.locator('#comando_2 .alvo_contato');assert.equal(await target.inputValue(),'qualquer');

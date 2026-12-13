@@ -42,11 +42,15 @@ imediatamente. No celular, a página rola até as opções de corrida e treino,
 respeitando a preferência de movimento reduzido. Trocas rápidas preservam os dados
 da última escolha, mesmo quando uma resposta anterior demora a chegar.
 
-Use **+ Variável** para criar um chip de debug. Nos comandos, escolha número ou
+Use **Variáveis**, à direita do cabeçalho, e **+ Acrescentar variável** para criar
+um chip de debug. O modal reúne todas as variáveis e acompanha os valores sem
+pausar a execução; Fechar ou Escape volta ao jogo. A barra tem duas fileiras de
+templates com abas, sem valores; no celular, deslize os comandos horizontalmente.
+O botão Variáveis permanece visível à direita. Nos comandos, escolha número ou
 variável; **Defina**, **Incremente** e **Multiplique** alteram valores. Multiplique
 substitui o valor da variável pelo produto com o multiplicador: `contador = 4`,
 seguido de `Multiplique contador por 3`, resulta em `12`. Aceita zero, negativos
-e decimais. Enter zera as variáveis e inicia o programa. O chip não é editável.
+e decimais. Enter zera as variáveis criadas pelo jogador e inicia o programa. O chip não é editável.
 O rascunho é salvo automaticamente; **Gravar e publicar** disponibiliza uma versão
 imutável na biblioteca. Editar uma publicação cria outro rascunho. As opiniões são
 **Funciona**, **Não funciona** e **Funciona em parte**, uma por identidade e versão.
@@ -59,8 +63,21 @@ usadas como valores ou nos dois lados do Se. Os chips acompanham o carrinho vis�
 mesmo com o programa parado, com até duas casas decimais; os comandos consultam
 a posição da simulação ao executar, com sua precisão completa. No compartilhado,
 o servidor usa a posição real daquele jogador. O treino offline usa a física local.
-Essas duas variáveis não ocupam as 32 declarações disponíveis para o jogador e
-seus valores atuais não são gravados no programa.
+**batidas na parede** também está sempre disponível e é somente leitura. Conta
+impactos contra paredes do mapa e bordas externas; objetos e outros carrinhos não
+entram na contagem. Permanecer empurrando a mesma parede não soma a cada quadro;
+sair e bater novamente soma outra batida. Duas faces de uma quina atingidas no
+mesmo passo contam uma vez. Teletransportar ou nascer encostado não conta como
+batida. O motor exige aproximação maior que 0,000001 unidade/s para ignorar ruído
+numérico; colisões lentas acima disso contam, mesmo sem som.
+
+O contador começa em zero ao ocupar um novo carrinho numa partida ou abrir um
+treino. Executar/parar o programa não zera. Uma reconexão dentro da reserva mantém
+a contagem; jogar sozinho após a queda continua do último valor recebido. Voltar
+ao grupo retoma o valor autoritativo do servidor, sem somar batidas do treino solo.
+Recarregar um treino inicia outra simulação, com contador zero. Essas três variáveis
+não ocupam as 32 declarações disponíveis para o jogador e seus valores atuais não
+são gravados no programa; apenas a referência é salva no MySQL (DDL 011).
 
 **Se … = … então** aceita número ou variável em cada lado. Use seu **+** interno
 para inserir comandos, outros Se ou laços. A comparação numérica é avaliada ao

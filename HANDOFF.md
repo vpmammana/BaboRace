@@ -1,5 +1,65 @@
 # Handoff — biblioteca, labirintos e objetos do BaboRace, 13/12/2026
 
+## Atualização: batidas na parede, templates e modal de variáveis
+
+Dev `/srv/baborace-miniaturas`, branch `codex/batidas-parede-variaveis`, base
+`06d6f37`. Retorno `rollback/antes-batidas-parede-20261213`. A entrega fica em
+`/srv/baborace-biblioteca`, URL `/baborace-fisica/`; main e original preservados.
+
+**batidas na parede** (`batidas_parede`) é a terceira variável automática,
+somente leitura, disponível nos mesmos campos de valores/condições das posições.
+Conta impactos físicos com paredes do mapa e bordas externas, não objetos ou
+outros carros. O contato precisa ter impulso positivo e aproximação maior que
+0,000001 unidade/s; conta uma vez até separar. Contatos nas duas faces de uma quina
+no mesmo passo contam uma vez. Teleporte/nascimento em repouso não contam.
+A variável não depende da imagem nem do som. Motor compartilhado entre servidor
+e treino. O valor viaja no snapshot existente, sem mensagens adicionais.
+
+Decisão de ciclo de vida: começa em zero ao ocupar uma nova vaga ou abrir treino;
+executar/interromper não zera. Retomar a reserva preserva; nova ocupação zera.
+Solo após desconexão copia o último contador recebido; retornar ao grupo usa o
+valor autoritativo, sem mesclar batidas solo. Recarregar treino inicia simulação
+nova e zera. Valores correntes não ficam no programa; DDL **011_batidas_parede.sql**
+registra somente a identidade, reutilizando FK `sistema_codigo` normalizada.
+Não alterou migrações anteriores nem mapas/publicações existentes.
+
+A faixa usa duas fileiras de templates com aba superior, cor e contorno do tipo,
+sem argumentos, com alvos de toque de pelo menos 44 px e rolagem horizontal quando
+necessária. O botão **Variáveis** fica à direita, fora da rolagem, inclusive mobile.
+Abre modal com chips automáticos/usuário, **+ Acrescentar variável** e Fechar.
+Valores seguem atualizando e o treino continua com esse modal aberto; criação,
+confirmação e demais diálogos mantêm a pausa local anterior. Escape fecha e devolve
+foco; Espaço/Enter no botão usam ativação nativa. Avisos de variável em uso ou nome
+inválido aparecem dentro do modal. Criar/apagar preserva os campos e atualiza opções
+imediatamente. O painel só abre por ação do usuário. PWA **18**.
+
+Validação: 53 testes unitários aprovados (`runtime/batidas-unit-final.log`).
+Integrações com MySQL e SMTP descartáveis cobrem referências normalizadas,
+publicações imutáveis, contatos, dois jogadores, criação/exclusão com modais,
+execução com Variáveis aberto, teclado, 320/390 px e paisagem, áudio, flag de cores
+via WebSocket e atualização da PWA antiga para 18 sem perder programas/identidade.
+Logs: `runtime/batidas-regressao-final.log` (variaveis_posicao, batidas_variaveis,
+se_tocar e confirmacao_exclusao passaram); `batidas-regressao-restante.log`
+(controle_fluxo, cores_comandos, audio, pwa passaram). O primeiro agrupamento
+falhou apenas ao preparar o downgrade da suíte seguinte, controle_fluxo: ela
+precisa de banco novo sem referências de sistema já gravadas. Foi executada
+separadamente. Não declarar que o comando padrão completo passou.
+
+Imagens candidatas `baborace-fisica-{web,websocket}:batidas-parede` vieram da
+integração, com os 11 SQLs e todos os arquivos de servidor/motores conferidos por
+hash. Backup protegido preparado em
+`/srv/backups/baborace-fisica/antes-batidas-parede-20261213-191746.sql` (600).
+Imagens anteriores `:antes-batidas-parede-20261213`. Manifesto e fingerprints em
+`runtime/batidas-{antes,congelados}.json` na execução. O teste final `runtime/batidas-entrega-final.log` passou com as imagens exatas
+da entrega, inclusive saída da partida com o modal aberto. Instalação/administração passaram em `batidas-base-final.log`;
+a biblioteca passou em `batidas-biblioteca-final.log` após atualizar a asserção
+visual antiga (a faixa de variáveis agora é um modal).
+
+Retorno: preservar DDL 011 e dados. Depois que programas usarem batidas_parede,
+o leitor/interpretador precisa continuar reconhecendo a referência; não restaurar
+backup sobre edições posteriores nem voltar a um motor incompatível. Para reverter
+apenas a apresentação, preservar a nova variável e seu processamento.
+
 ## Atualização: Se tocar por categoria e Bloco
 
 Dev `/srv/baborace-miniaturas`, branch `codex/se-tocar-bloco`, base `f159dec`.

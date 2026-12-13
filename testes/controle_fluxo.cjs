@@ -11,7 +11,7 @@ function sql(statement){const b=Buffer.from(statement).toString('base64');return
 const rpc=(p,area,acao,data={})=>p.evaluate(({area,acao,data})=>window.baborace.rpc.pedir(area,acao,data),{area,acao,data});
 const settled=p=>p.waitForFunction(()=>window.baborace.repo.doc?.id&&!window.baborace.repo.doc.dirty&&!window.baborace.repo.doc.pending&&!window.baborace.repo.busy);
 async function open(context){const p=await context.newPage();await p.goto(base+'/html/laboratorio.html');await p.waitForFunction(()=>window.baborace?.rpc.aberto);await p.locator('[data-labirinto="3"]').waitFor();return p;}
-async function variable(p,name){await p.locator('#criar_variavel').click();await p.getByLabel('Nome da variável',{exact:true}).fill(name);await p.locator('#dialogo_acoes').getByRole('button',{name:'Criar',exact:true}).click();}
+async function variable(p,name){await p.locator('#mostrar_variaveis').click();await p.locator('#criar_variavel').click();await p.getByLabel('Nome da variável',{exact:true}).fill(name);await p.locator('#dialogo_acoes').getByRole('button',{name:'Criar',exact:true}).click();await p.locator('#fechar_variaveis').click();}
 async function choose(p,field,name){await p.locator(field).locator('..').locator('.abrir_variaveis').click();await p.getByRole('listbox',{name:'Variáveis disponíveis'}).getByRole('option',{name,exact:true}).click();}
 async function exitGame(p){await p.locator('#sair').click();await p.getByRole('button',{name:'Sair da partida',exact:true}).click();await p.waitForFunction(()=>window.baborace.modo==='lobby');}
 async function main(){
@@ -19,7 +19,7 @@ async function main(){
  let page;const errors=[];
  try{
   const a=await browser.newContext({viewport:{width:1440,height:1000}});page=await open(a);page.on('pageerror',e=>errors.push(e.message));
-  const before=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');assert.equal(before.length,10);
+  const before=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');assert.equal(before.length,11);
   let legacy=await rpc(page,'biblioteca','criar',{labirinto_id:1,operacao:randomUUID()});
   legacy=await rpc(page,'biblioteca','salvar',{...legacy,variaveis:[{chave:'a',nome:'antiga'}],blocos:[{id:1,tipo:'definir',destino:'a',valor:7}],operacao:randomUUID()});
   // Recreate schema 006 in this disposable DB with an existing normalized tree.
@@ -76,8 +76,8 @@ async function main(){
   await pm.locator('[data-labirinto="3"]').tap();await pm.locator('#treinar').tap();await pm.locator('#dialogo_acoes button').first().tap();await pm.waitForFunction(()=>window.baborace.modo==='treino');
   await variable(pm,'esquerda');await pm.locator('#comandos [data-tipo=se]').tap();await variable(pm,'direita');
   await choose(pm,'#direita_1','direita');
-  for(const name of ['esquerda','direita']){await pm.getByRole('button',{name:'Excluir variável '+name,exact:true}).tap();assert.match(await pm.locator('#aviso').innerText(),/variável está em uso/);assert.equal(await pm.locator('#dialogo[open]').count(),0);}
-  await pm.locator('#esquerda_1').fill('0');await pm.locator('#direita_1').fill('0');
+  await pm.locator('#mostrar_variaveis').tap();for(const name of ['esquerda','direita']){await pm.getByRole('button',{name:'Excluir variável '+name,exact:true}).tap();assert.match(await pm.locator('#aviso').innerText(),/variável está em uso/);assert.equal(await pm.locator('#dialogo[open]').count(),0);}
+  await pm.locator('#fechar_variaveis').tap();await pm.locator('#esquerda_1').fill('0');await pm.locator('#direita_1').fill('0');
   await pm.locator('.inserir[data-pai="1"][data-indice="0"]').tap();await pm.locator('#comandos [data-tipo=parar]').tap();await settled(pm);
   const mobileDoc=await pm.evaluate(()=>structuredClone(window.baborace.repo.doc));assert.deepEqual((await rpc(pm,'biblioteca','ler',{id:mobileDoc.id})).blocos,mobileDoc.blocos);
   assert.deepEqual(sql(`SELECT parametro,literal FROM argumentos_comando WHERE versao_id=${mobileDoc.id} AND comando_chave=1 ORDER BY parametro`),[{parametro:'direita',literal:'0'},{parametro:'esquerda',literal:'0'}]);

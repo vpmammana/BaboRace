@@ -13,7 +13,12 @@ const miniaturas=new Map();
 // A reservation can be reclaimed by the same anonymous visitor after a reload.
 const sessao=crypto.randomUUID();
 let avisador;
-function avisar(message){$('aviso').textContent=message;$('aviso').hidden=false;clearTimeout(avisador);avisador=setTimeout(()=>$('aviso').hidden=true,6500);}
+function avisar(message){
+    const modal=$('variaveis').open;
+    $('aviso').textContent=message;$('aviso').hidden=modal;
+    $('aviso_variaveis').textContent=modal?message:'';$('aviso_variaveis').hidden=!modal;
+    clearTimeout(avisador);avisador=setTimeout(()=>{for(const id of ['aviso','aviso_variaveis'])$(id).hidden=true;},6500);
+}
 let dialogQueue=Promise.resolve();
 function perguntar(title,text,{entrada=null,botoes=null,valido=()=>true}={}){
     const task=dialogQueue.catch(()=>{}).then(()=>new Promise(resolve=>{
@@ -253,6 +258,7 @@ async function retomarGrupo(perguntarAntes=false){
 async function sair(confirmar=true){
     if(confirmar&&!await perguntar('Sair da partida?','O estado desta partida será deixado para trás. Seu programa fica guardado e pode ser usado em outra instância do mesmo labirinto.',{botoes:[{rotulo:'Sair da partida',valor:true},{rotulo:'Continuar jogando',valor:false}]}))return;
     await repo.guardar();if(rpc.aberto)await rpc.pedir('sala','sair').catch(()=>{});
+    if($('variaveis').open)$('variaveis').close();
     visual.world=null;visual.frames=[];visual.pkg=null;modo='lobby';queda=null;sala=null;executando=false;
     $('tela_jogo').hidden=true;$('lobby').hidden=false;history.replaceState(null,'',location.pathname);
     await atualizarCatalogo();await listarPartidas();
@@ -306,11 +312,11 @@ $('novo_programa').onclick=async()=>{
 };
 $('resolver_conflito').onclick=async()=>{editor.carregar(await repo.resolverConflito());avisar('Sua edição será guardada em outro rascunho.');};
 $('publicar').onclick=async()=>{
-    for(const id of ['painel_programa','comandos','variaveis'])$(id).inert=true;
+    for(const id of ['painel_programa','comandos','variaveis','mostrar_variaveis'])$(id).inert=true;
     try{const d=await repo.publicar();avisar(`Versão ${d.numero} publicada na biblioteca deste labirinto.`);}catch(e){avisar(e.message);}
-    finally{for(const id of ['painel_programa','comandos','variaveis'])$(id).inert=false;}
+    finally{for(const id of ['painel_programa','comandos','variaveis','mostrar_variaveis'])$(id).inert=false;}
 };
-$('ajuda').onclick=()=>perguntar('Como programar','Clique num comando para inserir no + verde. O + interno escolhe uma posição dentro de Repete/Loop, Se, Se tocar ou Bloco. A/D selecionam e S insere. Espaço alterna Comandos e Programação. Setas movem o marcador; direita entra em um bloco ou edita um valor, esquerda sai do bloco. Delete solicita confirmação para apagar o próximo comando. Enter executa ou interrompe. Escape abre a saída. No campo de valor, digite um número ou escolha uma variável pela seta. As variáveis que você cria começam em zero; use Defina, Incremente e Multiplique para mudá-las. Multiplique substitui o valor da variável pelo produto com o número escolhido. Se compara os dois valores por igualdade e executa os comandos internos quando são iguais. Digite um número ou escolha uma variável em cada lado. Se tocar verifica, quando chega sua vez, contato com qualquer objeto, qualquer outro carrinho ou qualquer um dos dois. Toques rápidos ficam registrados até a próxima passagem por esse Se tocar; contato mantido continua verdadeiro. Use dentro de Loop para verificar repetidamente. Paredes e o próprio carrinho não contam. Bloco executa seus comandos internos uma vez, sem contador. Saia do laço sai do Repete/Loop (Sempre) mais próximo e continua depois dele; dentro de laços aninhados, o externo continua. Pare o programa encerra todas as instruções daquele carrinho ao ser executado. Para frear o movimento, use Freio. Os chips mostram valores de debug. posição X e posição Y sempre existem e mostram o centro do seu carrinho na escala do labirinto: X cresce para a direita e Y para cima. Elas são de leitura e podem entrar nos valores e condições. Seus chips acompanham a posição visível; os comandos consultam a posição da simulação no momento da execução. A biblioteca publica somente quando você usa Gravar e publicar. Os controles de zoom + e − alteram apenas o labirinto.',{botoes:[{rotulo:'Entendi',valor:true}]});
+$('ajuda').onclick=()=>perguntar('Como programar','Clique num comando para inserir no + verde. O + interno escolhe uma posição dentro de Repete/Loop, Se, Se tocar ou Bloco. A/D selecionam e S insere. Espaço alterna Comandos e Programação. Setas movem o marcador; direita entra em um bloco ou edita um valor, esquerda sai do bloco. Delete solicita confirmação para apagar o próximo comando. Enter executa ou interrompe. Escape abre a saída. No campo de valor, digite um número ou escolha uma variável pela seta. As variáveis que você cria começam em zero; use Defina, Incremente e Multiplique para mudá-las. Multiplique substitui o valor da variável pelo produto com o número escolhido. Se compara os dois valores por igualdade e executa os comandos internos quando são iguais. Digite um número ou escolha uma variável em cada lado. Se tocar verifica, quando chega sua vez, contato com qualquer objeto, qualquer outro carrinho ou qualquer um dos dois. Toques rápidos ficam registrados até a próxima passagem por esse Se tocar; contato mantido continua verdadeiro. Use dentro de Loop para verificar repetidamente. Paredes e o próprio carrinho não contam. Bloco executa seus comandos internos uma vez, sem contador. Saia do laço sai do Repete/Loop (Sempre) mais próximo e continua depois dele; dentro de laços aninhados, o externo continua. Pare o programa encerra todas as instruções daquele carrinho ao ser executado. Para frear o movimento, use Freio. O botão Variáveis, à direita, abre os chips de debug e a opção de acrescentar variável. O jogo continua enquanto esse painel está aberto. batidas na parede conta os impactos do seu carrinho nas paredes e bordas do labirinto: encostar e permanecer encostado conta uma vez; objetos e outros carrinhos não entram nessa contagem. Começa em zero em cada nova partida ou treino e não zera ao executar novamente. É somente leitura e pode entrar nos valores e condições. posição X e posição Y sempre existem e mostram o centro do seu carrinho na escala do labirinto: X cresce para a direita e Y para cima. Elas são de leitura e podem entrar nos valores e condições. Seus chips acompanham a posição visível; os comandos consultam a posição da simulação no momento da execução. A biblioteca publica somente quando você usa Gravar e publicar. Os controles de zoom + e − alteram apenas o labirinto.',{botoes:[{rotulo:'Entendi',valor:true}]});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]')&&modo!=='lobby'){e.preventDefault();sair();}});
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instalacao=e;$('instalar').hidden=false;});
 $('instalar').onclick=async()=>{if(instalacao){await instalacao.prompt();instalacao=null;$('instalar').hidden=true;}};

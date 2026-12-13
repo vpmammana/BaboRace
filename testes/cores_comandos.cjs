@@ -53,8 +53,8 @@ async function main(){
     for(const value of ['banana','2','-1'])assert.equal((await adminContext.request.post(base+'/html/admin_editor.php',{form:{csrf:token,revisao:'1',cor_da_instancia_do_comando:value}})).status(),422);
 
     await game.goto(base+'/html/laboratorio.html?labirinto=3&treino=1&carrinho=1');await ready(game);await flag(game,true);
-    await game.locator('#criar_variavel').click();await game.getByLabel('Nome da variável',{exact:true}).fill('contador');
-    await game.locator('#dialogo_acoes').getByRole('button',{name:'Criar',exact:true}).click();
+    await game.locator('#mostrar_variaveis').click();await game.locator('#criar_variavel').click();await game.getByLabel('Nome da variável',{exact:true}).fill('contador');
+    await game.locator('#dialogo_acoes').getByRole('button',{name:'Criar',exact:true}).click();await game.locator('#fechar_variaveis').click();
     const types=await game.locator('#comandos button').evaluateAll(bs=>bs.map(b=>b.dataset.tipo));
     for(const tipo of types)await game.locator(`#comandos [data-tipo="${tipo}"]`).click();
     await game.locator('#programa [data-tipo="repeticao"] > .corpo_bloco > .sequencia_programa > .ponto_insercao > .inserir').first().click();

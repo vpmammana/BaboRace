@@ -68,7 +68,10 @@ class Partidas {
     await this.pool.execute('INSERT INTO ocupacoes_instancia (instancia_id,carrinho_id,visitante_id,sessao,reserva_ate) VALUES (?,?,?,?,NULL) ON DUPLICATE KEY UPDATE visitante_id=VALUES(visitante_id),sessao=VALUES(sessao),reserva_ate=NULL',[room.id,id,visitor,session]);
     if(ws.readyState!==1){await this.pool.execute('DELETE FROM ocupacoes_instancia WHERE instancia_id=? AND carrinho_id=?',[room.id,id]);return null;}
     if(old?.ws && old.ws!==ws){old.ws.room=null;this.send(old.ws,{tipo:'sala_encerrada',motivo:'Este carrinho foi retomado em outra conexão.'});}
-    room.world.stop(id,true);room.seats.set(id,{visitor,session,ws,until:0});room.activity=Date.now();room.hadPlayer=true;
+    room.world.stop(id,true);
+    // A reserved seat resumes its counter; a newly occupied car starts at zero.
+    if(!old)room.world.actors.get(id).batidas_parede=0;
+    room.seats.set(id,{visitor,session,ws,until:0});room.activity=Date.now();room.hadPlayer=true;
     ws.room=room;ws.car=id;
     return {instancia:room.id,carrinho_id:id,objetos:room.world.descriptors(),estado:this.packet(room,false)};
   }

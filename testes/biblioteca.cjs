@@ -12,7 +12,7 @@ const rpc=(page,area,acao,data={})=>page.evaluate(({area,acao,data})=>window.bab
 const settled=page=>page.waitForFunction(()=>window.baborace.repo.doc?.id&&!window.baborace.repo.doc.dirty&&!window.baborace.repo.doc.pending&&!window.baborace.repo.busy);
 async function open(context){const p=await context.newPage();await p.goto(base+'/html/laboratorio.html');await p.waitForFunction(()=>window.baborace?.rpc.aberto);await p.locator('[data-labirinto="3"]').waitFor();return p;}
 async function main(){
-  assert.equal(Number(sql('SELECT COUNT(*) n FROM schema_migrations')[0].n),10);
+  assert.equal(Number(sql('SELECT COUNT(*) n FROM schema_migrations')[0].n),11);
   assert.equal(Number(sql('SELECT COUNT(*) n FROM labirintos WHERE publicado=1')[0].n),3);
   const before=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');
   execFileSync('docker',[...compose,'exec','-T','web','php','/var/www/baborace/php/migrar.php']);
@@ -41,7 +41,7 @@ async function main(){
     console.log('PASS: multiplication catalog upgrades schema 004 without changing saved programs or earlier migration checksums.');
     await pa.locator('[data-labirinto="3"]').click();await pa.locator('#treinar').click();await pa.locator('#dialogo_acoes').getByRole('button',{name:'carrinho_vermelho',exact:true}).click();
     await pa.waitForFunction(()=>window.baborace.modo==='treino'&&!!window.baborace.visual.world);
-    await pa.locator('#criar_variavel').click();await pa.getByLabel('Nome da variável',{exact:true}).fill('contador');await pa.getByRole('button',{name:'Criar',exact:true}).click();
+    await pa.locator('#mostrar_variaveis').click();await pa.locator('#criar_variavel').click();await pa.getByLabel('Nome da variável',{exact:true}).fill('contador');await pa.getByRole('button',{name:'Criar',exact:true}).click();await pa.locator('#fechar_variaveis').click();
     for(const type of ['definir','incrementar','multiplicar','Fx'])await pa.locator(`#comandos [data-tipo="${type}"]`).click();
     await pa.locator('#valor_1').fill('4');await pa.locator('#valor_2').fill('-1');await pa.getByLabel('Multiplicador',{exact:true}).fill('-0.5');
     await pa.locator('#valor_1').press('ArrowDown');assert.equal(await pa.locator('#valor_1').inputValue(),'4');
@@ -197,7 +197,7 @@ async function main(){
     await pm.waitForFunction(()=>window.baborace.modo==='treino'&&!!window.baborace.visual.world);
     await pm.locator('#comandos [data-tipo="multiplicar"]').click();
     assert.equal(await pm.locator('#programa [data-tipo="multiplicar"]').count(),0,'Multiplication requires a declared variable.');
-    await pm.locator('#criar_variavel').click();await pm.getByLabel('Nome da variável',{exact:true}).fill('pontos');await pm.getByRole('button',{name:'Criar',exact:true}).click();
+    await pm.locator('#mostrar_variaveis').click();await pm.locator('#criar_variavel').click();await pm.getByLabel('Nome da variável',{exact:true}).fill('pontos');await pm.getByRole('button',{name:'Criar',exact:true}).click();await pm.locator('#fechar_variaveis').click();
     for(const type of ['definir','multiplicar'])await pm.locator(`#comandos [data-tipo="${type}"]`).click();
     await pm.locator('#valor_1').fill('7');await pm.getByLabel('Multiplicador',{exact:true}).fill('3');await settled(pm);
     await pm.locator('#executar').click();await pm.waitForFunction(()=>!window.baborace.visual.world.actors.get(window.baborace.carro).program);
@@ -212,11 +212,12 @@ async function main(){
     assert.deepEqual(await pm.evaluate(()=>window.baborace.repo.doc.blocos[2].blocos.map(b=>b.tipo)),['delay','freio']);
     console.log('PASS: ArrowDown preserves numeric values, moves insertion after the current block at its own level, and the next command is inserted there; cached thumbnails survive offline reload.');
     await pm.screenshot({path:'runtime/biblioteca-mobile.png'});
-    const bounds=await pm.evaluate(()=>{const a=document.getElementById('comandos').getBoundingClientRect(),b=document.getElementById('variaveis').getBoundingClientRect(),c=document.querySelector('#comandos button').getBoundingClientRect();return {a:a.toJSON(),b:b.toJSON(),c:c.toJSON(),overflow:document.documentElement.scrollWidth>innerWidth};});
-    assert.ok(bounds.c.top>=bounds.a.top&&bounds.c.bottom<=bounds.a.bottom);assert.ok(bounds.a.bottom<=bounds.b.top);assert.equal(bounds.overflow,false);
+    const bounds=await pm.evaluate(()=>{const a=document.getElementById('comandos').getBoundingClientRect(),b=document.getElementById('acoes_jogo').getBoundingClientRect(),c=document.querySelector('#comandos button').getBoundingClientRect();return {a:a.toJSON(),b:b.toJSON(),c:c.toJSON(),overflow:document.documentElement.scrollWidth>innerWidth};});
+    assert.ok(bounds.c.top>=bounds.a.top&&bounds.c.bottom<=bounds.a.bottom);assert.ok(bounds.a.right<=bounds.b.left);assert.equal(bounds.overflow,false);
+    assert.equal(await pm.locator('#mostrar_variaveis').isVisible(),true);assert.equal(await pm.locator('#variaveis').isVisible(),false);
     const cdp=await pm.context().newCDPSession(pm);const install=await cdp.send('Page.getInstallabilityErrors');assert.deepEqual(install.installabilityErrors.filter(e=>e.errorId!=='in-incognito'),[]);
     const visible=await pm.evaluate(()=>{const car=document.querySelector('.corpo.local').getBoundingClientRect(),view=document.getElementById('area_jogo').getBoundingClientRect(),controls=document.getElementById('rodape_jogo').getBoundingClientRect();return car.top>=view.top&&car.bottom<=view.bottom&&car.left>=view.left&&car.right<=view.right&&car.bottom<=controls.top;});assert.equal(visible,true,'The local car was obscured by fixed controls.');
-    assert.deepEqual(errors,[]);console.log('PASS: responsive command/variable strip, mobile board and no runtime JavaScript errors.');
+    assert.deepEqual(errors,[]);console.log('PASS: responsive command palette and Variables button, mobile board and no runtime JavaScript errors.');
   }finally{await browser.close();}
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});

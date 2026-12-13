@@ -95,6 +95,7 @@ class PhysicsWorld {
         ['coleta','gatilho','objetivo'].includes(sensor.behavior)) this.pendingSensors.push([sensor.id,car.id]);
     });
     this.world.on('end-contact', contact => {
+      contact.baboWallCounted=false;
       const a=this.actors.get(contact.getFixtureA().getBody().getUserData());
       const b=this.actors.get(contact.getFixtureB().getBody().getUserData());
       for(const [car,other] of [[a,b],[b,a]])if(car?.kind==='carrinho'&&other!==car&&['objeto','carrinho'].includes(other?.kind)){
@@ -109,6 +110,16 @@ class PhysicsWorld {
     });
     this.world.on('post-solve', (contact,impulse) => {
       const strength=impulse.normalImpulses.reduce((a,b)=>a+b,0);
+      const fa=contact.getFixtureA(),fb=contact.getFixtureB();
+      const car=fa.getUserData()==='parede'?this.actors.get(fb.getBody().getUserData()):
+        fb.getUserData()==='parede'?this.actors.get(fa.getBody().getUserData()):null;
+      // Count a real approaching collision, once until contact ends. Resting,
+      // sliding tangentially and the solver's repeated impulses aren't new hits.
+      if(car?.kind==='carrinho'&&!contact.baboWallCounted&&strength>0&&contact.baboClosing>1e-6){
+        contact.baboWallCounted=true;
+        // Two faces of a corner hit in one simulation step form a single impact.
+        if(car.wallHitTick!==this.tick){car.batidas_parede++;car.wallHitTick=this.tick;this.contactChanged=true;}
+      }
       if(strength<.03 || !(contact.baboClosing>.3))return;
       const ids=[contact.getFixtureA().getBody().getUserData()??0,contact.getFixtureB().getBody().getUserData()??0];
       const key=ids.slice().sort((a,b)=>a-b).join(':');
@@ -118,7 +129,7 @@ class PhysicsWorld {
       this.options.onImpact?.({tipo:'impacto',id:++this.impactSequence,tick:this.tick,objetos:ids,
         normal:{x:m.normal.x,y:m.normal.y},forca:strength,velocidade:contact.baboClosing});
     });
-    const wall = (x, y, w, h) => this.world.createBody(pl.Vec2(x,y)).createFixture(pl.Box(w/2,h/2), { friction: .1, restitution: 0 });
+    const wall = (x, y, w, h) => this.world.createBody(pl.Vec2(x,y)).createFixture(pl.Box(w/2,h/2), { friction: .1, restitution: 0,userData:'parede' });
     for (const p of map.pontos) {
       const x = Number(p.left_percentual), y = Number(p.top_percentual);
       const w = Number(p.right_percentual)-x, h = Number(p.bottom_percentual)-y;
@@ -146,7 +157,7 @@ class PhysicsWorld {
       body.setMassData({ mass: profile.massa, center: mass.center, I: mass.I * profile.massa / mass.mass });
     }
     const entry = { id: Number(actor.id), profile, body, jump: 0, run: 0, program: null, brakeTicks: 0,
-      kind:actor.kind||'carrinho',behavior:actor.comportamento||'solido',corpo:fixed?'estatico':'dinamico',
+      kind:actor.kind||'carrinho',behavior:actor.comportamento||'solido',corpo:fixed?'estatico':'dinamico',batidas_parede:0,wallHitTick:-1,
       imagem:actor.imagem||null,aparencia:actor.aparencia||'padrao',nome:actor.nome||'',deformacao:actor.deformacao??.12,ativo:true,acionado:false,valores:{},contacts:{objeto:0,carrinho:0},touches:{objeto:0,carrinho:0} };
     body.setUserData(entry.id); this.actors.set(entry.id, entry);
     if (!(sensor || fixed || this.place(entry, Number(actor.x), Number(actor.y)))) {
@@ -198,7 +209,7 @@ class PhysicsWorld {
     if(a.kind!=='carrinho')throw new Error('Somente carrinhos executam programas.');
     if(variables!==undefined) {
       const since=this.contactSequence,checked=new Map();
-      const vm=new ProgramaVM(nodes,variables,codigo=>a.body.getPosition()[VARIAVEIS_SISTEMA[codigo].eixo],(target,command)=>{
+      const vm=new ProgramaVM(nodes,variables,codigo=>codigo==='batidas_parede'?a.batidas_parede:a.body.getPosition()[VARIAVEIS_SISTEMA[codigo].eixo],(target,command)=>{
         const previous=checked.get(command)??since;checked.set(command,this.contactSequence);
         return this.touched(a,target,previous);
       });
@@ -285,7 +296,8 @@ class PhysicsWorld {
     return [...this.actors.values()].map(a => {
       const p = a.body.getPosition(), v = a.body.getLinearVelocity();
       return { id: a.id, x: round(p.x), y: round(p.y), vx: round(v.x), vy: round(v.y),
-        angulo: round(a.body.getAngle()), salto: a.jump,ativo:a.ativo,acionado:a.acionado };
+        angulo: round(a.body.getAngle()), salto: a.jump,ativo:a.ativo,acionado:a.acionado,
+        ...(a.kind==='carrinho'?{batidas_parede:a.batidas_parede}:{}) };
     });
   }
   descriptors() { return [...this.actors.values()].map(a => ({id:a.id,perfil:a.profile,kind:a.kind,corpo:a.corpo,

@@ -24,8 +24,7 @@
 <main id="tela_jogo" hidden>
     <header id="barra_superior">
         <div id="comandos" tabindex="0" role="toolbar" aria-label="Comandos de programação"></div>
-        <div id="variaveis"><button id="criar_variavel">+ Variável</button><div id="chips" aria-label="Variáveis e valores de debug"></div></div>
-        <div id="acoes_jogo"><label><input id="som" type="checkbox"> Som ativado</label>
+        <div id="acoes_jogo"><button id="mostrar_variaveis" aria-haspopup="dialog" aria-controls="variaveis" aria-expanded="false">Variáveis</button><label><input id="som" type="checkbox"> Som ativado</label>
             <label id="controle_volume" for="volume_som"><span>Volume <output id="nivel_volume" for="volume_som">75%</output></span><input id="volume_som" type="range" min="0" max="100" step="1" value="75" aria-label="Volume do som"></label>
             <div class="botoes_jogo"><button id="ajuda">Ajuda</button><button id="sair">Sair</button></div>
         </div>
@@ -41,6 +40,13 @@
         <footer>Victor Pellegrini Mammana · CEMADEN<br>Desenhos: Babolina</footer>
     </aside>
 </main>
+<dialog id="variaveis" aria-labelledby="titulo_variaveis" aria-describedby="descricao_variaveis">
+    <h2 id="titulo_variaveis">Variáveis</h2>
+    <p id="descricao_variaveis">Acompanhe os valores durante a execução. Para alterar suas variáveis, use os comandos do programa.</p>
+    <p id="aviso_variaveis" role="status" hidden></p>
+    <div id="chips" aria-label="Variáveis e valores de debug"></div>
+    <div class="acoes"><button id="criar_variavel">+ Acrescentar variável</button><button id="fechar_variaveis" autofocus>Fechar</button></div>
+</dialog>
 <dialog id="dialogo" aria-labelledby="dialogo_titulo" aria-describedby="dialogo_conteudo"><h2 id="dialogo_titulo"></h2><div id="dialogo_conteudo"></div><div id="dialogo_acoes" class="acoes"></div></dialog>
 <dialog id="biblioteca" aria-labelledby="titulo_biblioteca"><h2 id="titulo_biblioteca">Biblioteca de programas</h2><p id="biblioteca_labirinto"></p><p>Veja os comandos antes de escolher. Você pode abrir seus rascunhos ou carregar uma cópia de uma versão publicada.</p><div id="lista_programas"></div><div class="acoes"><button id="mais_programas">Mais programas</button><button id="fechar_biblioteca">Fechar</button></div></dialog>
 <div id="aviso" role="status" hidden></div>

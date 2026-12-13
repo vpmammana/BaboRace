@@ -27,7 +27,9 @@ test('reservation protects a disconnected car for ten seconds, then releases and
     room.activity=Date.now()-2000000;await rooms.expire();assert.equal(rooms.rooms.size,1,'Valid reservation was lost to inactivity.');
     await assert.rejects(()=>rooms.handle(ws(),2,{acao:'entrar',instancia:r.id,carrinho_id:1,sessao:randomUUID()}),/reservado/);
     // A reload has a new page session but the same anonymous visitor can reclaim its reservation.
+    room.world.actors.get(1).batidas_parede=3;
     const resumed=ws();await rooms.handle(resumed,1,{acao:'entrar',instancia:r.id,carrinho_id:1,sessao:randomUUID()});
+    assert.equal(room.world.actors.get(1).batidas_parede,3,'Reconnection must preserve the counter.');
     assert.equal(room.seats.get(1).ws,resumed);await rooms.leave(resumed,false);
     room.seats.get(1).until=Date.now()-1;await rooms.expire();assert.equal(rooms.rooms.size,0);
     assert.ok(queries.every(q=>!q.includes('versoes_programa')&&!q.includes('programas ')));

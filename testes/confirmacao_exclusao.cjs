@@ -17,8 +17,8 @@ async function main(){
   await page.waitForFunction(()=>window.baborace.modo==='treino'&&!!window.baborace.visual.world);
   const dialog=page.getByRole('dialog',{name:'Quer mesmo apagar?',exact:true});
   for(const name of ['contador','temporária']){
-   await page.locator('#criar_variavel').click();await page.getByLabel('Nome da variável',{exact:true}).fill(name);
-   await page.locator('#dialogo_acoes').getByRole('button',{name:'Criar',exact:true}).click();
+   await page.locator('#mostrar_variaveis').click();await page.locator('#criar_variavel').click();await page.getByLabel('Nome da variável',{exact:true}).fill(name);
+   await page.locator('#dialogo_acoes').getByRole('button',{name:'Criar',exact:true}).click();await page.locator('#fechar_variaveis').click();
   }
   for(const tipo of ['Fx','repeticao'])await page.locator(`#comandos [data-tipo="${tipo}"]`).click();
   await page.locator('.inserir[data-pai="2"][data-indice="0"]').click();await page.locator('#comandos [data-tipo="loop"]').click();
@@ -58,14 +58,14 @@ async function main(){
   assert.deepEqual(await tree(page),[before.blocos[0],before.blocos[2]]);
   console.log('PASS: explicit confirmation removes the whole nested subtree and persists it; duplicate requests and late answers cannot delete another document.');
 
-  await page.getByRole('button',{name:'Excluir variável contador',exact:true}).click();
+  await page.locator('#mostrar_variaveis').click();await page.getByRole('button',{name:'Excluir variável contador',exact:true}).click();
   assert.equal(await page.locator('#dialogo[open]').count(),0);assert.match(await page.locator('#aviso').innerText(),/variável está em uso/);
   const spare=page.getByRole('button',{name:'Excluir variável temporária',exact:true});
   await spare.press('Space');await dialog.waitFor();assert.match(await dialog.innerText(),/temporária/);
   await page.keyboard.press('Escape');await closed(page);assert.equal((await saved(page)).variaveis.length,2);
   await spare.click();await dialog.getByRole('button',{name:'Apagar',exact:true}).click();await closed(page);await settled(page);
   assert.deepEqual((await saved(page)).variaveis.map(v=>v.nome),['contador']);
-  console.log('PASS: unused variables require confirmation and persist after approval; referenced variables keep their deletion protection.');
+  await page.locator('#fechar_variaveis').click();console.log('PASS: unused variables require confirmation and persist after approval; referenced variables keep their deletion protection.');
 
   await context.close();
   const mobile=await browser.newContext({viewport:{width:320,height:568},isMobile:true,hasTouch:true});page=await mobile.newPage();page.on('pageerror',e=>errors.push(e.message));

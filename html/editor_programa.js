@@ -1,4 +1,4 @@
-import {cores,elemento,criarBloco} from './programa_visual.js';
+import {elemento,criarBloco,criarTemplate} from './programa_visual.js';
 import {campoValor,fecharOpcoes} from './campo_valor.js';
 export {cores,elemento} from './programa_visual.js';
 const $=id=>document.getElementById(id);
@@ -8,8 +8,14 @@ export class EditorPrograma {
         this.mudou=mudou;this.executar=executar;this.perguntar=perguntar;this.avisar=avisar;
         this.tipos=Object.keys(window.BaboPrograma.TIPOS);this.selecao=0;this.foco='comandos';this.cursor={pai:0,indice:0};this.valores={};
         this.revisaoConfiguracao=0;this.configurar({cor_da_instancia_do_comando:true,revisao:0});
-        for(const tipo of this.tipos){const b=elemento('button',window.BaboPrograma.TIPOS[tipo],{'data-tipo':tipo,'aria-pressed':'false'});b.style.background=cores[tipo];
+        for(const tipo of this.tipos){const b=criarTemplate(tipo);
             b.onclick=()=>{this.selecao=this.tipos.indexOf(tipo);this.inserir(tipo);};$('comandos').append(b);}
+        $('mostrar_variaveis').onclick=()=>{
+            if(!this.doc||$('painel_programa').inert)return;
+            fecharOpcoes();$('aviso_variaveis').hidden=true;$('variaveis').showModal();$('mostrar_variaveis').setAttribute('aria-expanded','true');
+        };
+        $('fechar_variaveis').onclick=()=>$('variaveis').close();
+        $('variaveis').addEventListener('close',()=>{$('mostrar_variaveis').setAttribute('aria-expanded','false');$('mostrar_variaveis').focus({preventScroll:true});});
         $('criar_variavel').onclick=()=>this.criarVariavel();
         $('titulo_programa').oninput=()=>{if(this.doc){this.doc.titulo=$('titulo_programa').value;this.mudou();}};
         $('comandos').onfocus=()=>{this.foco='comandos';this.focoVisual();};
@@ -90,10 +96,10 @@ export class EditorPrograma {
     atualizarPosicao(posicao){
         this.posicao=posicao;
         for(const out of $('chips').querySelectorAll('output[data-sistema]')){
-            const value=posicao?.[VARIAVEIS_SISTEMA[out.dataset.sistema].eixo];
-            const text=Number.isFinite(value)?value.toLocaleString('pt-BR',{maximumFractionDigits:2}):'—';
+            const sistema=VARIAVEIS_SISTEMA[out.dataset.sistema],value=posicao?.[sistema.campo];
+            const text=Number.isFinite(value)?value.toLocaleString('pt-BR',{maximumFractionDigits:sistema.eixo?2:0}):'—';
             if(out.textContent!==text)out.textContent=text;
-            out.title=Number.isFinite(value)?String(value):'Aguardando posição do carrinho';
+            out.title=Number.isFinite(value)?String(value):'Aguardando dados do carrinho';
         }
     }
     dropdownVariavel(selected,label,change){
@@ -116,7 +122,7 @@ export class EditorPrograma {
         const active=document.activeElement?.id;
         $('chips').replaceChildren();
         for(const [codigo,v] of Object.entries(VARIAVEIS_SISTEMA)){
-            const chip=elemento('span',undefined,{class:'chip chip_sistema',title:'Coordenada do centro do seu carrinho · somente leitura'});
+            const chip=elemento('span',undefined,{class:'chip chip_sistema',title:v.descricao});
             chip.append(elemento('span',v.nome),elemento('output','—',{'data-sistema':codigo,'aria-label':`Valor de ${v.nome}`,'aria-live':'off'}));$('chips').append(chip);
         }
         this.atualizarPosicao(this.posicao);
@@ -164,7 +170,7 @@ export class EditorPrograma {
             }else if(e.key==='Enter'&&edit.classList.contains('valor_comando')){e.preventDefault();if(!e.repeat)this.executar();}
             return;
         }
-        if(e.target.closest('#programa button,#chips button')&&['Enter',' '].includes(e.key))return;
+        if(e.target.closest('#programa button,#chips button,#acoes_jogo button')&&['Enter',' '].includes(e.key))return;
         const key=e.key.toLowerCase();
         if(key===' '){e.preventDefault();this.foco=this.foco==='comandos'?'programa':'comandos';$(this.foco).focus({preventScroll:true});this.focoVisual();return;}
         if(key==='enter'){

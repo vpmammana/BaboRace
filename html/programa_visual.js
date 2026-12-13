@@ -13,6 +13,13 @@ export function criarBloco(comando,nivel=0,id=null){
     const corpo=elemento('div',undefined,{class:'corpo_bloco'}),linha=elemento('div',undefined,{class:'linha_bloco'});
     corpo.append(linha);bloco.append(aba,corpo);return {bloco,corpo,linha,nivelFilhos:nivel+(laco?1:0)};
 }
+export function criarTemplate(tipo){
+    const button=elemento('button',undefined,{class:'bloco template_comando','data-tipo':tipo,'aria-pressed':'false',type:'button'});
+    button.style.setProperty('--cor-do-comando',cores[tipo]);
+    button.append(elemento('span',window.BaboPrograma.TIPOS[tipo],{class:'nome_bloco'}),
+        elemento('span',undefined,{class:'corpo_bloco','aria-hidden':'true'}));
+    return button;
+}
 export function mostrarPrograma(doc,container){
     container.classList.add('programa_visual');
     container.dataset.corDaInstanciaDoComando=document.getElementById('programa').dataset.corDaInstanciaDoComando||'true';

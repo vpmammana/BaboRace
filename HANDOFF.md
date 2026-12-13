@@ -3,8 +3,10 @@
 ## Atualização: batidas na parede, templates e modal de variáveis
 
 Dev `/srv/baborace-miniaturas`, branch `codex/batidas-parede-variaveis`, base
-`06d6f37`. Retorno `rollback/antes-batidas-parede-20261213`. A entrega fica em
-`/srv/baborace-biblioteca`, URL `/baborace-fisica/`; main e original preservados.
+`06d6f37`. Retorno `rollback/antes-batidas-parede-20261213`. Implementação
+`6f68887`, publicada em 13/12/2026 às 19h26 (America/Bahia). Branch e tag enviados
+ao GitHub. Execução `/srv/baborace-biblioteca` fixada na entrega, URL
+`/baborace-fisica/`; dev permanece no branch; main e original preservados.
 
 **batidas na parede** (`batidas_parede`) é a terceira variável automática,
 somente leitura, disponível nos mesmos campos de valores/condições das posições.
@@ -45,15 +47,29 @@ falhou apenas ao preparar o downgrade da suíte seguinte, controle_fluxo: ela
 precisa de banco novo sem referências de sistema já gravadas. Foi executada
 separadamente. Não declarar que o comando padrão completo passou.
 
-Imagens candidatas `baborace-fisica-{web,websocket}:batidas-parede` vieram da
+Imagens da entrega `baborace-fisica-{web,websocket}:batidas-parede` vieram da
 integração, com os 11 SQLs e todos os arquivos de servidor/motores conferidos por
 hash. Backup protegido preparado em
 `/srv/backups/baborace-fisica/antes-batidas-parede-20261213-191746.sql` (600).
 Imagens anteriores `:antes-batidas-parede-20261213`. Manifesto e fingerprints em
-`runtime/batidas-{antes,congelados}.json` na execução. O teste final `runtime/batidas-entrega-final.log` passou com as imagens exatas
-da entrega, inclusive saída da partida com o modal aberto. Instalação/administração passaram em `batidas-base-final.log`;
+`runtime/batidas-{antes,congelados}.json` na execução. O teste final
+`runtime/batidas-entrega-final.log` passou com as imagens exatas da entrega,
+inclusive saída da partida com o modal aberto. Instalação/administração passaram
+em `batidas-base-final.log`;
 a biblioteca passou em `batidas-biblioteca-final.log` após atualizar a asserção
 visual antiga (a faixa de variáveis agora é um modal).
+
+Publicação: web novo aplicou 011 antes da troca de frontend; depois WS novo e
+checkout da implementação. Duas consultas imediatamente antes dos reinícios
+confirmaram zero partidas/jogadores/reservas nos quatro labirintos publicados.
+Os seis serviços estão saudáveis. Só web/WS experimentais mudaram de container;
+original e banco experimental preservaram IDs/início. Assets públicos, arquivos
+Node e checksum SQL conferidos; fingerprints de todos os mapas publicados iguais.
+Fixture somente no navegador confirmou o site público em 320/390/1440 px, modal,
+criação, Espaço/Escape, leitura do contador e cache PWA 18, sem gravar programa ou
+partida pública. Logs na execução: `runtime/batidas-{publicacao,publico}.log`,
+`batidas-deploy-{web,websocket}.log`, `batidas-partidas-antes-{web,websocket}.log`.
+Usar **Atualizar aplicativo** para instalações com cache antigo.
 
 Retorno: preservar DDL 011 e dados. Depois que programas usarem batidas_parede,
 o leitor/interpretador precisa continuar reconhecendo a referência; não restaurar

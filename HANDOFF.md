@@ -4,7 +4,9 @@
 
 Desenvolvimento em `/srv/baborace-miniaturas`, branch `codex/variaveis-posicao`.
 Base `3aae655`, retorno `rollback/antes-variaveis-posicao-20261213`.
-Execução permanece em `/srv/baborace-biblioteca`; publicação pendente nesta revisão.
+Implementação `046812e`, publicada em 13/12/2026 às 16h46 (America/Bahia).
+Branch e tag de retorno enviados ao GitHub. Execução em `/srv/baborace-biblioteca`,
+fixada no commit da entrega; desenvolvimento permanece no branch.
 Original e main preservados. Reorganização da biblioteca e undo continuam em discussão.
 
 **posição X** e **posição Y** são permanentes, de leitura e pertencem ao próprio
@@ -44,12 +46,31 @@ dois jogadores lendo posições diferentes, chips após fim do programa sem auto
 independência do zoom, seleção/armazenamento/prévia, mobile, offline e PWA.
 Imagens: `runtime/posicao-desktop.png`, `runtime/posicao-mobile-offline.png`.
 
-Publicação precisa de imagens web e WebSocket novas. Preparar backup fora da
-raiz web e tags das imagens anteriores; migrar pelo web novo ainda com assets
-antigos, atualizar WebSocket e só depois fixar o checkout no novo commit.
-Uma consulta pública encontrou 1 jogador ativo no Gigante em 13/12 às 16h40.
-Conferir novamente ao concluir a preparação; reinício com partida ativa precisa
-da confirmação específica para encerrar essa corrida. Não reiniciar o original/banco.
+Publicação concluída com imagens web e WebSocket novas, preparadas no dev.
+Uma consulta pública encontrou 1 jogador ativo no Gigante às 16h40; a partida
+terminou antes do deploy. As consultas às 16h43 e imediatamente antes de reiniciar
+o WebSocket, às 16h44, encontraram zero instâncias, jogadores e reservas nos três
+labirintos. Web novo aplicou a migração 008 ainda com assets antigos; depois foi
+atualizado o WebSocket e, com ambos saudáveis, fixado o checkout no novo commit.
+Somente esses dois serviços foram recriados. Os três containers do original e
+o banco experimental conservaram IDs e horários de início; os seis estão saudáveis.
+
+Backup protegido em
+`/srv/backups/baborace-fisica/antes-variaveis-posicao-20261213-164318.sql`
+(permissão 600, fora da raiz web). Imagens anteriores preservadas em
+`baborace-fisica-web:antes-variaveis-posicao-20261213` e
+`baborace-fisica-websocket:antes-variaveis-posicao-20261213`.
+
+Validação externa aprovada: 12 assets públicos iguais ao commit, hashes do
+interpretador/física/repositório na imagem Node correspondentes e checksum da
+migração 008 confirmado. Atualizador público ativa PWA 14. Chips permanentes
+de leitura, seletor sem declarações, posição após fim do programa e layout em
+320/390/1440 px verificados no navegador, sem criar programa ou partida público.
+Logs no checkout de execução: `runtime/posicao-publicacao.log`,
+`runtime/posicao-navegador-publico.log`, `runtime/posicao-deploy-web.log`,
+`runtime/posicao-deploy-websocket.log` e `runtime/posicao-partidas-antes-websocket.log`.
+Manifesto de retorno: `runtime/posicao-antes.json`; imagens:
+`runtime/posicao-publico-{320,390,1440}.png`.
 
 Retorno completo para `3aae655` só enquanto não houver referência do sistema
 persistida (`argumentos_comando.sistema_codigo IS NOT NULL`). O leitor anterior

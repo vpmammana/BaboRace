@@ -5,6 +5,8 @@
 Branch `codex/miniaturas-insercao`, base `bbea388`, retorno
 `rollback/antes-miniaturas-insercao-20261212`. Desenvolvimento/verificação em
 `/srv/baborace-miniaturas`; execução em `/srv/baborace-biblioteca` após publicação.
+Implementação `f454549`, publicada em 13/12/2026 às 00h01 (America/Bahia).
+Branch e tag de retorno enviados ao GitHub; desenvolvimento destacado nesse commit.
 
 Todos os marcadores de inserção medem **1/6** da largura do bloco principal,
 sem diminuir nos níveis internos, e ficam à direita do respectivo nível.
@@ -30,9 +32,17 @@ largura constante entre níveis, alinhamento à direita e teclado aprovados.
 Prévia sem gravar programas ou criar partidas públicas; imagens e medidas em
 `runtime/miniaturas-visual.log`, `runtime/miniaturas-*.png`.
 
-Publicação prevista somente pelos assets no bind mount, sem reiniciar serviços
+Publicação feita somente pelos assets no bind mount, sem reiniciar serviços
 ou alterar dados. Retorno de código: `codex/visual-repete-loop` no checkout de
 execução; atualizar a PWA dos clientes após voltar. Original e `main` preservados.
+
+Validação pública aprovada: atualizador ativa PWA 9, todas as miniaturas aparecem,
+ArrowDown preserva o valor e posiciona o marcador depois do comando aninhado;
+largura de 1/6 e alinhamento à direita confirmados na tela móvel. Os seis assets
+conferidos são idênticos ao commit, e os seis containers conservam IDs/horários de
+início. Nenhuma partida reiniciada nem programa público criado. Logs no checkout
+de execução: `runtime/miniaturas-publicacao.log` e
+`runtime/miniaturas-navegador-publico.log`.
 
 ## Atualização: Repete e Sempre com o mesmo tratamento visual
 

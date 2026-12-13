@@ -45,9 +45,9 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
 
 ### Trabalho atual
 
-- Branch `codex/atualizacao-pwa`, checkout de execução `/srv/baborace-biblioteca`;
-  desenvolvimento/teste desta atualização em `/srv/baborace-pwa`.
-- Base `14d0956`, retorno `rollback/antes-atualizacao-pwa-20261212`. A expansão anterior
+- Branch `codex/cores-instancias-comandos`, checkout de execução `/srv/baborace-biblioteca`;
+  desenvolvimento/teste desta atualização em `/srv/baborace-cores`.
+- Base `a522448`, retorno `rollback/antes-cores-comandos-20261212`. A expansão anterior
   permanece no branch `codex/biblioteca-objetos`; seu retorno inicial é `d8319d9`.
 - Desenvolver e testar fora dos bind mounts da aplicação pública.
 - Não incluir credenciais, arquivos `.env`, tokens ou runtime nos commits.
@@ -101,6 +101,11 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
 - Execução usa snapshot do programa; editar durante uma execução afeta a próxima.
 - Mesmo programa precisa ser representável no servidor e no navegador.
 - Não transformar edição visual em alteração de um programa público já publicado.
+- `cor_da_instancia_do_comando` é uma opção administrativa booleana, com padrão
+  `true`: colore a instância inteira conforme seu tipo, inclusive em blocos
+  aninhados. `false` restaura a cor somente no título. Persistir no MySQL pela
+  migração 006 e aplicar por WebSocket sem recarregar ou modificar o programa,
+  foco, cursor ou execução. Manter contraste e a última opção no treino offline.
 
 ## 4. Variáveis
 

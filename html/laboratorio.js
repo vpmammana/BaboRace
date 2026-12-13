@@ -33,6 +33,14 @@ function perguntar(title,text,{entrada=null,botoes=null,valido=()=>true}={}){
 const repo=new RepositorioPrograma(rpc,(message,conflict=false)=>{$('status_gravacao').textContent=message;$('resolver_conflito').hidden=!conflict;});
 const editor=new EditorPrograma({mudou:()=>{repo.mudou();marcaAtividade();},executar:()=>executar(),perguntar,avisar});
 const visual=new MundoVisual({status:atualizaExecucao,evento:evento});
+function aplicarConfiguracaoEditor(config){if(editor.configurar(config))localGravar('editor',config).catch(()=>{});}
+async function carregarConfiguracaoEditor(){
+    try{editor.configurar(await localLer('editor'));}catch{}
+    try{
+        const response=await fetch('./configuracoes_editor.php',{cache:'no-store',signal:AbortSignal.timeout(3500)});
+        if(response.ok)aplicarConfiguracaoEditor(await response.json());
+    }catch{}
+}
 function atualizaExecucao(m){
     executando=!!m.ativo;$('executar').textContent=executando?'Interromper · Enter':'Executar · Enter';
     if(m.variaveis)editor.atualizarValores(m.variaveis);
@@ -239,6 +247,7 @@ rpc.addEventListener('conexao',async e=>{
 rpc.addEventListener('mensagem',async e=>{
     const m=e.detail;
     if(m.tipo==='configuracao_camera'){visual.configurar(m.configuracao);localGravar('camera',m.configuracao).catch(()=>{});}
+    if(m.tipo==='configuracao_editor')aplicarConfiguracaoEditor(m.configuracao);
     if(m.tipo==='sala_estado'&&modo==='grupo'&&m.instancia===sala)visual.receber(m);
     if(m.tipo==='programa_status'&&modo==='grupo'&&m.instancia===sala)atualizaExecucao(m);
     if(m.tipo==='sala_encerrada'&&['grupo','espera'].includes(modo)){
@@ -271,5 +280,5 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instalacao=
 $('instalar').onclick=async()=>{if(instalacao){await instalacao.prompt();instalacao=null;$('instalar').hidden=true;}};
 setInterval(()=>{if(modo==='lobby')listarPartidas();if(queda){if(queda.fim!==Infinity)estado();if(performance.now()>=queda.fim)oferecerSolo();}if(modo==='espera'&&rpc.aberto)retomarGrupo();},1000);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>{});
-await rpc.iniciar();await atualizarCatalogo();
+await Promise.all([rpc.iniciar(),carregarConfiguracaoEditor()]);await atualizarCatalogo();
 window.baborace={rpc,repo,editor,visual,get modo(){return modo;},get sala(){return sala;},get carro(){return carro;},get pacote(){return pacote;}};

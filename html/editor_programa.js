@@ -5,6 +5,7 @@ export class EditorPrograma {
     constructor({mudou,executar,perguntar,avisar}) {
         this.mudou=mudou;this.executar=executar;this.perguntar=perguntar;this.avisar=avisar;
         this.tipos=Object.keys(window.BaboPrograma.TIPOS);this.selecao=0;this.foco='comandos';this.cursor={pai:0,indice:0};this.valores={};
+        this.revisaoConfiguracao=0;this.configurar({cor_da_instancia_do_comando:true,revisao:0});
         for(const tipo of this.tipos){const b=elemento('button',window.BaboPrograma.TIPOS[tipo],{'data-tipo':tipo,'aria-pressed':'false'});b.style.background=cores[tipo];
             b.onclick=()=>{this.selecao=this.tipos.indexOf(tipo);this.inserir(tipo);};$('comandos').append(b);}
         $('criar_variavel').onclick=()=>this.criarVariavel();
@@ -12,6 +13,12 @@ export class EditorPrograma {
         $('comandos').onfocus=()=>{this.foco='comandos';this.focoVisual();};
         $('programa').onfocus=()=>{this.foco='programa';this.focoVisual();};
         document.addEventListener('keydown',e=>this.tecla(e));
+    }
+    configurar(config){
+        if(typeof config?.cor_da_instancia_do_comando!=='boolean'||!Number.isSafeInteger(config.revisao)||config.revisao<this.revisaoConfiguracao)return false;
+        this.revisaoConfiguracao=config.revisao;
+        $('programa').dataset.corDaInstanciaDoComando=String(config.cor_da_instancia_do_comando);
+        return true;
     }
     carregar(doc){this.doc=doc;this.cursor={pai:0,indice:0};this.valores={};$('titulo_programa').value=doc.titulo;this.renderizar();}
     todos(list=this.doc?.blocos||[]){return list.flatMap(n=>[n,...this.todos(n.blocos||[])]);}
@@ -76,6 +83,7 @@ export class EditorPrograma {
                 marker.onclick=()=>this.selecionar(pai,i);const slot=elemento('li');slot.append(marker);ol.append(slot);
                 if(i===list.length)break;
                 const n=list[i],li=elemento('li',undefined,{class:'bloco',id:'comando_'+n.id,'data-tipo':n.tipo}),line=elemento('div',undefined,{class:'linha_bloco'});
+                li.style.setProperty('--cor-do-comando',cores[n.tipo]);
                 const name=elemento('span',window.BaboPrograma.TIPOS[n.tipo],{class:'nome_bloco'});name.style.background=cores[n.tipo];line.append(name);
                 if(n.destino){const label=elemento('label','Variável');label.append(this.dropdownVariavel(n.destino,'Variável de destino',value=>{n.destino=value;this.mudou();}));line.append(label);}
                 if(n.tipo==='multiplicar')line.append(elemento('span','por'));

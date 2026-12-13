@@ -12,10 +12,10 @@ const assets=[...assetList.matchAll(/'\.\/([^']+)'/g)].map(([,name])=>({name,bod
 const fixture='pwa-antigo-'+process.pid+'.js',fixturePath=path.resolve('html',fixture);
 const ready=page=>page.waitForFunction(()=>window.baborace?.modo==='treino'&&!!window.baborace.visual.world);
 (async()=>{
-  fs.writeFileSync(fixturePath,oldWorker,{flag:'wx',mode:0o644});fs.chmodSync(fixturePath,0o644);let browser;
+  fs.writeFileSync(fixturePath,oldWorker,{flag:'wx',mode:0o644});fs.chmodSync(fixturePath,0o644);let browser,page;const errors=[];
   try{
     browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/opt/google/chrome/chrome',headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
-    const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true}),page=await context.newPage(),errors=[];
+    const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});page=await context.newPage();
     page.on('pageerror',e=>errors.push(e.message));await page.goto(base+'/html/classico.html');
     await page.evaluate(async fixture=>{await navigator.serviceWorker.register('./'+fixture,{scope:'./'});await navigator.serviceWorker.ready;},fixture);
     await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
@@ -24,7 +24,9 @@ const ready=page=>page.waitForFunction(()=>window.baborace?.modo==='treino'&&!!w
       for(const a of assets)await cache.put(new URL(a.name,location).href,new Response(a.body,{headers:{'Content-Type':a.type+'; charset=utf-8'}}));
       localStorage.setItem('baborace.volume','42');localStorage.setItem('teste.pwa','preservar');
     },assets);
-    await page.goto(base+'/html/laboratorio.html?labirinto=3&treino=1&carrinho=1');await ready(page);
+    // The historical build has a first-visit deep-link/catalog race; enter through its normal lobby.
+    await page.goto(base+'/html/laboratorio.html');await page.locator('[data-labirinto="3"]').tap();
+    await page.locator('#treinar').tap();await page.locator('#dialogo_acoes').getByRole('button',{name:'carrinho_amarelo',exact:true}).tap();await ready(page);
     assert.equal(await page.locator('#volume_som').count(),0);
     await page.locator('#criar_variavel').tap();await page.getByLabel('Nome da variável',{exact:true}).fill('pontos');
     await page.locator('#dialogo_acoes').getByRole('button',{name:'Criar',exact:true}).tap();
@@ -52,8 +54,8 @@ const ready=page=>page.waitForFunction(()=>window.baborace?.modo==='treino'&&!!w
     assert.equal(await page.locator('#volume_som').isVisible(),true);assert.equal(await page.locator('#volume_som').inputValue(),'42');
     assert.deepEqual(await page.evaluate(()=>window.baborace.repo.doc.blocos),saved.blocos);
     await page.screenshot({path:'runtime/pwa-atualizada-mobile.png'});
-    const cachesNow=await page.evaluate(()=>caches.keys());assert.ok(cachesNow.includes('baborace-lab-4-publico'));assert.ok(!cachesNow.includes('baborace-lab-2-publico'));
-    const cached=await page.evaluate(async()=>(await (await caches.open('baborace-lab-4-publico')).keys()).map(r=>new URL(r.url).pathname));
+    const cachesNow=await page.evaluate(()=>caches.keys());assert.ok(cachesNow.includes('baborace-lab-5-publico'));assert.ok(!cachesNow.includes('baborace-lab-2-publico'));
+    const cached=await page.evaluate(async()=>(await (await caches.open('baborace-lab-5-publico')).keys()).map(r=>new URL(r.url).pathname));
     assert.ok(cached.every(p=>!/(?:atualizar\.html|atualizar\.js|versao\.js)$/.test(p)));
     console.log('PASS: explicit update activates the latest PWA, reveals volume and preserves identity, preferences, IndexedDB/programs and another running tab.');
 
@@ -67,5 +69,6 @@ const ready=page=>page.waitForFunction(()=>window.baborace?.modo==='treino'&&!!w
     assert.equal(await page.locator('#volume_som').inputValue(),'42');assert.deepEqual(await page.evaluate(()=>window.baborace.repo.doc.blocos),saved.blocos);
     await context.setOffline(false);assert.deepEqual(errors,[]);
     console.log('PASS: failed update offers a working retry; already-current update and offline reload preserve the program and volume.');
-  }finally{if(browser)await browser.close();fs.unlinkSync(fixturePath);}
+  }catch(e){console.error('PWA page errors:',errors);if(page)await page.screenshot({path:'runtime/pwa-falha.png'}).catch(()=>{});throw e;}
+  finally{if(browser)await browser.close();fs.unlinkSync(fixturePath);}
 })().catch(e=>{console.error(e);process.exitCode=1;});

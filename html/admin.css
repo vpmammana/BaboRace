@@ -6,6 +6,9 @@ h1 { font-size: 1.6rem; line-height: 1.2; }
 label { display: block; margin-top: 16px; font-weight: 600; }
 input, select { width: 100%; padding: 10px; border: 1px solid #8a98b0; border-radius: 5px; font: inherit; background: white; }
 input[type=hidden] { display: none; }
+.opcao-checkbox { display: flex; align-items: center; gap: 10px; }
+.opcao-checkbox input { width: 20px; height: 20px; flex-shrink: 0; accent-color: #214786; }
+code { overflow-wrap: anywhere; }
 fieldset { margin: 24px 0; border: 1px solid #c9d3e7; border-radius: 8px; }
 fieldset p, #descricao_limite { font-size: .9rem; }
 button { margin-top: 20px; padding: 11px 18px; border: 1px solid #214786; border-radius: 6px; color: white; background: #214786; font: inherit; cursor: pointer; }

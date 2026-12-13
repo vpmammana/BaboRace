@@ -49,7 +49,7 @@ export BABORACE_TEST_PLAYER=babolina4
 if (( $# )); then
     for suite in "$@"; do
         case "$suite" in
-            administracao|faixa_comandos|editor|camera|zoom|smoke|enquadramento|carregamento|fisica_compartilhada|conectividade|biblioteca|labirintos-admin|audio|pwa) ;;
+            administracao|faixa_comandos|editor|camera|zoom|smoke|enquadramento|carregamento|fisica_compartilhada|conectividade|biblioteca|labirintos-admin|audio|pwa|cores_comandos) ;;
             *) echo "Suíte desconhecida: $suite" >&2; exit 2 ;;
         esac
         node "testes/$suite.cjs"
@@ -64,5 +64,6 @@ node testes/fisica_compartilhada.cjs
 node testes/conectividade.cjs
 node testes/biblioteca.cjs
 node testes/labirintos-admin.cjs
+node testes/cores_comandos.cjs
 node testes/audio.cjs
 node testes/pwa.cjs

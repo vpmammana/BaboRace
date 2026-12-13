@@ -1,5 +1,44 @@
 # Handoff — biblioteca, labirintos e objetos do BaboRace, 12/12/2026
 
+## Atualização: cor de toda a instância do comando
+
+Branch `codex/cores-instancias-comandos`, base `a522448`, retorno
+`rollback/antes-cores-comandos-20261212`. Desenvolvimento/testes em
+`/srv/baborace-cores`; checkout de execução permanece `/srv/baborace-biblioteca`.
+O branch `codex/atualizacao-pwa` permanece preservado. Publicação pendente.
+
+`cor_da_instancia_do_comando` vem `true`: o corpo inteiro do bloco na Programação
+recebe a cor do tipo; filhos em Repete/Loop conservam suas próprias cores. Textos
+escuros, campos contrastantes, ponto de inserção e destaque de execução preservados.
+`false` retorna ao visual anterior, com somente o título colorido.
+
+Administração → **Aparência da Programação** (`html/admin_editor.php`), protegida
+pelo login administrativo existente, CSRF e revisão otimista. Migração aditiva
+`006_cores_comandos.sql`: tabela `configuracoes_editor`, padrão, revisão e auditoria.
+Leitura pública em `configuracoes_editor.php`; alteração exige administrador.
+Nenhuma migração anterior foi modificada.
+
+WebSocket transmite `configuracao_editor`, na primeira consulta/reconexão e ao
+salvar; consulta de recuperação a cada cinco segundos. A aplicação troca somente
+o estilo, sem remontar campos, alterar o programa, cursor, zoom ou execução.
+IndexedDB guarda a última opção para treino offline; revisões antigas são ignoradas.
+Cache PWA `baborace-lab-5`; usar **Atualizar aplicativo** para sair da versão anterior.
+
+`testes/cores_comandos.cjs` cobre DDL vazio/upgrade/reaplicação, autorização/CSRF,
+validação/conflito de revisão, cores de todos os tipos/aninhamento, contraste mínimo
+de 4,5:1 nos textos/campos verificados, atualização ao vivo sem perda de foco/cursor,
+offline/reconexão, aviso perdido e toque. Capturas `runtime/cores-comandos-*.png`
+no worktree de desenvolvimento. Os testes usam banco descartável e SMTP de captura.
+
+Implantação: reconstruir imagens web/WebSocket e aplicar a migração 006 antes
+de servir os novos arquivos. Reiniciar WebSocket encerra instâncias voláteis;
+não interromper uma partida ativa sem combinar com o usuário. Programas salvos
+permanecem no banco. O original `/baborace/` continua independente.
+
+Retorno visual imediato: desmarcar a opção e salvar no admin. Retorno de código:
+selecionar `codex/atualizacao-pwa` no checkout de execução e reconstruir seus
+serviços, preservando banco/volume e a migração aplicada; não remover dados.
+
 ## Atualização: PWA presa na versão anterior
 
 Branch `codex/atualizacao-pwa`, base `14d0956`, retorno

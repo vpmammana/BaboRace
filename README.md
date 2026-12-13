@@ -18,8 +18,9 @@ O Baborace está sempre em tempo de execução e é projetado para que a crianç
 
 ## Labirintos, biblioteca, variáveis e objetos — ambiente experimental
 
-O branch atual, `codex/atualizacao-pwa`, acrescenta atualização explícita da PWA
-à entrega de volume, biblioteca e comando **Multiplique**. O ambiente oferece seleção de labirintos e partidas,
+O branch atual, `codex/cores-instancias-comandos`, acrescenta cores em toda a
+instância do comando, com opção administrativa, à entrega de PWA, volume,
+biblioteca e comando **Multiplique**. O ambiente oferece seleção de labirintos e partidas,
 programas salvos no MySQL, variáveis, publicação e opiniões, objetos interativos e
 treino offline em PWA. O checkout é `/srv/baborace-biblioteca`, publicado na rota
 experimental `https://host.simserv.com.br/baborace-fisica/`. O jogo original continua
@@ -62,6 +63,13 @@ protegida pelo mesmo login administrativo por e-mail. Somente
 configurada ao vivo em `admin.php`. O flag Original/Compartilhada de
 `admin_fisica.php` controla a interface clássica; o novo lobby sempre usa partidas
 compartilhadas e oferece treino local separadamente.
+
+Em **Administração → Aparência da Programação** (`html/admin_editor.php`),
+`cor_da_instancia_do_comando` vem ativado (`true`): o bloco inteiro recebe a cor
+do tipo, incluindo blocos dentro de Repete e Loop. Desativar restaura o visual
+com somente o título colorido. Salvar aplica a mudança por WebSocket, sem recarga
+nem alteração do programa, foco, ponto de inserção ou execução. O treino offline
+conserva a última configuração recebida. A opção só pode ser alterada por administrador.
 
 O [guia da biblioteca e do modelo de dados](docs/BIBLIOTECA.md) explica persistência,
 defaults, limites e retorno. A [especificação](docs/ESPECIFICACAO.md) e o
@@ -314,6 +322,8 @@ opiniões e registro de instâncias/reservas. Não modifica os arquivos 001–00
 apaga dados anteriores. O estado físico das partidas permanece volátil.
 A migração 005 acrescenta `multiplicar` e seus parâmetros `destino`/`valor` ao
 catálogo, sem alterar programas existentes nem as migrações anteriores.
+A migração 006 cria `configuracoes_editor`, com `cor_da_instancia_do_comando`
+ativado por padrão, revisão e vínculo ao administrador que salvou a opção.
 `schema_migrations` registra a versão e o SHA-256 de cada arquivo aplicado. Não
 altere migrações já aplicadas: acrescente um novo arquivo numerado. O DDL é
 reexecutável e não apaga configurações nem dados dos jogadores.
@@ -436,6 +446,12 @@ de tela. Pode ser executado pelo mesmo runner com o argumento `audio`.
 espera, verifica a atualização explícita, preservação dos dados e de outra aba,
 repetição após falha e recarga offline. Execute pelo runner com `pwa`; o teste
 utiliza os assets do commit `275b6be` no histórico local do Git.
+
+`testes/cores_comandos.cjs` verifica instalação/upgrade/persistência, acesso
+administrativo, CSRF e conflitos de revisão, atualização pelo WebSocket, cores
+aninhadas, contraste, foco, toque e recuperação offline. Execute pelo runner com
+`cores_comandos`. Se executar junto de `administracao`, rode `administracao` primeiro,
+pois essa suíte verifica o estado inicial dos tokens/e-mails do banco descartável.
 
 ## Histórico e retirada da publicação experimental
 

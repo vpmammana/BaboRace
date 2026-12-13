@@ -37,7 +37,7 @@ async function main() {
   for (const table of ['registrados', 'schema_migrations', 'admin_usuarios', 'admin_magic_tokens', 'admin_limites', 'admin_eventos', 'configuracoes_camera']) assert.ok(tables.includes(table), 'Fresh DDL missing ' + table);
   assert.equal(Number(sql('SELECT COUNT(*) n FROM registrados')[0].n), 6);
   assert.deepEqual(sql('SELECT email, papel, ativo FROM admin_usuarios'), [{ email: 'admin@example.test', papel: 'admin', ativo: '1' }]);
-  assert.equal(Number(sql('SELECT COUNT(*) n FROM schema_migrations')[0].n), 5);
+  assert.equal(Number(sql('SELECT COUNT(*) n FROM schema_migrations')[0].n), 6);
   console.log('PASS: fresh database creates game data, admin identity, tokens, audit, settings and migration history.');
 
   // Reproduce the previously deployed schema with saved settings, then upgrade.

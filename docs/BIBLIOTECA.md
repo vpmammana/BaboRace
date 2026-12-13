@@ -133,6 +133,22 @@ Volume e checkbox são preferências independentes, guardadas neste navegador.
 A alteração vale imediatamente no treino e no grupo, sem mensagem ao servidor.
 O slider aceita toque e teclado e não altera o volume de outras abas/aplicativos.
 
+## Aparência da Programação
+
+`html/admin_editor.php`, acessível pela administração, controla a opção booleana
+`cor_da_instancia_do_comando`. O padrão é `true`: cada instância recebe no corpo
+inteiro a mesma cor do tipo na faixa de comandos. Blocos aninhados conservam sua
+própria cor. Campos e botões mantêm contraste; o destaque de execução e o ponto
+de inserção continuam visíveis. Com `false`, somente o título fica colorido.
+
+A migração 006 guarda a opção em `configuracoes_editor`, com revisão, data e
+administrador da alteração. Escrita exige login administrativo/CSRF e rejeita
+revisões antigas; `configuracoes_editor.php` permite apenas leitura pública.
+O WebSocket transmite `configuracao_editor` e recupera notificações perdidas em
+até cinco segundos. A aplicação muda apenas o estilo, preservando campos, foco,
+programa e execução. IndexedDB guarda a última opção para treino offline; ao
+reconectar, prevalece a revisão atual do servidor. A interface clássica é independente.
+
 ## Rede e PWA
 
 Na detecção da queda, o jogo tenta reconectar com contagem de dez segundos antes

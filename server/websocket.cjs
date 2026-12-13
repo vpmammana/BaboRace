@@ -26,7 +26,7 @@ function withPlayer(id, operation) {
   return pending;
 }
 const server = http.createServer(async (request, response) => {
-  if (['/internal/camera','/internal/fisica','/internal/labirinto'].includes(request.url)) {
+  if (['/internal/camera','/internal/editor','/internal/fisica','/internal/labirinto'].includes(request.url)) {
     if (request.method !== 'POST') return void response.writeHead(405, { Allow: 'POST' }).end();
     const secret = process.env.BABORACE_CONFIG_NOTIFY_TOKEN || '';
     const expected = Buffer.from('Bearer ' + secret);
@@ -44,6 +44,7 @@ const server = http.createServer(async (request, response) => {
       }
       request.resume();
       if (request.url === '/internal/fisica') await physics.refresh();
+      else if (request.url === '/internal/editor') await refreshEditor();
       else await refreshCamera();
       response.writeHead(204).end();
     }
@@ -76,7 +77,7 @@ server.on('upgrade', (request, socket, head) => {
 function broadcast(message, sender, authenticatedOnly = false) {
   const data = JSON.stringify(message);
   for (const client of sockets.clients) {
-    if (client !== sender && client.readyState === WebSocket.OPEN && (!authenticatedOnly || client.player || (message.tipo==='configuracao_camera' && client.visitor))) {
+    if (client !== sender && client.readyState === WebSocket.OPEN && (!authenticatedOnly || client.player || (['configuracao_camera','configuracao_editor'].includes(message.tipo) && client.visitor))) {
       if (client.bufferedAmount > 65536) client.terminate();
       else client.send(data);
     }
@@ -103,10 +104,26 @@ function refreshCamera() {
   return cameraQueue;
 }
 
+let editorRevision = 0, editorQueue = Promise.resolve();
+function refreshEditor() {
+  editorQueue = editorQueue.catch(() => {}).then(async () => {
+    const [[row]] = await pool.query('SELECT cor_da_instancia_do_comando, revisao FROM configuracoes_editor WHERE id = 1');
+    if (!row) throw new Error('Configuração do editor ausente.');
+    const config = {cor_da_instancia_do_comando: Boolean(Number(row.cor_da_instancia_do_comando)), revisao: Number(row.revisao)};
+    if (config.revisao > editorRevision) {
+      editorRevision = config.revisao;
+      broadcast({tipo:'configuracao_editor',configuracao:config},null,true);
+    }
+    return config;
+  });
+  return editorQueue;
+}
+
 // Recover a notification lost between the PHP commit and the internal request.
 // Browsers receive WebSocket messages, with no configuration polling per player.
 setInterval(() => {
   if (sockets.clients.size) refreshCamera().catch(error => console.error('Configuração:', error.message));
+  if (sockets.clients.size) refreshEditor().catch(error => console.error('Editor:', error.message));
   if (sockets.clients.size) physics.refresh().catch(error => console.error('Física:', error.message));
   if (partidas.rooms.size) partidas.refreshConfig().catch(error => console.error('Partidas:',error.message));
 }, 5000).unref();
@@ -201,6 +218,12 @@ async function receive(ws, data, binary) {
       const result=message.tipo==='biblioteca_rpc'?await biblioteca.handle(visitor,message):await partidas.handle(ws,visitor,message);
       partidas.send(ws,{tipo:'rpc_resposta',pedido:message.pedido,resultado:result});
       if(message.acao==='entrar')partidas.send(ws,{tipo:'configuracao_camera',configuracao:await refreshCamera()});
+      if(!ws.editorConfigSent) {
+        try {
+          const config=await refreshEditor();
+          partidas.send(ws,{tipo:'configuracao_editor',configuracao:config});ws.editorConfigSent=true;
+        } catch(error) { console.error('Editor inicial:',error.message); }
+      }
     } catch(error) {
       const known=['invalido','conflito','identidade','ausente','ocupado','encerrada','vagas'].includes(error.code);
       if(!known && error.code)console.error('Biblioteca:',error.message);

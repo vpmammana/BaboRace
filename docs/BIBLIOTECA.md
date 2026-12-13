@@ -11,8 +11,11 @@ ao motor comum e ao catálogo SQL, mantendo o mesmo endereço e checkout de exec
 ## Uso
 
 1. Escolher labirinto clicando na miniatura, título ou botão. A borda amarela
-   acompanha a seleção imediatamente, inclusive após reconexão e offline. No
-   celular, a página rola até as opções de corrida/treino; com movimento reduzido,
+   acompanha a seleção imediatamente, inclusive após reconexão e offline. O
+   próprio card selecionado contém **Criar partida em grupo**, **Treinar sozinho**,
+   **Biblioteca de programas**, as partidas/vagas e o estado da preparação offline.
+   O nome aparece uma única vez, no título do card. No celular, a página rola
+   até esse título e as opções de corrida/treino; com movimento reduzido,
    a rolagem é imediata. Respostas atrasadas de outra escolha são ignoradas e as
    ações ficam indisponíveis enquanto o mapa escolhido carrega. Escolher partida
    e carrinho livre, ou **Treinar sozinho**. Miniaturas usam a geometria publicada, sem simular

@@ -1,5 +1,34 @@
 # Handoff — biblioteca, labirintos e objetos do BaboRace, 13/12/2026
 
+## Atualização: ações dentro do card do labirinto
+
+Desenvolvimento em `/srv/baborace-miniaturas`, branch `codex/acoes-no-card-labirinto`.
+Base `f325fa3`, retorno `rollback/antes-acoes-no-card-20261213`.
+Publicação pendente nesta revisão, pelo checkout `/srv/baborace-biblioteca`.
+Original e main preservados; alteração exclusivamente de interface.
+
+O `article` selecionado contém os botões Criar partida em grupo/Treinar sozinho/
+Biblioteca de programas, regras de disponibilidade, lista de partidas/carrinhos
+e mensagem de preparação offline. O próprio título do card recebe o identificador
+`nome_labirinto`, sem repetir o nome no painel. A seleção move o painel existente,
+mantendo os handlers; reconstrução do catálogo na reconexão preserva controles,
+mensagens e foco. Cliques no painel não propagam uma nova seleção do mapa.
+Mensagens offline da escolha anterior são limpas ao trocar o labirinto.
+
+Cards não selecionados mantêm a altura natural. Listas de partidas cabem no
+card, inclusive em 320 px. No celular, a rolagem vai até o título do card com
+12 px de margem, deixando nome e botões visíveis; respeita movimento reduzido.
+Cache PWA **baborace-lab-16**. Sem alteração em PHP, DDL ou servidor WebSocket;
+publicação não exige reconstruir imagens nem reiniciar serviços/partidas.
+
+Verificação aprovada com banco/SMTP descartáveis:
+`testes/administracao.sh selecao_labirinto biblioteca pwa`.
+O teste de seleção verifica pertencimento ao `article`, foco após reconexão,
+respostas fora de ordem, estado offline, mobile e navegação por biblioteca/treino/
+criação/entrada/saída de partida sem selecionar o mapa novamente. Log no dev:
+`runtime/acoes-card-integracao.log`; imagens `runtime/selecao-mobile-{320,390}.png`
+e `runtime/acoes-card-partida-mobile.png`.
+
 ## Atualização: Chegada quadriculada e prévia administrativa
 
 Desenvolvimento em `/srv/baborace-miniaturas`, branch `codex/chegada-previa-admin`.

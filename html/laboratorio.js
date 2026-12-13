@@ -82,11 +82,18 @@ async function mostrarMiniatura(maze,container){
     }catch{if(container.isConnected)container.textContent='Miniatura indisponível';}
 }
 function atualizarDestaqueLabirinto(){
+    const painel=$('partidas');let destino=null;
     for(const button of $('labirintos').querySelectorAll('[data-labirinto]')){
         const atual=Number(button.dataset.labirinto)===selecionado;
-        button.closest('.cartao').classList.toggle('selecionado',atual);
+        const card=button.closest('.cartao'),titulo=card.querySelector('h2');
+        card.classList.toggle('selecionado',atual);
         button.setAttribute('aria-pressed',String(atual));
+        titulo.id=atual?'nome_labirinto':'nome_labirinto_'+button.dataset.labirinto;
+        card.setAttribute('aria-labelledby',titulo.id);
+        if(atual)destino=card;
     }
+    if(destino){if(painel.parentElement!==destino)destino.append(painel);}
+    else{painel.hidden=true;$('lobby').append(painel);}
 }
 async function atualizarCatalogo(){
     const pedido=++catalogoPedido,online=rpc.aberto;
@@ -96,12 +103,19 @@ async function atualizarCatalogo(){
         if(online)await localGravar('catalogo',items);
         if(pedido!==catalogoPedido)return;
         catalogo=items;
+        // Keep the live controls and status connected while rebuilding the cards on reconnect.
+        const painel=$('partidas'),foco=painel.contains(document.activeElement)?document.activeElement:null;
+        $('lobby').append(painel);
         $('labirintos').replaceChildren();
         for(const maze of catalogo){const card=elemento('article',undefined,{class:'cartao'});
             const preview=elemento('div','Carregando miniatura…',{class:'miniatura_labirinto'});card.append(preview,elemento('h2',maze.nome));
             const b=elemento('button','Ver partidas e treinos',{'data-labirinto':maze.id});
-            card.onclick=()=>escolherLabirinto(Number(maze.id),{revelar:true}).catch(e=>avisar(e.message));card.append(b);$('labirintos').append(card);mostrarMiniatura(maze,preview);}
+            card.onclick=e=>{
+                if(e.target.closest('#partidas'))return;
+                escolherLabirinto(Number(maze.id),{revelar:true}).catch(e=>avisar(e.message));
+            };card.append(b);$('labirintos').append(card);mostrarMiniatura(maze,preview);}
         atualizarDestaqueLabirinto();
+        if(foco?.isConnected)foco.focus({preventScroll:true});
         if(!catalogo.length)$('labirintos').append(elemento('p','Conecte-se à internet para carregar os labirintos na primeira visita.'));
         $('rede_lobby').textContent=rpc.aberto?'Conectado · escolha uma partida com vagas ou abra um treino.':'Sem conexão · treinos preparados anteriormente continuam disponíveis.';
         if(entradaInicial){
@@ -123,8 +137,9 @@ async function escolherLabirinto(id,{revelar=false}={}){
     selecionado=id;pacote=null;atualizarDestaqueLabirinto();$('partidas').hidden=false;
     $('nome_labirinto').textContent=catalogo.find(maze=>Number(maze.id)===id)?.nome||'Labirinto';
     $('lista_partidas').replaceChildren();$('regra_partidas').textContent='Carregando labirinto…';
+    $('status_offline').textContent=rpc.aberto?'Preparando treino offline…':'Verificando treino salvo neste navegador…';
     for(const action of ['treinar','criar_partida','biblioteca_lobby'])$(action).disabled=true;
-    if(revelar&&matchMedia('(max-width:800px)').matches)$('partidas').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+    if(revelar&&matchMedia('(max-width:800px)').matches)$('nome_labirinto').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
     try{
         let escolhido;
         if(rpc.aberto){
@@ -138,7 +153,7 @@ async function escolherLabirinto(id,{revelar=false}={}){
         return pedido===selecaoPedido;
     }catch(e){
         if(pedido!==selecaoPedido)return false;
-        pacote=null;$('regra_partidas').textContent=e.message;
+        pacote=null;$('regra_partidas').textContent=e.message;$('status_offline').textContent='';
         for(const action of ['treinar','criar_partida','biblioteca_lobby'])$(action).disabled=true;
         throw e;
     }
@@ -251,7 +266,7 @@ async function carregarDaBiblioteca(source,local,maze){
     editor.carregar(doc);$('biblioteca').close();if(modo==='lobby')await entrarTreino(pacote.carrinhos[0].id);
 }
 async function preparaOffline(pkg){
-    if(!('serviceWorker'in navigator))return;
+    if(!('serviceWorker'in navigator)){if(pacote===pkg)$('status_offline').textContent='Este navegador não oferece preparação para treino offline.';return;}
     try{
         const registration=await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(()=>reject(Error('cache')),6000))]),worker=registration.active;if(!worker)return;
         const channel=new MessageChannel();

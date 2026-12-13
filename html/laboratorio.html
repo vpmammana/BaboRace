@@ -16,10 +16,10 @@
         <nav><a href="./admin.php">Administração</a><a href="./atualizar.html">Atualizar aplicativo</a><a href="./classico.html">Versão anterior</a><button id="instalar" hidden>Instalar aplicativo</button></nav></header>
     <p id="rede_lobby" role="status">Conectando…</p>
     <div id="labirintos" class="cartoes"></div>
-    <section id="partidas" hidden><h2 id="nome_labirinto"></h2><div class="acoes">
+    <section id="partidas" aria-labelledby="nome_labirinto" hidden><div class="acoes">
         <button id="criar_partida">Criar partida em grupo</button><button id="treinar">Treinar sozinho</button>
-        <button id="biblioteca_lobby">Biblioteca de programas</button></div><p id="regra_partidas"></p><div id="lista_partidas" class="cartoes"></div></section>
-    <p id="status_offline">Abra um labirinto conectado para preparar seu treino offline.</p>
+        <button id="biblioteca_lobby">Biblioteca de programas</button></div><p id="regra_partidas"></p><div id="lista_partidas" class="cartoes"></div>
+        <p id="status_offline">Abra um labirinto conectado para preparar seu treino offline.</p></section>
 </main>
 <main id="tela_jogo" hidden>
     <header id="barra_superior">

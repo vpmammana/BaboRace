@@ -5,6 +5,11 @@ main { max-width: 680px; margin: 0 auto; padding: 28px; background: white; borde
 .cabecalho_admin { position: fixed; inset: 0 0 auto; z-index: 20; padding: 12px 16px; background: #fff; border-bottom: 1px solid #c9d3e7; box-shadow: 0 2px 8px #18234d15; }
 .cabecalho_admin > div { max-width: 1060px; margin: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
 .botao_voltar { display: inline-block; padding: 9px 14px; border-radius: 6px; background: #214786; color: #fff; text-decoration: none; }
+.abas_admin { max-width: 1060px; margin: 12px auto -12px; padding: 4px 4px 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: thin; }
+.abas_admin a { flex: 0 0 auto; display: block; padding: 10px 16px; border: 1px solid #c9d3e7; border-bottom: 3px solid transparent; border-radius: 8px 8px 0 0; background: #f1f4f9; color: #31538f; text-decoration: none; font-weight: 600; white-space: nowrap; }
+.abas_admin a:hover { background: #e5edf9; }
+.abas_admin a[aria-current=page] { background: #214786; border-color: #214786; border-bottom-color: #edac0d; color: white; }
+@media (max-width: 600px) { .abas_admin a { padding: 9px 12px; font-size: .9rem; } }
 .marca { font-weight: 700; color: #31538f; }
 h1 { font-size: 1.6rem; line-height: 1.2; }
 label { display: block; margin-top: 16px; font-weight: 600; }

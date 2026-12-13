@@ -1,5 +1,29 @@
 # Handoff — biblioteca, labirintos e objetos do BaboRace, 13/12/2026
 
+## Atualização: abas na administração
+
+Dev `/srv/baborace-miniaturas`, branch `codex/abas-administracao`, base `9c5866b`.
+Retorno `rollback/antes-abas-administracao-20261213`. Execução em
+`/srv/baborace-biblioteca`; publicação pendente nesta revisão. Original/main preservados.
+
+Cabeçalho administrativo comum organiza quatro abas: Câmera, Física e perfis,
+Labirintos e objetos, Programação. Substituem os links de navegação soltos no
+conteúdo; links específicos de perfis e mapas permanecem. Cada página informa
+sua seção ao `admin_cabecalho`; `aria-current=page` marca a ativa. São links de
+navegação entre as páginas existentes, compatíveis com teclado e histórico,
+sem simular um widget ARIA de abas que exigiria outro modelo de interação.
+No celular a faixa tem rolagem horizontal; ResizeObserver mantém a altura do
+cabeçalho reservada e traz a aba atual para a área visível. O botão para a entrada
+do jogo continua fixo. Login/confirmador não exibem abas administrativas.
+
+Sem alterações de DDL, autenticação, salvamento, WebSocket ou cache público PWA 16.
+Assets administrativos já usam no-store e estão fora do service worker. Publicação
+somente pelo checkout, sem reconstruir imagens nem reiniciar serviços/partidas.
+Verificação aprovada: suítes existentes `administracao labirintos-admin` em
+banco/SMTP descartáveis, seguidas de inspeção de navegação/layout em Playwright
+(`runtime/abas-admin-revisar.cjs`, invocada por uma cópia temporária do harness).
+Logs `runtime/abas-admin-integracao.log`; imagens `runtime/abas-admin-{320,390,1440}.png`.
+
 ## Atualização: ações dentro do card do labirinto
 
 Desenvolvimento em `/srv/baborace-miniaturas`, branch `codex/acoes-no-card-labirinto`.

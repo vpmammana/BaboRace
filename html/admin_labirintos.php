@@ -87,8 +87,7 @@ $modelId=(int)($positionInput['objeto_id']??($models[0]['id']??0));$selectedMode
 foreach ($models as $model) if ((int)$model['id']===$modelId) $selectedModel=$model;
 $isArrival=($selectedModel['aparencia']??'')==='chegada';
 function lab_fields(string $action,int $id=0): void { ?><input type="hidden" name="csrf" value="<?=admin_html(admin_csrf())?>"><input type="hidden" name="acao" value="<?=admin_html($action)?>"><input type="hidden" name="labirinto_id" value="<?=$id?>"><?php }
-admin_cabecalho('Labirintos, objetos e partidas'); ?>
-<p><a href="./admin.php">Câmera</a> · <a href="./admin_fisica.php">Perfis físicos</a> · <a href="./admin_editor.php">Aparência da Programação</a></p>
+admin_cabecalho('Labirintos, objetos e partidas', 'labirintos'); ?>
 <?php if ($message): ?><p role="<?=$error?'alert':'status'?>" class="mensagem"><?=admin_html($message)?></p><?php endif; ?>
 <p>Partidas públicas usam física compartilhada. Treinos são individuais. Labirintos publicados preservam mapa, carrinhos, perfis e objetos; alterações exigem uma nova cópia, com biblioteca própria.</p>
 <h2>Labirintos</h2><ul><?php foreach($mazes as $m): ?><li><a href="?labirinto=<?=$m['id']?>"><?=admin_html($m['nome'])?></a> — <?=$m['publicado']?'publicado':'rascunho'?></li><?php endforeach; ?></ul>

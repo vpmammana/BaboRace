@@ -33,10 +33,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     header('Allow: GET, HEAD, POST'); http_response_code(405); exit;
 }
 $config = baborace_editor($db);
-admin_cabecalho('Aparência da Programação');
+admin_cabecalho('Aparência da Programação', 'editor');
 ?>
 <p>Administrador: <?= admin_html($user['email']) ?></p>
-<p><a href="./admin.php">Câmera</a> · <a href="./admin_fisica.php">Perfis físicos</a> · <a href="./admin_labirintos.php">Labirintos e partidas</a></p>
 <?php if ($message): ?><p role="<?= $error ? 'alert' : 'status' ?>" class="mensagem"><?= admin_html($message) ?></p><?php endif; ?>
 <form method="post" action="./admin_editor.php" id="form_editor">
     <input type="hidden" name="csrf" value="<?= admin_html(admin_csrf()) ?>">

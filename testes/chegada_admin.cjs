@@ -17,7 +17,7 @@ async function login(page){
     await page.getByRole('button',{name:'Entrar na administração',exact:true}).click();await page.waitForURL(/admin\.php/);
 }
 async function header(page){
-    assert.equal(await page.locator('.cabecalho_admin a').getAttribute('href'),'./laboratorio.html');
+    assert.equal(await page.locator('.cabecalho_admin .botao_voltar').getAttribute('href'),'./laboratorio.html');
     await page.evaluate(()=>scrollTo(0,document.body.scrollHeight));
     assert.equal(await page.locator('.cabecalho_admin').evaluate(e=>getComputedStyle(e).position),'fixed');
     assert.equal((await page.locator('.cabecalho_admin').boundingBox()).y,0);

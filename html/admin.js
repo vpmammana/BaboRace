@@ -3,6 +3,12 @@
 const headerAdmin = document.querySelector('.cabecalho_admin');
 if (headerAdmin) new ResizeObserver(() => {
     document.documentElement.style.setProperty('--altura-cabecalho-admin', headerAdmin.getBoundingClientRect().height + 'px');
+    const abas = headerAdmin.querySelector('.abas_admin'), atual = abas?.querySelector('[aria-current="page"]');
+    if (atual) {
+        const area = abas.getBoundingClientRect(), link = atual.getBoundingClientRect();
+        if (link.left < area.left) abas.scrollLeft -= area.left - link.left + 4;
+        else if (link.right > area.right) abas.scrollLeft += link.right - area.right + 4;
+    }
 }).observe(headerAdmin);
 
 // A new email link can reuse the tab that displayed an expired or used link.

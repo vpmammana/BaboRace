@@ -161,14 +161,28 @@ function admin_consume_link(mysqli $db, string $token): bool
     return true;
 }
 
-function admin_cabecalho(string $title): void
+function admin_cabecalho(string $title, ?string $aba = null): void
 {
     echo '<!doctype html><html lang="pt-br"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
         . '<meta name="robots" content="noindex,nofollow"><title>' . admin_html($title) . ' — BaboRace</title>'
         . '<link rel="icon" href="../favicon.ico"><link rel="stylesheet" href="./admin.css"><script src="./admin.js" defer></script></head><body>'
         . '<header class="cabecalho_admin"><div><span class="marca">BaboRace · Administração</span>'
-        . '<a class="botao_voltar" href="./laboratorio.html" aria-label="Voltar à escolha de labirintos">← Escolher labirinto</a></div></header>'
-        . '<main><h1>' . admin_html($title) . '</h1>';
+        . '<a class="botao_voltar" href="./laboratorio.html" aria-label="Voltar à escolha de labirintos">← Escolher labirinto</a></div>';
+    if ($aba !== null) {
+        $abas = [
+            'camera' => ['admin.php', 'Câmera', 'Configurações da câmera'],
+            'fisica' => ['admin_fisica.php', 'Física e perfis', 'Física compartilhada e perfis dos objetos'],
+            'labirintos' => ['admin_labirintos.php', 'Labirintos e objetos', 'Labirintos, objetos, eventos e partidas'],
+            'editor' => ['admin_editor.php', 'Programação', 'Aparência da Programação'],
+        ];
+        echo '<nav class="abas_admin" aria-label="Seções da administração">';
+        foreach ($abas as $key => [$url, $label, $description]) {
+            echo '<a href="./' . $url . '" aria-label="' . admin_html($description) . '"'
+                . ($aba === $key ? ' aria-current="page"' : '') . '>' . admin_html($label) . '</a>';
+        }
+        echo '</nav>';
+    }
+    echo '</header><main><h1>' . admin_html($title) . '</h1>';
 }
 
 function admin_rodape(): void { echo '</main></body></html>'; }

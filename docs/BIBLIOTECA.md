@@ -158,6 +158,11 @@ CSRF dos demais painéis. A instalação autoriza apenas `vpmammana@gmail.com`.
 Todos os painéis têm cabeçalho fixo com **Escolher labirinto**, que abre
 `laboratorio.html`: a página de entrada do jogo com os cards de labirintos,
 instâncias e treino. O cabeçalho acompanha a rolagem sem cobrir os campos.
+As seções ficam em abas no mesmo cabeçalho: **Câmera**, **Física e perfis**,
+**Labirintos e objetos** (inclui eventos e partidas) e **Programação** (aparência
+dos blocos). A seção atual fica destacada; no celular a faixa rola horizontalmente
+e mantém a aba atual visível. A navegação continua disponível por teclado e pelo
+histórico do navegador. Login e confirmação de e-mail não exibem as abas.
 
 Ao selecionar um labirinto, **Posicionamento de objetos** exibe a geometria,
 os objetos e os carrinhos iniciais. Em rascunhos, trocar o modelo, X/Y, rotação

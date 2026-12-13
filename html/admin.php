@@ -43,12 +43,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 if (!$error && isset($_GET['salvo'])) $message = 'Configuração salva. As telas conectadas recebem a atualização automaticamente.';
 $config = baborace_camera($db);
-admin_cabecalho('Configurações da câmera');
+admin_cabecalho('Configurações da câmera', 'camera');
 ?>
 <p>Administrador: <?= admin_html($user['email']) ?></p>
-<p><a href="./admin_fisica.php">Física compartilhada e perfis dos objetos</a></p>
-<p><a href="./admin_labirintos.php">Labirintos, objetos, eventos e partidas</a></p>
-<p><a href="./admin_editor.php">Aparência da Programação</a></p>
 <p>Estas opções definem o comportamento do jogo. Cada tela acompanha o seu próprio carrinho e mantém seu próprio nível de zoom.</p>
 <?php if ($message): ?><p role="<?= $error ? 'alert' : 'status' ?>" class="mensagem"><?= admin_html($message) ?></p><?php endif; ?>
 <form method="post" action="./admin.php" id="form_camera">

@@ -61,11 +61,10 @@ $points=$p['vertices'] ? implode("\n",array_map(fn($xy)=>implode(', ',$xy),json_
 function physics_fields(array $config, string $action): void { ?>
 <input type="hidden" name="csrf" value="<?=admin_html(admin_csrf())?>"><input type="hidden" name="revisao" value="<?=admin_html($config['revisao'])?>"><input type="hidden" name="acao" value="<?=admin_html($action)?>">
 <?php }
-admin_cabecalho('Física e objetos');
+admin_cabecalho('Física e objetos', 'fisica');
 ?>
-<p><a href="./admin.php">Configurações da câmera</a> · Administrador: <?=admin_html($user['email'])?></p>
-<p><a href="./admin_editor.php">Aparência da Programação</a></p>
-<p><a href="./admin_labirintos.php">Labirintos, objetos e partidas</a>. As novas partidas em grupo são sempre compartilhadas. A escolha de modo abaixo se aplica à versão anterior do jogo. Perfis alterados são incorporados aos novos labirintos quando publicados; labirintos já publicados preservam seus perfis.</p>
+<p>Administrador: <?=admin_html($user['email'])?></p>
+<p>As novas partidas em grupo são sempre compartilhadas. A escolha de modo abaixo se aplica à versão anterior do jogo. Perfis alterados são incorporados aos novos labirintos quando publicados; labirintos já publicados preservam seus perfis.</p>
 <?php if ($message): ?><p role="<?=$error?'alert':'status'?>" class="mensagem"><?=admin_html($message)?></p><?php endif; ?>
 <p>A física compartilhada permite colisões entre objetos. Alterar modo, perfil ou associação interrompe programas em execução; objetos em locais ocupados são reposicionados perto dali.</p>
 <form method="post" id="form_fisica">

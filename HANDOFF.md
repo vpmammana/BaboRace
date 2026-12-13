@@ -6,6 +6,7 @@ Branch `codex/cores-instancias-comandos`, base `a522448`, retorno
 `rollback/antes-cores-comandos-20261212`. Desenvolvimento/testes em
 `/srv/baborace-cores`; checkout de execução permanece `/srv/baborace-biblioteca`.
 O branch `codex/atualizacao-pwa` permanece preservado. Publicação pendente.
+Implementação `6bdd71a`, branch e tag de retorno enviados ao GitHub.
 
 `cor_da_instancia_do_comando` vem `true`: o corpo inteiro do bloco na Programação
 recebe a cor do tipo; filhos em Repete/Loop conservam suas próprias cores. Textos
@@ -29,6 +30,20 @@ validação/conflito de revisão, cores de todos os tipos/aninhamento, contraste
 de 4,5:1 nos textos/campos verificados, atualização ao vivo sem perda de foco/cursor,
 offline/reconexão, aviso perdido e toque. Capturas `runtime/cores-comandos-*.png`
 no worktree de desenvolvimento. Os testes usam banco descartável e SMTP de captura.
+
+Passaram as suítes `administracao`, `biblioteca` e `cores_comandos` em
+`runtime/cores-integracao-final.log`; `pwa` passou em `runtime/cores-pwa-final.log`.
+O teste histórico da PWA agora entra pelo lobby: o código antigo tinha uma corrida
+na primeira abertura por URL entre catálogo local vazio e conexão do WebSocket.
+Isso não altera o aplicativo antigo; evita usar essa corrida como pré-condição do
+teste de atualização. Verificação de sintaxe PHP/JS e `git diff --check` sem erros.
+
+Imagens `baborace-fisica-web` e `baborace-fisica-websocket` já foram construídas,
+sem recriar containers (`runtime/cores-build-publicacao.log` no desenvolvimento).
+Backup antes da migração: `runtime/baborace-fisica-antes-cores-20261212.sql`,
+permissão 600, no checkout de execução. Nenhuma migração foi aplicada no público.
+Foi encontrada uma partida com um carrinho ocupado: aguardar saída ou autorização
+para interrompê-la antes de reiniciar o servidor experimental.
 
 Implantação: reconstruir imagens web/WebSocket e aplicar a migração 006 antes
 de servir os novos arquivos. Reiniciar WebSocket encerra instâncias voláteis;

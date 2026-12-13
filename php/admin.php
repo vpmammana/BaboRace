@@ -165,8 +165,10 @@ function admin_cabecalho(string $title): void
 {
     echo '<!doctype html><html lang="pt-br"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
         . '<meta name="robots" content="noindex,nofollow"><title>' . admin_html($title) . ' — BaboRace</title>'
-        . '<link rel="icon" href="../favicon.ico"><link rel="stylesheet" href="./admin.css"><script src="./admin.js" defer></script></head><body><main>'
-        . '<p class="marca">BaboRace · Administração</p><h1>' . admin_html($title) . '</h1>';
+        . '<link rel="icon" href="../favicon.ico"><link rel="stylesheet" href="./admin.css"><script src="./admin.js" defer></script></head><body>'
+        . '<header class="cabecalho_admin"><div><span class="marca">BaboRace · Administração</span>'
+        . '<a class="botao_voltar" href="./laboratorio.html" aria-label="Voltar à escolha de labirintos">← Escolher labirinto</a></div></header>'
+        . '<main><h1>' . admin_html($title) . '</h1>';
 }
 
-function admin_rodape(): void { echo '<p><a href="./index.html">Voltar ao jogo</a></p></main></body></html>'; }
+function admin_rodape(): void { echo '</main></body></html>'; }

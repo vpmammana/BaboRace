@@ -1,5 +1,10 @@
 'use strict';
 
+const headerAdmin = document.querySelector('.cabecalho_admin');
+if (headerAdmin) new ResizeObserver(() => {
+    document.documentElement.style.setProperty('--altura-cabecalho-admin', headerAdmin.getBoundingClientRect().height + 'px');
+}).observe(headerAdmin);
+
 // A new email link can reuse the tab that displayed an expired or used link.
 if (location.pathname.endsWith('/admin_acessar.php')) {
     window.addEventListener('hashchange', () => {

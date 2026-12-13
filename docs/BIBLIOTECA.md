@@ -152,6 +152,37 @@ processo WebSocket; várias réplicas exigiriam coordenação de salas e reserva
 `html/admin_labirintos.php` usa a mesma sessão administrativa, login por e-mail e
 CSRF dos demais painéis. A instalação autoriza apenas `vpmammana@gmail.com`.
 
+Todos os painéis têm cabeçalho fixo com **Escolher labirinto**, que abre
+`laboratorio.html`: a página de entrada do jogo com os cards de labirintos,
+instâncias e treino. O cabeçalho acompanha a rolagem sem cobrir os campos.
+
+Ao selecionar um labirinto, **Posicionamento de objetos** exibe a geometria,
+os objetos e os carrinhos iniciais. Em rascunhos, trocar o modelo, X/Y, rotação
+ou dimensões atualiza a prévia sem gravar. Clique/toque no mapa preenche X/Y;
+os campos numéricos continuam disponíveis pelo teclado. X cresce à direita,
+Y para cima, e a posição é o centro do objeto. O contorno amarelo indica a
+proposta; **Adicionar objeto ao labirinto** grava e retorna à prévia com o
+objeto colocado. Mapas publicados exibem suas definições congeladas.
+
+O modelo **Chegada** é uma faixa quadriculada retangular estática, com detecção
+de passagem sem bloquear os carros. Ao posicioná-la, escolha a proporção
+largura:altura (1:1, 2:1, 3:1, 4:1, 1:2, 1:3, 1:4 ou personalizada), a largura
+e a rotação. A altura acompanha a proporção; no modo personalizado é editável.
+Largura e altura vão de 0,2 a 15% do mapa, independentemente do zoom. Cada faixa
+tem suas próprias dimensões, preservadas ao copiar/publicar. O desenho é o
+mesmo na prévia administrativa, no card do labirinto e na partida. Ao atingir
+a faixa, conserva-se a ação de concluir objetivo (uma vez por instância), sem
+parar o programa nem encerrar a corrida automaticamente.
+
+A migração **009_chegada_previa.sql** acrescenta `aparencia` aos modelos e às
+suas cópias publicadas e dimensões opcionais à colocação (`largura`, `altura`,
+ambas nulas ou ambas válidas). As dimensões efetivas são lidas pelo servidor,
+pela simulação de treino e pela validação antes de publicar. O modelo original
+do catálogo passa de círculo para faixa 8:2; suas cópias nos labirintos já
+publicados continuam circulares. Para usar a faixa, crie uma cópia editável.
+O DDL é reaplicável e faz parte da instalação do zero. Cache PWA 15 inclui o
+desenho quadriculado; páginas/dados administrativos permanecem fora do cache.
+
 - Criar mapa a partir de arquivo JSON permitido ou clonar um existente; acrescentar
   modelos, colocações e eventos enquanto rascunho. A origem textual/JSON permanece
   identificável por nome e hash, mas a execução lê a geometria guardada no banco.

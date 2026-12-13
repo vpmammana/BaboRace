@@ -4,7 +4,7 @@ const VERSION=self.BABORACE_VERSAO,CACHE=VERSION+'-publico';
 const BASE=new URL('../',self.location).pathname;
 const ASSETS=['./laboratorio.html','./laboratorio.css','./laboratorio.js','./cliente_rpc.js','./editor_programa.js',
     './programa_visual.js','./programa_visual.css','./campo_valor.js','./biblioteca_programas.js',
-    './repositorio_programa.js','./mundo_visual.js','./miniatura_labirinto.js','./configuracao_camera.js','./programa-core.js','./physics-core.js',
+    './repositorio_programa.js','./mundo_visual.js','./miniatura_labirinto.js','./chegada.js','./configuracao_camera.js','./programa-core.js','./physics-core.js',
     './vendor/planck-1.4.2.min.js','./manifest.webmanifest','./icone.svg'];
 const paths=new Set(ASSETS.map(x=>new URL(x,self.location).pathname));
 function permitida(url){return url.origin===self.location.origin&&(paths.has(url.pathname)||

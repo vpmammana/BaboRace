@@ -1,5 +1,6 @@
 import {normaliza_camera} from './configuracao_camera.js';
 import {elemento} from './editor_programa.js';
+import {desenhoChegada} from './chegada.js';
 const $=id=>document.getElementById(id);
 export class MundoVisual {
     constructor({status,evento,posicao}){
@@ -34,10 +35,11 @@ export class MundoVisual {
         this.descriptors=new Map((descriptors||actors.map(a=>({...a,perfil:a.profile}))).map(d=>[d.id,d]));
         for(const d of this.descriptors.values()){
             const p=d.perfil,body=elemento('div',undefined,{class:'corpo'+(d.id===carId?' local':''),'data-corpo':d.id,
-                'data-comportamento':d.comportamento||'solido',title:d.nome||''});
+                'data-comportamento':d.comportamento||'solido','data-aparencia':d.aparencia||'padrao',title:d.nome||''});
             Object.assign(body.style,{width:p.largura*10+'px',height:p.altura*10+'px'});
-            const v=elemento('div',undefined,{class:'visual'+(d.imagem?'':' sem-imagem')});
-            if(d.imagem){const img=elemento('img',undefined,{src:d.imagem,alt:d.nome||'Carrinho',draggable:'false'});img.onerror=()=>{img.remove();v.classList.add('sem-imagem');v.textContent='●';};v.append(img);}
+            const v=elemento('div',undefined,{class:'visual'+(d.imagem||d.aparencia==='chegada'?'':' sem-imagem')});
+            if(d.aparencia==='chegada')v.append(desenhoChegada(p.largura,p.altura));
+            else if(d.imagem){const img=elemento('img',undefined,{src:d.imagem,alt:d.nome||'Carrinho',draggable:'false'});img.onerror=()=>{img.remove();v.classList.add('sem-imagem');v.textContent='●';};v.append(img);}
             else if(d.comportamento==='coleta')v.textContent='◆';else if(d.comportamento==='objetivo')v.textContent='✓';
             body.append(v);$('cena').append(body);this.views.set(d.id,{body,visual:v,descriptor:d});
         }

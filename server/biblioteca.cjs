@@ -54,7 +54,8 @@ class Biblioteca {
     const [cars]=await db.execute(`SELECT p.*,p.perfil_origem_id AS id,c.x,c.y,c.imagem,c.carrinho_id,c.nome AS carrinho_nome
       FROM carrinhos_labirinto c JOIN perfis_labirinto p ON p.labirinto_id=c.labirinto_id AND p.perfil_origem_id=c.perfil_origem_id
       WHERE c.labirinto_id=? ORDER BY c.carrinho_id`,[row.id]);
-    const [objects]=await db.execute(`SELECT p.*,p.perfil_origem_id AS id,o.nome AS objeto_nome,o.corpo,o.comportamento,o.imagem,o.deformacao,
+    const [objects]=await db.execute(`SELECT p.*,COALESCE(lo.largura,p.largura) AS largura,COALESCE(lo.altura,p.altura) AS altura,
+      p.perfil_origem_id AS id,o.nome AS objeto_nome,o.corpo,o.comportamento,o.imagem,o.deformacao,o.aparencia,
       lo.id AS colocacao_id,lo.x,lo.y,lo.angulo FROM labirinto_objetos lo JOIN modelos_objetos_labirinto o ON o.objeto_id=lo.objeto_id AND o.labirinto_id=lo.labirinto_id
       JOIN perfis_labirinto p ON p.labirinto_id=o.labirinto_id AND p.perfil_origem_id=o.perfil_origem_id WHERE lo.labirinto_id=? ORDER BY lo.id`,[row.id]);
     const [events]=await db.execute('SELECT origem_objeto_id,destino_objeto_id,tipo_codigo FROM eventos_labirinto WHERE labirinto_id=? ORDER BY id',[row.id]);
@@ -62,7 +63,7 @@ class Biblioteca {
     return {id:Number(row.id),nome:row.nome,sha256:row.sha256,mapa:map,eventos:events,
       carrinhos:cars.map(r=>({id:Number(r.carrinho_id),nome:r.carrinho_nome,kind:'carrinho',x:Number(r.x),y:Number(r.y),imagem:r.imagem,profile:profile(r)})),
       objetos:objects.map(r=>({id:-Number(r.colocacao_id),nome:r.objeto_nome,kind:'objeto',x:Number(r.x),y:Number(r.y),angulo:Number(r.angulo),
-        corpo:r.corpo,comportamento:r.comportamento,imagem:r.imagem,deformacao:Number(r.deformacao),profile:profile(r)}))};
+        corpo:r.corpo,comportamento:r.comportamento,imagem:r.imagem,aparencia:r.aparencia,deformacao:Number(r.deformacao),profile:profile(r)}))};
   }
   async read(db,id,visitor) {
     const [rows]=await db.execute('SELECT v.*,p.labirinto_id FROM versoes_programa v JOIN programas p ON p.id=v.programa_id WHERE v.id=?',[positive(id)]);

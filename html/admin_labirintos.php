@@ -6,7 +6,7 @@ $message=isset($_GET['salvo'])?'Alterações salvas.':'';$error=false;$chosen=(i
 if ($_SERVER['REQUEST_METHOD']==='POST') {
     admin_confere_csrf();
     try {
-        $action=(string)($_POST['acao']??'');$id=(int)($_POST['labirinto_id']??0);
+        $action=(string)($_POST['acao']??'');$id=(int)($_POST['labirinto_id']??0);$chosen=$id;$anchor='';
         $db->begin_transaction();
         try {
             if ($action==='novo') {
@@ -23,7 +23,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
                 lab_query($db,'INSERT INTO paredes_labirinto SELECT ?,ordem,esquerda,topo,direita,baixo FROM paredes_labirinto WHERE labirinto_id=?',[$id,$old]);
                 $links=[];
                 foreach (lab_query($db,'SELECT * FROM labirinto_objetos WHERE labirinto_id=? ORDER BY id',[$old])->get_result()->fetch_all(MYSQLI_ASSOC) as $obj) {
-                    lab_query($db,'INSERT INTO labirinto_objetos (labirinto_id,objeto_id,x,y,angulo) VALUES (?,?,?,?,?)',[$id,$obj['objeto_id'],$obj['x'],$obj['y'],$obj['angulo']]);$links[(int)$obj['id']]=$db->insert_id;
+                    lab_query($db,'INSERT INTO labirinto_objetos (labirinto_id,objeto_id,x,y,angulo,largura,altura) VALUES (?,?,?,?,?,?,?)',[$id,$obj['objeto_id'],$obj['x'],$obj['y'],$obj['angulo'],$obj['largura'],$obj['altura']]);$links[(int)$obj['id']]=$db->insert_id;
                 }
                 foreach (lab_query($db,'SELECT * FROM eventos_labirinto WHERE labirinto_id=? ORDER BY id',[$old])->get_result()->fetch_all(MYSQLI_ASSOC) as $ev) {
                     lab_query($db,'INSERT INTO eventos_labirinto (labirinto_id,origem_objeto_id,destino_objeto_id,tipo_codigo) VALUES (?,?,?,?)',[$id,$links[(int)$ev['origem_objeto_id']],$ev['destino_objeto_id']===null?null:$links[(int)$ev['destino_objeto_id']],$ev['tipo_codigo']]);
@@ -43,11 +43,16 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
                 if ($action==='posicionar') {
                     $count=lab_query($db,'SELECT COUNT(*) n FROM labirinto_objetos WHERE labirinto_id=?',[$id])->get_result()->fetch_assoc();
                     if ((int)$count['n']>=120) throw new InvalidArgumentException('Limite de objetos atingido.');
-                    lab_query($db,'INSERT INTO labirinto_objetos (labirinto_id,objeto_id,x,y,angulo) VALUES (?,?,?,?,?)',[$id,(int)($_POST['objeto_id']??0),lab_number($_POST['x']??null,0,100),lab_number($_POST['y']??null,0,100),lab_number($_POST['angulo']??0,-6.284,6.284)]);
+                    $model=lab_query($db,'SELECT o.*,p.forma,p.largura,p.altura FROM objetos o JOIN perfis_fisicos p ON p.id=o.perfil_fisico_id WHERE o.id=?',[(int)($_POST['objeto_id']??0)])->get_result()->fetch_assoc();
+                    if (!$model) throw new InvalidArgumentException('Escolha um modelo de objeto.');
+                    [$width,$height]=lab_dimensoes_chegada($_POST,$model);
+                    lab_query($db,'INSERT INTO labirinto_objetos (labirinto_id,objeto_id,x,y,angulo,largura,altura) VALUES (?,?,?,?,?,?,?)',[$id,$model['id'],lab_number($_POST['x']??null,0,100),lab_number($_POST['y']??null,0,100),lab_number($_POST['angulo']??0,-6.284,6.284),$width,$height]);
+                    $anchor='&colocado='.$db->insert_id.'#posicionamento';
                 } elseif ($action==='remover') {
                     $placement=(int)($_POST['colocacao_id']??0);
                     lab_query($db,'DELETE FROM eventos_labirinto WHERE labirinto_id=? AND (origem_objeto_id=? OR destino_objeto_id=?)',[$id,$placement,$placement]);
                     lab_query($db,'DELETE FROM labirinto_objetos WHERE labirinto_id=? AND id=?',[$id,$placement]);
+                    $anchor='#posicionamento';
                 } elseif ($action==='evento') {
                     $type=$_POST['tipo']??'';if (!in_array($type,['abrir','concluir'],true)) throw new InvalidArgumentException('Evento inválido.');
                     $source=(int)($_POST['origem']??0);$target=$type==='abrir'?(int)($_POST['destino']??0):null;
@@ -63,18 +68,24 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
             }
             admin_evento($db,(int)$user['id'],'labirinto_salvo',true,$action);$db->commit();
         } catch(Throwable $e){$db->rollback();throw $e;}
-        header('Location: ./admin_labirintos.php?salvo=1&labirinto='.$id,true,303);exit;
+        header('Location: ./admin_labirintos.php?salvo=1&labirinto='.$id.$anchor,true,303);exit;
     } catch (InvalidArgumentException|JsonException $e) {http_response_code(422);$message=$e->getMessage();$error=true;}
       catch (mysqli_sql_exception $e) {http_response_code(422);$message='Confira os modelos, perfis e objetos selecionados.';$error=true;}
       catch (RuntimeException $e) {http_response_code(503);$message=$e->getMessage();$error=true;}
 } elseif (!in_array($_SERVER['REQUEST_METHOD'],['GET','HEAD'],true)){header('Allow: GET, HEAD, POST');http_response_code(405);exit;}
 $mazes=$db->query('SELECT * FROM labirintos ORDER BY id DESC')->fetch_all(MYSQLI_ASSOC);
 $profiles=$db->query('SELECT id,nome,massa,atrito,elasticidade FROM perfis_fisicos ORDER BY id')->fetch_all(MYSQLI_ASSOC);
-$models=$db->query('SELECT o.*,p.nome AS perfil_nome FROM objetos o JOIN perfis_fisicos p ON p.id=o.perfil_fisico_id ORDER BY o.id')->fetch_all(MYSQLI_ASSOC);
+$models=$db->query('SELECT o.*,p.nome AS perfil_nome,p.forma,p.largura,p.altura,p.vertices FROM objetos o JOIN perfis_fisicos p ON p.id=o.perfil_fisico_id ORDER BY o.id')->fetch_all(MYSQLI_ASSOC);
 $images=$db->query('SELECT nome_fantasia,photo_filename_fantasia FROM fantasias ORDER BY nome_fantasia')->fetch_all(MYSQLI_ASSOC);
 $maze=null;foreach ($mazes as $m) if ((int)$m['id']===$chosen) $maze=$m;
 $placements=$maze?lab_query($db,'SELECT lo.*,o.nome,o.comportamento FROM labirinto_objetos lo JOIN objetos o ON o.id=lo.objeto_id WHERE lo.labirinto_id=? ORDER BY lo.id',[$chosen])->get_result()->fetch_all(MYSQLI_ASSOC):[];
 $events=$maze?lab_query($db,'SELECT * FROM eventos_labirinto WHERE labirinto_id=? ORDER BY id',[$chosen])->get_result()->fetch_all(MYSQLI_ASSOC):[];
+$preview=$maze?lab_previa($db,$chosen,(bool)$maze['publicado']):null;
+$positionInput=$error&&($_POST['acao']??'')==='posicionar'?$_POST:[];
+$positionValue=fn(string $key,mixed $default)=>admin_html((string)($positionInput[$key]??$default));
+$modelId=(int)($positionInput['objeto_id']??($models[0]['id']??0));$selectedModel=null;
+foreach ($models as $model) if ((int)$model['id']===$modelId) $selectedModel=$model;
+$isArrival=($selectedModel['aparencia']??'')==='chegada';
 function lab_fields(string $action,int $id=0): void { ?><input type="hidden" name="csrf" value="<?=admin_html(admin_csrf())?>"><input type="hidden" name="acao" value="<?=admin_html($action)?>"><input type="hidden" name="labirinto_id" value="<?=$id?>"><?php }
 admin_cabecalho('Labirintos, objetos e partidas'); ?>
 <p><a href="./admin.php">Câmera</a> · <a href="./admin_fisica.php">Perfis físicos</a> · <a href="./admin_editor.php">Aparência da Programação</a></p>
@@ -85,10 +96,44 @@ admin_cabecalho('Labirintos, objetos e partidas'); ?>
 <?php if($maze): ?>
 <h2><?=admin_html($maze['nome'])?></h2>
 <form method="post"><?php lab_fields('clonar',$chosen); ?><label>Nome da cópia<input name="nome" required maxlength="100" value="<?=admin_html($maze['nome'].' — cópia')?>"></label><button>Criar cópia para alterar</button></form>
-<p>Objetos colocados neste labirinto:</p><ul><?php foreach($placements as $p): ?><li>#<?=$p['id']?> <?=admin_html($p['nome'])?> — X <?=admin_html((string)$p['x'])?>, Y <?=admin_html((string)$p['y'])?>
+<section class="posicionamento" id="posicionamento" aria-label="Posicionamento de objetos">
+<figure class="previa_labirinto">
+    <div id="mapa_previa"></div>
+    <figcaption>Prévia de <?=admin_html($maze['nome'])?>. X cresce para a direita; Y cresce para cima. As coordenadas indicam o centro do objeto.</figcaption>
+    <p id="aviso_previa" class="ajuda_campo" aria-live="polite"></p>
+    <noscript>Ative o JavaScript para ver o posicionamento no mapa.</noscript>
+</figure>
+<?php if(!$maze['publicado']): ?>
+<form method="post" class="form_posicao" id="form_posicao">
+    <?php lab_fields('posicionar',$chosen); ?><h3>Colocar objeto</h3>
+    <label>Modelo<select name="objeto_id"><?php foreach($models as $o): ?><option value="<?=$o['id']?>" <?=(int)$o['id']===$modelId?'selected':''?>><?=admin_html($o['nome'].' · '.$o['comportamento'])?></option><?php endforeach; ?></select></label>
+    <p class="ajuda_campo">Clique ou toque no mapa para posicionar, ou preencha X e Y. O contorno amarelo mostra o objeto a adicionar.</p>
+    <div class="campos_lado">
+        <label>X (%)<input type="number" name="x" min="0" max="100" step="any" value="<?=$positionValue('x',50)?>" required></label>
+        <label>Y (%)<input type="number" name="y" min="0" max="100" step="any" value="<?=$positionValue('y',50)?>" required></label>
+    </div>
+    <fieldset id="tamanho_chegada" <?=$isArrival?'':'hidden disabled'?>>
+        <legend>Formato da chegada</legend>
+        <label>Proporção (largura : altura)<select name="proporcao">
+            <?php foreach(['1:1'=>'1:1 · quadrada','2:1'=>'2:1 · horizontal','3:1'=>'3:1 · horizontal','4:1'=>'4:1 · horizontal','1:2'=>'1:2 · vertical','1:3'=>'1:3 · vertical','1:4'=>'1:4 · vertical','livre'=>'Personalizada'] as $value=>$label): ?>
+            <option value="<?=$value?>" <?=($positionInput['proporcao']??'4:1')===$value?'selected':''?>><?=$label?></option><?php endforeach; ?>
+        </select></label>
+        <div class="campos_lado">
+            <label>Largura (% do mapa)<input type="number" name="largura" min=".2" max="15" step="any" value="<?=$positionValue('largura',$isArrival?$selectedModel['largura']:8)?>" required></label>
+            <label>Altura (% do mapa)<input type="number" name="altura" min=".2" max="15" step="any" value="<?=$positionValue('altura',$isArrival?$selectedModel['altura']:2)?>" required></label>
+        </div>
+        <p class="ajuda_campo">A altura acompanha a proporção. Escolha “Personalizada” para editar as duas dimensões. A chegada detecta passagem sem bloquear o carrinho.</p>
+    </fieldset>
+    <label>Rotação (radianos)<input type="number" name="angulo" min="-6.284" max="6.284" step="any" value="<?=$positionValue('angulo',0)?>" required></label>
+    <button>Adicionar objeto ao labirinto</button>
+</form>
+<?php else: ?><p>Este labirinto está publicado. A prévia mostra a geometria e os objetos preservados no jogo. Crie uma cópia para alterar posições e formatos.</p><?php endif; ?>
+</section>
+<script type="application/json" id="dados_previa"><?=json_encode(['pacote'=>$preview,'nome'=>$maze['nome'],'modelos'=>$models,'adicionado'=>(int)($_GET['colocado']??0)],JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_THROW_ON_ERROR)?></script>
+<script type="module" src="./admin_labirintos.js"></script>
+<p>Objetos colocados neste labirinto:</p><ul class="objetos_colocados"><?php foreach($placements as $p): ?><li>#<?=$p['id']?> <?=admin_html($p['nome'])?> — X <?=admin_html((string)$p['x'])?>, Y <?=admin_html((string)$p['y'])?><?php if($p['largura']!==null): ?> · <?=admin_html($p['largura'].' × '.$p['altura'])?> (% do mapa)<?php endif; ?>
 <?php if(!$maze['publicado']): ?><form method="post"><?php lab_fields('remover',$chosen); ?><input type="hidden" name="colocacao_id" value="<?=$p['id']?>"><button>Remover objeto #<?=$p['id']?></button></form><?php endif; ?></li><?php endforeach; ?></ul>
 <?php if(!$maze['publicado']): ?>
-<form method="post"><?php lab_fields('posicionar',$chosen); ?><h3>Colocar objeto</h3><label>Modelo<select name="objeto_id"><?php foreach($models as $o): ?><option value="<?=$o['id']?>"><?=admin_html($o['nome'].' · '.$o['comportamento'])?></option><?php endforeach; ?></select></label><label>X (%)<input type="number" name="x" min="0" max="100" step="any" value="50" required></label><label>Y (%)<input type="number" name="y" min="0" max="100" step="any" value="50" required></label><label>Rotação (radianos)<input type="number" name="angulo" min="-6.284" max="6.284" step="any" value="0" required></label><button>Adicionar objeto ao labirinto</button></form>
 <form method="post"><?php lab_fields('evento',$chosen); ?><h3>Acionar evento</h3><label>Coleta ou gatilho de origem<select name="origem"><?php foreach($placements as $p): if(!in_array($p['comportamento'],['coleta','gatilho','objetivo'],true))continue; ?><option value="<?=$p['id']?>">#<?=$p['id']?> <?=admin_html($p['nome'])?></option><?php endforeach; ?></select></label><label>Ação<select name="tipo"><option value="abrir">Abrir objeto ou porta</option><option value="concluir">Concluir objetivo</option></select></label><label>Objeto a abrir (somente na ação Abrir)<select name="destino"><?php foreach($placements as $p): ?><option value="<?=$p['id']?>">#<?=$p['id']?> <?=admin_html($p['nome'])?></option><?php endforeach; ?></select></label><button>Adicionar evento</button></form>
 <?php endif; ?>
 <ul><?php foreach($events as $e): ?><li>Objeto #<?=$e['origem_objeto_id']?> → <?=admin_html($e['tipo_codigo'])?> <?=$e['destino_objeto_id']?'#'.$e['destino_objeto_id']:''?><?php if(!$maze['publicado']): ?><form method="post"><?php lab_fields('remover_evento',$chosen); ?><input type="hidden" name="evento_id" value="<?=$e['id']?>"><button>Remover evento</button></form><?php endif; ?></li><?php endforeach; ?></ul>

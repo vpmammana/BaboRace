@@ -1,6 +1,10 @@
 * { box-sizing: border-box; }
-body { margin: 0; padding: 24px 16px; background: #edf1f8; color: #18234d; font: 16px/1.5 system-ui, sans-serif; }
-main { max-width: 680px; margin: 24px auto; padding: 28px; background: white; border: 1px solid #c9d3e7; border-radius: 12px; }
+:root { --altura-cabecalho-admin: 96px; scroll-padding-top: calc(var(--altura-cabecalho-admin) + 16px); }
+body { margin: 0; padding: calc(var(--altura-cabecalho-admin) + 24px) 16px 24px; background: #edf1f8; color: #18234d; font: 16px/1.5 system-ui, sans-serif; }
+main { max-width: 680px; margin: 0 auto; padding: 28px; background: white; border: 1px solid #c9d3e7; border-radius: 12px; }
+.cabecalho_admin { position: fixed; inset: 0 0 auto; z-index: 20; padding: 12px 16px; background: #fff; border-bottom: 1px solid #c9d3e7; box-shadow: 0 2px 8px #18234d15; }
+.cabecalho_admin > div { max-width: 1060px; margin: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.botao_voltar { display: inline-block; padding: 9px 14px; border-radius: 6px; background: #214786; color: #fff; text-decoration: none; }
 .marca { font-weight: 700; color: #31538f; }
 h1 { font-size: 1.6rem; line-height: 1.2; }
 label { display: block; margin-top: 16px; font-weight: 600; }
@@ -20,3 +24,28 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 [role=alert] { color: #8d2020; }
 a { color: #214786; }
 @media (max-width: 480px) { main { padding: 20px 16px; margin: 0 auto; } }
+[hidden] { display: none !important; }
+main:has(.posicionamento) { max-width: 1060px; }
+.posicionamento { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(260px, 1fr); gap: 24px; align-items: start; margin: 24px 0; }
+.previa_labirinto { margin: 0; position: sticky; top: calc(var(--altura-cabecalho-admin) + 16px); min-width: 0; }
+.previa_labirinto #mapa_previa > svg { display: block; width: 100%; height: auto; border: 2px solid #7490ba; border-radius: 6px; }
+.previa_labirinto figcaption, .ajuda_campo { font-size: .9rem; margin: 8px 0; }
+.previa_labirinto .miniatura_proposta { stroke: #ffcc32; stroke-width: .45; stroke-dasharray: 1 .7; fill: none; }
+.previa_labirinto [data-objeto="proposta"] { opacity: .85; }
+.previa_labirinto .clicavel { cursor: crosshair; touch-action: manipulation; }
+.form_posicao h3 { margin-top: 0; }
+.campos_lado { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.form_posicao input, .form_posicao select { min-width: 0; }
+.form_posicao input[readonly] { background: #f1f4f9; color: #526487; }
+.form_posicao fieldset { padding: 12px; margin: 16px 0 0; }
+.form_posicao legend { font-weight: 600; }
+.objetos_colocados { padding-left: 22px; }
+.objetos_colocados li { margin-bottom: 16px; overflow-wrap: anywhere; }
+.objetos_colocados form { display: inline; }
+.objetos_colocados button { margin: 4px 0 0 8px; padding: 5px 10px; font-size: .9rem; }
+@media (max-width: 760px) {
+    .posicionamento { grid-template-columns: minmax(0, 1fr); }
+    .previa_labirinto { position: static; }
+    .previa_labirinto #mapa_previa > svg { max-height: 32svh; }
+    .previa_labirinto figcaption { display: none; }
+}

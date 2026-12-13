@@ -134,7 +134,7 @@ class PhysicsWorld {
     }
     const entry = { id: Number(actor.id), profile, body, jump: 0, run: 0, program: null, brakeTicks: 0,
       kind:actor.kind||'carrinho',behavior:actor.comportamento||'solido',corpo:fixed?'estatico':'dinamico',
-      imagem:actor.imagem||null,nome:actor.nome||'',deformacao:actor.deformacao??.12,ativo:true,acionado:false,valores:{} };
+      imagem:actor.imagem||null,aparencia:actor.aparencia||'padrao',nome:actor.nome||'',deformacao:actor.deformacao??.12,ativo:true,acionado:false,valores:{} };
     body.setUserData(entry.id); this.actors.set(entry.id, entry);
     if (!(sensor || fixed || this.place(entry, Number(actor.x), Number(actor.y)))) {
       this.world.destroyBody(body); this.actors.delete(entry.id); throw new Error('Sem espaço para o objeto ' + actor.id);
@@ -265,7 +265,7 @@ class PhysicsWorld {
     });
   }
   descriptors() { return [...this.actors.values()].map(a => ({id:a.id,perfil:a.profile,kind:a.kind,corpo:a.corpo,
-    comportamento:a.behavior,imagem:a.imagem,nome:a.nome,deformacao:a.deformacao})); }
+    comportamento:a.behavior,imagem:a.imagem,aparencia:a.aparencia,nome:a.nome,deformacao:a.deformacao})); }
 }
 
 return { PhysicsWorld, compileProgram, validateProfile, STEP, MAX_SPEED };

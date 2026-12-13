@@ -1,5 +1,63 @@
 # Handoff — biblioteca, labirintos e objetos do BaboRace, 13/12/2026
 
+## Atualização: Chegada quadriculada e prévia administrativa
+
+Desenvolvimento em `/srv/baborace-miniaturas`, branch `codex/chegada-previa-admin`.
+Base `16db48b`, retorno `rollback/antes-chegada-previa-admin-20261213`.
+Execução em `/srv/baborace-biblioteca`; publicação pendente nesta revisão.
+Original e main preservados. Biblioteca/versionamento e undo permanecem em discussão.
+
+Cabeçalho fixo em todos os painéis administrativos, inclusive login, com
+**Escolher labirinto**. O usuário confirmou que se refere à entrada do jogo
+(`laboratorio.html`), com cards, instâncias e treino, e não ao catálogo do admin.
+A altura do cabeçalho reserva espaço no documento e nas âncoras, também no celular.
+
+`admin_labirintos.php` exibe uma prévia SVG com paredes, carrinhos e objetos.
+Em rascunhos, escolher modelo/posição/rotação/dimensões atualiza a proposta em
+amarelo sem escrita no banco. Clique/toque no mapa preenche X/Y usando a matriz
+SVG (funciona com escala e margens laterais). Os campos continuam acessíveis
+pelo teclado. Adicionar retorna à âncora da prévia com o objeto persistido;
+erro mantém o labirinto e os campos. Publicados mostram perfis/modelos congelados;
+rascunhos mostram os atuais. Prévia fixa ao lado dos campos no desktop; no celular
+fica no fluxo da página, sem sobrepor os controles. Cabeçalho permanece fixo.
+
+**Chegada**: modelo estático de objetivo, sem colisão sólida, retângulo quadriculado.
+Ao colocar, proporção 1:1/2:1/3:1/4:1/1:2/1:3/1:4 ou personalizada; largura,
+altura e rotação próprias por colocação. Dimensões de 0,2 a 15% do mapa. Presets
+calculam a altura e ajustam a largura aos limites quando a proporção muda;
+personalizada permite editar ambas. Continua a emitir o evento de concluir
+objetivo uma vez por instância; não encerra corrida nem para o programa.
+
+Migração **009_chegada_previa.sql** adiciona aparência aos modelos e snapshots,
+largura/altura opcionais com CHECK nas colocações e perfil/modelo de Chegada.
+Atualiza apenas o modelo original do catálogo (antes circular); snapshots dos
+mapas publicados permanecem intactos. Clonar/publicar preserva dimensões.
+PHP de validação/prévia, repositório SQL Node e motor usam o mesmo tamanho efetivo.
+Descritores de sala carregam aparência; desenho SVG compartilhado entre jogo,
+miniatura e admin em `html/chegada.js`. Cache PWA **baborace-lab-15** inclui esse
+arquivo; dados e páginas administrativas seguem fora do cache.
+
+39 testes unitários passaram: `node --test testes/chegada-unit.cjs
+testes/physics-unit.cjs testes/biblioteca-unit.cjs testes/partidas-unit.cjs
+testes/posicao-unit.cjs testes/controle-fluxo-unit.cjs`.
+Integração inicial `chegada_admin labirintos-admin` aprovada. Verificação ampliada
+também aprovada: `testes/administracao.sh administracao biblioteca selecao_labirinto
+chegada_admin labirintos-admin pwa`, com banco e SMTP descartáveis.
+Logs no dev: `runtime/chegada-unit.log`, `runtime/chegada-integracao.log`;
+imagens `runtime/chegada-admin-desktop.png`, `runtime/chegada-admin-mobile.png`,
+`runtime/chegada-jogo.png`. Imagens candidatas web/WS `:chegada-previa` preparadas.
+
+Publicação requer web novo para aplicar DDL 009, depois WebSocket novo e só então
+checkout no commit testado. Preparar backup fora da raiz web; conferir partidas
+e reservas imediatamente antes do reinício. Consulta às 17h04 encontrou zero
+instâncias/jogadores/reservas nos três mapas, mas deve ser repetida antes do deploy.
+Não reiniciar o original nem o banco experimental.
+
+Retorno: manter migração 009. Leitor anterior ignora dimensões das colocações e
+aparência; só retornar integralmente antes de publicar mapas que usam esses
+campos. Se existirem mapas novos, manter leitor/motor novo e corrigir a entrega
+sem apagar dados nem restaurar backup sobre trabalho posterior.
+
 ## Atualização: variáveis permanentes de posição do carrinho
 
 Desenvolvimento em `/srv/baborace-miniaturas`, branch `codex/variaveis-posicao`.

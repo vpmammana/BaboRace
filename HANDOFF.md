@@ -5,6 +5,8 @@
 Branch `codex/tons-repete`, base `23300f0`, retorno
 `rollback/antes-tons-repete-20261212`. Desenvolvimento em `/srv/baborace-repete`;
 publicação pelo checkout `/srv/baborace-biblioteca`.
+Implementação `c333faa`, publicada em 12/12/2026 às 23h26 (America/Bahia).
+Branch e tag de retorno enviados ao GitHub; desenvolvimento destacado nesse commit.
 
 O tom de Repete escurece 4% por Repete ancestral. Fundo e título recebem o mesmo
 tom; botões **+**, campos e outros tipos mantêm suas cores. Com o flag de cor da
@@ -18,6 +20,11 @@ desenvolvimento. Nenhum programa, partida ou configuração público alterado no
 Publicação somente de assets web, sem migração/reinício. Retorno de código:
 `codex/blocos-programacao-limpos`, mantendo banco/serviços e atualizando o cache
 dos clientes conforme necessário.
+
+Verificação pública aprovada com PWA 7, três níveis, dois tamanhos de tela e os
+dois modos de cor. Assets idênticos ao commit e IDs/horários dos seis serviços
+preservados. Logs no checkout de execução: `runtime/repete-publicacao.log` e
+`runtime/repete-navegador-publico.log`. Nenhuma partida reiniciada.
 
 ## Atualização: delimitação dos blocos e marcadores de inserção
 

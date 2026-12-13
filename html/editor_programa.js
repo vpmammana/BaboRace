@@ -111,7 +111,14 @@ export class EditorPrograma {
     tecla(e){
         if(!this.doc||$('painel_programa').inert||$('tela_jogo').hidden||document.querySelector('dialog[open]')||e.ctrlKey||e.metaKey||e.altKey)return;
         const edit=e.target.closest('input,select,textarea,[contenteditable=true]');
-        if(edit){if(e.key==='Enter'&&edit.type==='number'){e.preventDefault();if(!e.repeat)this.executar();}return;}
+        if(edit){
+            if(e.key==='ArrowDown'&&edit.type==='number'&&$('programa').contains(edit)){
+                e.preventDefault();
+                const bloco=edit.closest('.bloco'),where=bloco&&this.localiza(Number(bloco.id.slice('comando_'.length)));
+                if(where)this.selecionar(where.pai,where.indice+1,true);
+            }else if(e.key==='Enter'&&edit.type==='number'){e.preventDefault();if(!e.repeat)this.executar();}
+            return;
+        }
         const key=e.key.toLowerCase();
         if(key===' '){e.preventDefault();this.foco=this.foco==='comandos'?'programa':'comandos';$(this.foco).focus({preventScroll:true});this.focoVisual();return;}
         if(key==='enter'){

@@ -1,4 +1,38 @@
-# Handoff — biblioteca, labirintos e objetos do BaboRace, 12/12/2026
+# Handoff — biblioteca, labirintos e objetos do BaboRace, 13/12/2026
+
+## Atualização: miniaturas, inserção à direita e seta nos campos numéricos
+
+Branch `codex/miniaturas-insercao`, base `bbea388`, retorno
+`rollback/antes-miniaturas-insercao-20261212`. Desenvolvimento/verificação em
+`/srv/baborace-miniaturas`; execução em `/srv/baborace-biblioteca` após publicação.
+
+Todos os marcadores de inserção medem **1/6** da largura do bloco principal,
+sem diminuir nos níveis internos, e ficam à direita do respectivo nível.
+O marcador ativo continua verde. Seta para baixo dentro de um campo numérico
+preserva o valor, transfere o foco à Programação e posiciona **Inserir aqui**
+imediatamente depois do comando, no mesmo nível. Depois de Repete, fica fora
+dele; depois de um comando interno, continua dentro do respectivo laço.
+
+Cada labirinto na entrada tem miniatura SVG das paredes e objetos iniciais,
+gerada a partir da geometria publicada, sem simular partidas. Usa a consulta
+de leitura existente; miniaturas são guardadas separadamente no IndexedDB
+(`miniatura:<id>`) e continuam visíveis offline. Carregar uma miniatura não
+marca o labirinto como preparado para treino offline. Sem mudança no DDL/API.
+Cache PWA `baborace-lab-9`, incluindo o novo módulo `miniatura_labirinto.js`.
+
+`testes/administracao.sh biblioteca pwa` aprovado com banco descartável: DDL
+do zero, atualização, programas salvos, execução local/servidor, reconexão,
+miniaturas distintas/offline, ArrowDown sem mudar o número e inserção posterior
+no lugar correto, além da atualização da PWA com preservação dos programas.
+Evidência: `runtime/miniaturas-integracao.log` no desenvolvimento.
+Conferência no Chrome em 1440×1000, 390×844 e 320×568, nos dois modos de cor:
+largura constante entre níveis, alinhamento à direita e teclado aprovados.
+Prévia sem gravar programas ou criar partidas públicas; imagens e medidas em
+`runtime/miniaturas-visual.log`, `runtime/miniaturas-*.png`.
+
+Publicação prevista somente pelos assets no bind mount, sem reiniciar serviços
+ou alterar dados. Retorno de código: `codex/visual-repete-loop` no checkout de
+execução; atualizar a PWA dos clientes após voltar. Original e `main` preservados.
 
 ## Atualização: Repete e Sempre com o mesmo tratamento visual
 

@@ -86,6 +86,8 @@ anteriores. A especificação vigente está em [ESPECIFICACAO.md](ESPECIFICACAO.
 | 78 | Botões + da mesma cor e marcadores de inserção com um terço da largura do bloco principal, em qualquer nível | Cor uniforme, largura calculada pelo container principal e destaque do marcador atual; §3 |
 | 79 | Repete interno sutilmente mais escuro que o externo | Gradação de 4% por Repete ancestral, preservando as cores dos controles; §3 |
 | 80 | Borda de Repete um pouco mais grossa e tudo que se aplica visualmente a Repete também em Sempre | Repete e Loop com borda 2 px, sombra e gradação comuns, inclusive em aninhamento misto; §3 |
+| 81 | Reduzir + para 1/6 da largura do bloco principal, à direita; miniatura na escolha do labirinto | Marcadores alinhados à direita e miniaturas SVG da geometria publicada, com cópia offline; §§3 e 6 |
+| 82 | Seta para baixo no campo numérico deve mover o cursor de inserção, sem diminuir o número | Foco na Programação e marcador depois do comando, preservando seu nível e valor; §3 |
 
 ## Escolhas de implementação desta entrega
 

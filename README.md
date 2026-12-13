@@ -18,8 +18,8 @@ O Baborace está sempre em tempo de execução e é projetado para que a crianç
 
 ## Labirintos, biblioteca, variáveis e objetos — ambiente experimental
 
-O branch atual, `codex/visual-repete-loop`, unifica a aparência de Repete e Loop e a delimitação dos
-blocos e dos pontos de inserção, mantendo a opção administrativa de cores, PWA, volume,
+O branch atual, `codex/miniaturas-insercao`, acrescenta miniaturas dos labirintos e
+ajusta os pontos de inserção e a navegação por teclado, mantendo cores, PWA, volume,
 biblioteca e comando **Multiplique**. O ambiente oferece seleção de labirintos e partidas,
 programas salvos no MySQL, variáveis, publicação e opiniões, objetos interativos e
 treino offline em PWA. O checkout é `/srv/baborace-biblioteca`, publicado na rota
@@ -31,6 +31,9 @@ e objetivo, ou um dos mapas anteriores. Escolha uma partida e um carrinho livre;
 **Treinar sozinho** está sempre disponível. Partidas públicas executam programas e
 física no servidor. Treinos usam o mesmo motor no navegador. Uma nova partida
 pública só pode ser criada quando as existentes daquele labirinto estão lotadas.
+
+Cada labirinto mostra uma miniatura das suas paredes e objetos, gerada com os dados
+do mapa publicado. As miniaturas já carregadas ficam disponíveis offline.
 
 Use **+ Variável** para criar um chip de debug. Nos comandos, escolha número ou
 variável; **Defina**, **Incremente** e **Multiplique** alteram valores. Multiplique
@@ -75,9 +78,11 @@ Repete e Sempre (chamado **Loop** no editor) têm borda de 2 px, contra 1 px dos
 demais comandos, a mesma sombra suave e tom 4% mais escuro por ancestral de
 qualquer um dos dois tipos. Há recuo nos níveis
 internos e sem linhas verticais de hierarquia. Todos os botões **+** usam a mesma
-cor. Os marcadores de inserção, incluindo **Inserir aqui**, têm um terço da largura
-do bloco do nível principal, independentemente do nível; o marcador atual continua
-destacado em verde.
+cor. Os marcadores de inserção, incluindo **Inserir aqui**, têm um sexto da largura
+do bloco do nível principal, independentemente do nível, e ficam à direita.
+O marcador atual continua destacado em verde. Dentro de um campo numérico, seta
+para baixo mantém o número e leva o marcador para depois daquele comando, no
+mesmo nível, com o foco na Programação.
 
 O [guia da biblioteca e do modelo de dados](docs/BIBLIOTECA.md) explica persistência,
 defaults, limites e retorno. A [especificação](docs/ESPECIFICACAO.md) e o

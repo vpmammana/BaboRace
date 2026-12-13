@@ -23,6 +23,11 @@ async function main(){
     const a=await browser.newContext({viewport:{width:1440,height:900}}),b=await browser.newContext({viewport:{width:1280,height:900}});
     const pa=await open(a),pb=await open(b),errors=[];
     for(const p of [pa,pb])p.on('pageerror',e=>errors.push(e.message));
+    await pa.waitForFunction(()=>document.querySelectorAll('.miniatura_labirinto svg').length===3);
+    const thumbnails=await pa.locator('.miniatura_labirinto svg').evaluateAll(xs=>xs.map(s=>({name:s.getAttribute('aria-label'),walls:s.querySelectorAll('.miniatura_parede').length,drawing:s.innerHTML})));
+    assert.ok(thumbnails.every(t=>t.name.startsWith('Miniatura de ')&&t.walls>0));assert.equal(new Set(thumbnails.map(t=>t.drawing)).size,3);
+    await pa.screenshot({path:'runtime/miniaturas-desktop.png',fullPage:true});
+    console.log('PASS: each published maze has a distinct accessible thumbnail built from its walls and objects.');
     // Reconstruct catalog 004 in the disposable database, with a real saved program, then upgrade.
     let legacy=await rpc(pb,'biblioteca','criar',{labirinto_id:3,operacao:randomUUID()});
     legacy=await rpc(pb,'biblioteca','salvar',{...legacy,operacao:randomUUID(),variaveis:[{chave:'n',nome:'n'}],blocos:[{id:1,tipo:'definir',destino:'n',valor:7}]});
@@ -39,6 +44,10 @@ async function main(){
     await pa.locator('#criar_variavel').click();await pa.getByLabel('Nome da variável',{exact:true}).fill('contador');await pa.getByRole('button',{name:'Criar',exact:true}).click();
     for(const type of ['definir','incrementar','multiplicar','Fx'])await pa.locator(`#comandos [data-tipo="${type}"]`).click();
     await pa.locator('#valor_1').fill('4');await pa.locator('#valor_2').fill('-1');await pa.getByLabel('Multiplicador',{exact:true}).fill('-0.5');
+    await pa.locator('#valor_1').press('ArrowDown');assert.equal(await pa.locator('#valor_1').inputValue(),'4');
+    assert.deepEqual(await pa.evaluate(()=>window.baborace.editor.cursor),{pai:0,indice:1});
+    assert.equal(await pa.evaluate(()=>document.activeElement.id),'programa');
+    assert.equal(await pa.locator('#comando_1 + li .inserir.atual').count(),1);
     const variable=await pa.evaluate(()=>window.baborace.repo.doc.variaveis[0].chave);
     await pa.locator('#origem_4').selectOption(variable);await settled(pa);
     const saved=await pa.evaluate(()=>structuredClone(window.baborace.repo.doc));
@@ -178,10 +187,12 @@ async function main(){
     assert.equal(await pa.evaluate(()=>window.baborace.repo.doc.labirinto_id),1);
     await pa.locator('#comandos [data-tipo="Fx"]').click();await pa.waitForTimeout(800);
     await pa.reload();await pa.waitForFunction(()=>window.baborace?.modo==='treino'&&window.baborace.repo.doc.blocos.length===1,{timeout:15000});
+    await pa.waitForFunction(()=>document.querySelectorAll('.miniatura_labirinto svg').length===3);
     await a.setOffline(false);await settled(pa);
     await pa.screenshot({path:'runtime/biblioteca-offline-desktop.png'});
     console.log('PASS: voluntary exit releases immediately; different maze starts empty; PWA reloads offline and resumes local draft saving.');
     const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const pm=await open(mobile);
+    await pm.waitForFunction(()=>document.querySelectorAll('.miniatura_labirinto svg').length===3);await pm.screenshot({path:'runtime/miniaturas-mobile.png',fullPage:true});
     await pm.locator('[data-labirinto="3"]').click();await pm.locator('#treinar').click();await pm.locator('#dialogo_acoes').getByRole('button',{name:'carrinho_amarelo',exact:true}).click();
     await pm.waitForFunction(()=>window.baborace.modo==='treino'&&!!window.baborace.visual.world);
     await pm.locator('#comandos [data-tipo="multiplicar"]').click();
@@ -191,6 +202,15 @@ async function main(){
     await pm.locator('#valor_1').fill('7');await pm.getByLabel('Multiplicador',{exact:true}).fill('3');await settled(pm);
     await pm.locator('#executar').click();await pm.waitForFunction(()=>!window.baborace.visual.world.actors.get(window.baborace.carro).program);
     assert.equal(await pm.locator('#chips output').innerText(),'21');
+    await pm.locator('#comandos [data-tipo="repeticao"]').tap();await pm.locator('#valor_3').fill('3');await pm.locator('#valor_3').press('ArrowDown');
+    assert.equal(await pm.locator('#valor_3').inputValue(),'3');assert.deepEqual(await pm.evaluate(()=>window.baborace.editor.cursor),{pai:0,indice:3});
+    await pm.locator('#comando_3').getByRole('button',{name:'Entrar no Repete',exact:true}).tap();await pm.locator('#comandos [data-tipo="delay"]').tap();
+    await pm.locator('#valor_4').fill('9');await pm.locator('#valor_4').press('ArrowDown');
+    assert.equal(await pm.locator('#valor_4').inputValue(),'9');assert.deepEqual(await pm.evaluate(()=>window.baborace.editor.cursor),{pai:3,indice:1});
+    assert.equal(await pm.evaluate(()=>document.activeElement.id),'programa');assert.equal(await pm.locator('#comando_4 + li .inserir.atual').count(),1);
+    await pm.locator('#comandos [data-tipo="freio"]').tap();await settled(pm);
+    assert.deepEqual(await pm.evaluate(()=>window.baborace.repo.doc.blocos[2].blocos.map(b=>b.tipo)),['delay','freio']);
+    console.log('PASS: ArrowDown preserves numeric values, moves insertion after the current block at its own level, and the next command is inserted there; cached thumbnails survive offline reload.');
     await pm.screenshot({path:'runtime/biblioteca-mobile.png'});
     const bounds=await pm.evaluate(()=>{const a=document.getElementById('comandos').getBoundingClientRect(),b=document.getElementById('variaveis').getBoundingClientRect(),c=document.querySelector('#comandos button').getBoundingClientRect();return {a:a.toJSON(),b:b.toJSON(),c:c.toJSON(),overflow:document.documentElement.scrollWidth>innerWidth};});
     assert.ok(bounds.c.top>=bounds.a.top&&bounds.c.bottom<=bounds.a.bottom);assert.ok(bounds.a.bottom<=bounds.b.top);assert.equal(bounds.overflow,false);

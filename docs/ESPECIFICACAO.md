@@ -45,9 +45,9 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
 
 ### Trabalho atual
 
-- Branch `codex/visual-repete-loop`, checkout de execução `/srv/baborace-biblioteca`;
-  desenvolvimento/verificação desta atualização em `/srv/baborace-lacos`.
-- Base `478a40f`, retorno `rollback/antes-visual-repete-loop-20261212`. A expansão anterior
+- Branch `codex/miniaturas-insercao`, checkout de execução `/srv/baborace-biblioteca`;
+  desenvolvimento/verificação desta atualização em `/srv/baborace-miniaturas`.
+- Base `bbea388`, retorno `rollback/antes-miniaturas-insercao-20261212`. A expansão anterior
   permanece no branch `codex/biblioteca-objetos`; seu retorno inicial é `d8319d9`.
 - Desenvolver e testar fora dos bind mounts da aplicação pública.
 - Não incluir credenciais, arquivos `.env`, tokens ou runtime nos commits.
@@ -83,6 +83,8 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
 - A/D selecionam comandos; S insere. Espaço alterna entre Comandos e Programação.
 - Setas navegam pelo ponto de inserção e pelos blocos; direita entra e esquerda sai.
 - Preservar edição de texto nos campos: esquerda/direita movem o cursor.
+- Em campo numérico, seta para baixo não diminui o número: transfere o foco à
+  Programação e posiciona **Inserir aqui** depois do comando, no mesmo nível.
 - Com o labirinto em foco, atalhos de programação são encaminhados ao editor e
   não deslocam o container por scroll nativo.
 - Corrigir faixa superior: comandos e seta não podem sobrepor a borda ou sumir.
@@ -108,8 +110,9 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
   foco, cursor ou execução. Manter contraste e a última opção no treino offline.
 - Sombra ao redor das instâncias de Repete e Sempre (Loop); remover as linhas verticais de
   hierarquia, mantendo o recuo. Botões **+** com a mesma cor em todos os níveis.
-  Todos os marcadores de inserção medem um terço da largura do bloco do nível
-  principal, sem encolher novamente a cada nível; **Inserir aqui** segue destacado.
+  Todos os marcadores de inserção medem um sexto da largura do bloco do nível
+  principal, sem encolher novamente a cada nível, e se alinham à direita.
+  **Inserir aqui** segue destacado.
 - Repete e Sempre (Loop) compartilham borda de 2 px (demais blocos: 1 px), sombra
   e gradação sutil de 4% por ancestral de qualquer um desses tipos. Aplicar ao
   fundo/título, preservando as cores dos campos e botões. A equivalência é visual.
@@ -192,6 +195,8 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
   mapa; a origem em arquivo texto não precisa ser eliminada.
 - Alterar mapa cria **novo labirinto**, preservando o anterior e sua biblioteca.
 - Ao entrar, mostrar labirintos e instâncias com jogadores reais em andamento.
+- Mostrar uma miniatura das paredes e objetos iniciais de cada mapa publicado,
+  sem simulação. Guardar as miniaturas carregadas para exibição offline.
 - Mostrar jogadores ativos, carrinhos livres e reservas de reconexão.
 - Escolher instância e depois um carrinho disponível nela.
 - Uma nova instância pública só pode ser criada se **todas** as instâncias públicas

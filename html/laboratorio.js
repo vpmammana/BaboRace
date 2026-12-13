@@ -2,10 +2,12 @@ import {ClienteRPC,localLer,localGravar} from './cliente_rpc.js';
 import {EditorPrograma,elemento} from './editor_programa.js';
 import {RepositorioPrograma} from './repositorio_programa.js';
 import {MundoVisual} from './mundo_visual.js';
+import {miniaturaLabirinto} from './miniatura_labirinto.js';
 if(document.readyState==='loading')await new Promise(resolve=>document.addEventListener('DOMContentLoaded',resolve,{once:true}));
 const $=id=>document.getElementById(id),rpc=new ClienteRPC();
 let selecionado=null,pacote=null,modo='lobby',carro=null,sala=null,executando=false,queda=null,retomando=false,recusouGrupo=false;
 let catalogo=[],listando=false,limiteBiblioteca=0,bibliotecaMaze=null,entradaInicial=true,instalacao=null,atividade=0;
+const miniaturas=new Map();
 // A new page gets its own identity; only reconnects of this page reuse the session.
 // A reservation can be reclaimed by the same anonymous visitor after a reload.
 const sessao=crypto.randomUUID();
@@ -58,13 +60,33 @@ function estado(){
     $('estado_partida').textContent=modo==='grupo'?'Em grupo · física no servidor':modo==='solo'?'Jogando sozinho · outros carrinhos congelados':modo==='treino'?'Treino individual · física neste navegador':'';
     $('voltar_grupo').hidden=modo!=='solo'||!rpc.aberto;
 }
+async function mostrarMiniatura(maze,container){
+    const id=Number(maze.id);
+    try{
+        if(!miniaturas.has(id)){
+            const pending=(async()=>{
+                let cached;
+                try{cached=await localLer('miniatura:'+id)||await localLer('labirinto:'+id);}catch{}
+                if(cached)return cached;
+                const mapa=await rpc.pedir('biblioteca','labirinto',{labirinto_id:id});
+                const preview={mapa:mapa.mapa,objetos:mapa.objetos};
+                try{await localGravar('miniatura:'+id,preview);}catch{}
+                return preview;
+            })();
+            miniaturas.set(id,pending);pending.catch(()=>miniaturas.delete(id));
+        }
+        const preview=await miniaturas.get(id);
+        if(container.isConnected)container.replaceChildren(miniaturaLabirinto(preview,maze.nome));
+    }catch{if(container.isConnected)container.textContent='Miniatura indisponível';}
+}
 async function atualizarCatalogo(){
     try{
         if(rpc.aberto){catalogo=await rpc.pedir('biblioteca','labirintos');await localGravar('catalogo',catalogo);}
         else catalogo=await localLer('catalogo')||[];
         $('labirintos').replaceChildren();
-        for(const maze of catalogo){const card=elemento('article',undefined,{class:'cartao'+(selecionado===Number(maze.id)?' selecionado':'')});card.append(elemento('h2',maze.nome));
-            const b=elemento('button','Ver partidas e treinos',{'data-labirinto':maze.id});b.onclick=()=>escolherLabirinto(Number(maze.id)).catch(e=>avisar(e.message));card.append(b);$('labirintos').append(card);}
+        for(const maze of catalogo){const card=elemento('article',undefined,{class:'cartao'+(selecionado===Number(maze.id)?' selecionado':'')});
+            const preview=elemento('div','Carregando miniatura…',{class:'miniatura_labirinto'});card.append(preview,elemento('h2',maze.nome));
+            const b=elemento('button','Ver partidas e treinos',{'data-labirinto':maze.id});b.onclick=()=>escolherLabirinto(Number(maze.id)).catch(e=>avisar(e.message));card.append(b);$('labirintos').append(card);mostrarMiniatura(maze,preview);}
         if(!catalogo.length)$('labirintos').append(elemento('p','Conecte-se à internet para carregar os labirintos na primeira visita.'));
         $('rede_lobby').textContent=rpc.aberto?'Conectado · escolha uma partida com vagas ou abra um treino.':'Sem conexão · treinos preparados anteriormente continuam disponíveis.';
         if(entradaInicial){

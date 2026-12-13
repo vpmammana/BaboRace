@@ -10,11 +10,15 @@ ao motor comum e ao catálogo SQL, mantendo o mesmo endereço e checkout de exec
 
 ## Uso
 
-1. Escolher labirinto, partida e carrinho livre, ou **Treinar sozinho**. Treinos
+1. Escolher labirinto pela miniatura das paredes e objetos, partida e carrinho
+   livre, ou **Treinar sozinho**. Miniaturas usam a geometria publicada, sem simular
+   partidas; a cópia local permanece disponível offline. Treinos
    não ocupam vagas públicas; partidas públicas sempre executam no servidor.
 2. Clicar nos comandos para inserir em **Inserir aqui**. A/D selecionam, S insere,
    Espaço alterna foco; setas navegam e entram/saem de blocos. Delete apaga o bloco
-   seguinte. Campos de texto/número conservam sua edição normal.
+   seguinte. Dentro de um campo numérico, seta para baixo mantém o valor e leva
+   **Inserir aqui** para depois do comando no mesmo nível, com foco na Programação.
+   Os outros atalhos de edição dos campos permanecem disponíveis.
 3. **+ Variável** cria uma declaração e um chip. O valor exibido é debug somente
    leitura; **Defina**, **Incremente** e **Multiplique** alteram o valor. Incremento
    negativo decrementa. Multiplique seleciona a variável de destino e um fator;
@@ -148,9 +152,9 @@ a cor dos campos, botões e outros tipos de comando.
 Com a cor da instância desativada, a gradação aparece somente no título.
 O recuo indica aninhamento sem
 linhas verticais à esquerda. Os botões **+** têm cor uniforme em todos os níveis;
-todos os marcadores medem um terço da largura do bloco principal, inclusive os
-internos. **Inserir aqui** conserva o destaque verde. Essas regras também valem
-quando a cor da instância está desativada.
+todos os marcadores medem um sexto da largura do bloco principal, inclusive os
+internos, e ficam alinhados à direita do seu nível. **Inserir aqui** conserva o
+destaque verde. Essas regras também valem quando a cor da instância está desativada.
 
 A migração 006 guarda a opção em `configuracoes_editor`, com revisão, data e
 administrador da alteração. Escrita exige login administrativo/CSRF e rejeita

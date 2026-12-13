@@ -6,6 +6,8 @@ Desenvolvimento em `/srv/baborace-miniaturas`, branch `codex/cards-blocos`.
 Base `358467c`, retorno `rollback/antes-cards-blocos-20261213`.
 Publicação pelo checkout `/srv/baborace-biblioteca`, fixado no commit testado;
 o branch permanece no desenvolvimento. Nenhuma alteração de DDL/API/servidor.
+Implementação `1ac12fc`, publicada em 13/12/2026 às 10h40 (America/Bahia).
+Branch e tag de retorno enviados ao GitHub.
 
 **Meu programa** é o título padrão de um rascunho; registros distintos podem ter
 esse mesmo título. Nenhum registro foi excluído ou renomeado. Os cards distinguem identificador,
@@ -50,6 +52,15 @@ com oito níveis de laços: `runtime/cards-biblioteca-integracao.png`,
 `runtime/cards-editor-desktop.png` e `runtime/cards-profundo.png`.
 As prévias externas usam documentos de exemplo no navegador, sem criar
 programas/partidas públicos; os testes que gravam dados usam somente o banco isolado.
+
+Validação pública aprovada: atualizador ativa PWA 11 e a biblioteca real abre;
+exemplos somente no navegador conferem abas, campo de valor/variável, + compacto,
+cards somente leitura e exclusão visual de rascunhos vazios em desktop/celular.
+Os dez assets conferidos são idênticos ao commit; IDs/horários dos seis containers
+conservados, sem reiniciar partidas. Evidências no checkout de execução:
+`runtime/cards-publicacao.log`, `runtime/cards-navegador-publico.log`,
+`runtime/cards-publico-desktop.png`, `runtime/cards-publico-mobile.png` e
+`runtime/cards-publico-editor.png`.
 
 Retorno: fixar `/srv/baborace-biblioteca` em `358467c` ou no tag acima e atualizar
 a PWA dos clientes. Formato dos programas persistidos e dados permanecem compatíveis.

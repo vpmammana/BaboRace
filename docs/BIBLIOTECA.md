@@ -141,8 +141,10 @@ inteiro a mesma cor do tipo na faixa de comandos. Blocos aninhados conservam sua
 própria cor. Campos e botões mantêm contraste; o destaque de execução e o ponto
 de inserção continuam visíveis. Com `false`, somente o título fica colorido.
 
-Repete é delimitado também por uma sombra suave. Cada Repete ancestral escurece
-seu tom em 4%, preservando a cor dos campos, botões e outros tipos de comando.
+Repete e Sempre (**Loop** no editor) compartilham borda de 2 px, enquanto os
+demais blocos usam 1 px, e a mesma sombra suave. Cada ancestral Repete ou Loop
+escurece seu tom em 4%, inclusive quando os dois tipos se alternam, preservando
+a cor dos campos, botões e outros tipos de comando.
 Com a cor da instância desativada, a gradação aparece somente no título.
 O recuo indica aninhamento sem
 linhas verticais à esquerda. Os botões **+** têm cor uniforme em todos os níveis;

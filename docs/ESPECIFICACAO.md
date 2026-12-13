@@ -45,9 +45,9 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
 
 ### Trabalho atual
 
-- Branch `codex/tons-repete`, checkout de execução `/srv/baborace-biblioteca`;
-  desenvolvimento/verificação desta atualização em `/srv/baborace-repete`.
-- Base `23300f0`, retorno `rollback/antes-tons-repete-20261212`. A expansão anterior
+- Branch `codex/visual-repete-loop`, checkout de execução `/srv/baborace-biblioteca`;
+  desenvolvimento/verificação desta atualização em `/srv/baborace-lacos`.
+- Base `478a40f`, retorno `rollback/antes-visual-repete-loop-20261212`. A expansão anterior
   permanece no branch `codex/biblioteca-objetos`; seu retorno inicial é `d8319d9`.
 - Desenvolver e testar fora dos bind mounts da aplicação pública.
 - Não incluir credenciais, arquivos `.env`, tokens ou runtime nos commits.
@@ -106,12 +106,13 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
   aninhados. `false` restaura a cor somente no título. Persistir no MySQL pela
   migração 006 e aplicar por WebSocket sem recarregar ou modificar o programa,
   foco, cursor ou execução. Manter contraste e a última opção no treino offline.
-- Sombra ao redor das instâncias de Repete; remover as linhas verticais de
+- Sombra ao redor das instâncias de Repete e Sempre (Loop); remover as linhas verticais de
   hierarquia, mantendo o recuo. Botões **+** com a mesma cor em todos os níveis.
   Todos os marcadores de inserção medem um terço da largura do bloco do nível
   principal, sem encolher novamente a cada nível; **Inserir aqui** segue destacado.
-- Repete interno tem tom sutilmente mais escuro que o externo: 4% por Repete
-  ancestral. Aplicar ao fundo/título, preservando as cores dos campos e botões.
+- Repete e Sempre (Loop) compartilham borda de 2 px (demais blocos: 1 px), sombra
+  e gradação sutil de 4% por ancestral de qualquer um desses tipos. Aplicar ao
+  fundo/título, preservando as cores dos campos e botões. A equivalência é visual.
 
 ## 4. Variáveis
 

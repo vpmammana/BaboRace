@@ -1,5 +1,24 @@
 # Handoff — biblioteca, labirintos e objetos do BaboRace, 12/12/2026
 
+## Atualização: Repete e Sempre com o mesmo tratamento visual
+
+Branch `codex/visual-repete-loop`, base `478a40f`, retorno
+`rollback/antes-visual-repete-loop-20261212`. Desenvolvimento em
+`/srv/baborace-lacos`; execução em `/srv/baborace-biblioteca` após publicação.
+
+Repete e Sempre (tipo/rotulo **Loop**) têm borda de 2 px, contra 1 px nos outros
+comandos, a mesma sombra e gradação de 4% por ancestral Repete ou Loop. A gradação
+considera também aninhamento misto. Padding compensado mantém o conteúdo no lugar.
+Botões **+**, largura dos marcadores, campos e funcionamento dos comandos preservados.
+Com o flag de cor desligado, a gradação continua somente no título. Cache PWA 8.
+
+Conferência visual no Chrome em 1440×1000, 390×844 e 320×568, nos dois modos de cor:
+bordas, sombra, igualdade de tons no mesmo nível, aninhamento misto, ausência das
+linhas e uniformidade dos marcadores aprovados. Evidências em
+`runtime/lacos-visual.log` e `runtime/lacos-*.png` no desenvolvimento.
+Somente assets web, sem migração/reinício. Retorno: `codex/tons-repete` no checkout
+de execução, preservando serviços/dados e atualizando o cache dos clientes.
+
 ## Atualização: tons sutis nos Repete aninhados
 
 Branch `codex/tons-repete`, base `23300f0`, retorno

@@ -13,5 +13,5 @@ dialog{width:min(780px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:
 #programa[data-cor-da-instancia-do-comando=true] .bloco{background:var(--cor-do-comando);color:#112145;border-color:#526783}
 #programa[data-cor-da-instancia-do-comando=true] .bloco :is(button,input,select):focus-visible{outline-color:#112145}
 #programa[data-cor-da-instancia-do-comando=true] .bloco.executando{outline-color:#9d174d;outline-offset:1px}
-/* Repetition is delimited by the block itself and a soft shadow; indentation preserves nesting. */
-#programa .bloco[data-tipo=repeticao]{box-shadow:0 3px 8px #07112766,0 0 2px #07112733}
+/* Repete and Loop share a thicker border and shadow; padding keeps their content in place. */
+#programa .bloco:is([data-tipo=repeticao],[data-tipo=loop]){border-width:2px;padding:5px;box-shadow:0 3px 8px #07112766,0 0 2px #07112733}

@@ -85,6 +85,7 @@ anteriores. A especificação vigente está em [ESPECIFICACAO.md](ESPECIFICACAO.
 | 77 | Sombra em Repete e remoção da linha vertical à esquerda dos blocos para limpar a delimitação | Sombra suave nas instâncias de Repete e recuo sem linhas de hierarquia; §3 |
 | 78 | Botões + da mesma cor e marcadores de inserção com um terço da largura do bloco principal, em qualquer nível | Cor uniforme, largura calculada pelo container principal e destaque do marcador atual; §3 |
 | 79 | Repete interno sutilmente mais escuro que o externo | Gradação de 4% por Repete ancestral, preservando as cores dos controles; §3 |
+| 80 | Borda de Repete um pouco mais grossa e tudo que se aplica visualmente a Repete também em Sempre | Repete e Loop com borda 2 px, sombra e gradação comuns, inclusive em aninhamento misto; §3 |
 
 ## Escolhas de implementação desta entrega
 

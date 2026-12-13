@@ -6,6 +6,8 @@ Branch de desenvolvimento `codex/selecao-labirinto`, em `/srv/baborace-miniatura
 Base `8313a51`, retorno `rollback/antes-selecao-labirinto-20261213`.
 Publicação pelo checkout `/srv/baborace-biblioteca`, fixado no commit testado;
 o branch permanece disponível no desenvolvimento para próximas alterações.
+Implementação `c60a9b0`, publicada em 13/12/2026 às 09h55 (America/Bahia).
+Branch e tag de retorno enviados ao GitHub.
 
 Diagnóstico reproduzido no site: escolher Aristeu alterava os detalhes, mas a
 borda permanecia em Oficina. A classe `selecionado` só era recalculada ao
@@ -30,6 +32,14 @@ de ordem, uso offline, rolagem em 390×844 e 320×568 (com movimento reduzido),
 entrada/execução em treino e grupo, reconexão solo e atualização da PWA preservando
 programas/preferências. Evidências no desenvolvimento:
 `runtime/selecao-integracao.log` e `runtime/selecao-mobile-*.png`.
+
+Conferência no site aprovada: atualizador ativa PWA 10, miniatura/botão/título
+selecionam corretamente, borda acompanha a escolha e a rolagem móvel exibe as
+ações. Reconexão mantém a seleção e não força rolagem. Assets idênticos ao commit;
+IDs e horários de início dos seis containers preservados. Nenhuma partida
+reiniciada ou programa público criado. Logs e imagem no checkout de execução:
+`runtime/selecao-publicacao.log`, `runtime/selecao-navegador-publico.log` e
+`runtime/selecao-publico-mobile.png`.
 
 Retorno: fixar o checkout de publicação em `8313a51` (ou no tag acima) e usar o
 atualizador da PWA nos clientes. Banco e serviços continuam os mesmos.

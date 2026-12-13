@@ -5,6 +5,8 @@
 Branch `codex/blocos-programacao-limpos`, base `30a86c6`, retorno
 `rollback/antes-blocos-limpos-20261212`. Desenvolvimento/verificação em
 `/srv/baborace-blocos`; publicação pelo checkout `/srv/baborace-biblioteca`.
+Implementação `aa6b96c`, publicada em 12/12/2026 às 23h14 (America/Bahia).
+Branch e tag de retorno enviados ao GitHub; desenvolvimento destacado nesse commit.
 
 Repete recebe sombra suave, inclusive quando aninhado. As linhas verticais de
 hierarquia foram removidas; o recuo continua indicando os níveis. Todos os **+**
@@ -23,6 +25,11 @@ de cor. Sombra de Repete, ausência das linhas, cor uniforme e largura de um ter
 em três níveis verificados; nenhum programa/partida/configuração público alterado
 na prévia. Evidências locais: `runtime/blocos-visual.log`,
 `runtime/blocos-desktop-*.png` e `runtime/blocos-mobile.png` no desenvolvimento.
+
+Validação pública passou: atualizador ativa PWA 6, estilos conferidos em três
+níveis na viewport móvel, assets CSS/versão idênticos ao commit. Os seis containers
+conservaram IDs e horários de início; nenhuma partida reiniciada. Logs no checkout
+de execução: `runtime/blocos-publicacao.log` e `runtime/blocos-navegador-publico.log`.
 
 ## Atualização: cor de toda a instância do comando
 

@@ -1,5 +1,46 @@
 # Handoff — biblioteca, labirintos e objetos do BaboRace, 13/12/2026
 
+## Atualização: renomear rascunhos e organizar a edição de labirintos
+
+Dev `/srv/baborace-miniaturas`, branch `codex/renomear-labirinto-admin`, base
+`f71d0b7`. Retorno `rollback/antes-renomear-labirinto-20261213`. Implementação
+`d5511b2`, publicada em 13/12/2026 às 18h20 (America/Bahia). Branch e tag enviados
+ao GitHub; execução `/srv/baborace-biblioteca` fixada na entrega. Main e original
+preservados; dev permanece no branch.
+
+O título do labirinto aberto tem **Renomear** ao lado, disponível em rascunhos.
+Abre o nome atual selecionado; Salvar nome/Enter persiste no mesmo ID,
+Cancelar/Escape descarta e devolve o foco. Em erro, o formulário permanece aberto
+com a tentativa; cancelar restaura o nome salvo. Atualiza apenas `labirintos.nome`,
+sem publicar, copiar ou alterar mapa/objetos/eventos. Sessão administrativa e
+CSRF permanecem obrigatórios. O bloqueio de linha serializa com a publicação;
+nome anterior divergente retorna 409, e publicados rejeitam a ação. Nome validado
+como texto UTF-8, até 100 caracteres, sem controles; acentos contam como caracteres.
+
+Estado Rascunho/Publicado e Publicar labirinto ficam junto do título. Catálogo
+fica em Escolher/Trocar labirinto; criar de arquivo e copiar têm formulários
+recolhidos, sem mapa selecionado implicitamente nem sufixos “cópia” acumulados.
+Campos de nome identificam qual ação executam. Eventos, catálogo de modelos e
+inatividade também ficam recolhidos, reabrindo em erro. Prévia preservada, sem
+repetir visualmente o nome do labirinto.
+
+PHP/JS lint e diff-check aprovados. Integração `administracao labirintos-admin
+chegada_admin` em banco/SMTP descartáveis aprovada; `labirintos-admin` novamente
+após ajustar Cancelar em erro. Verificados renomeação sem mudar ID/objetos/eventos,
+validação, 100 caracteres acentuados, escape HTML, conflito entre abas, CSRF,
+publicação imutável, novo nome no catálogo e layout/toque em 320/390/1440 px.
+Logs no dev: `runtime/renomear-admin-integracao.log`, `renomear-admin-final.log`;
+imagens `runtime/renomear-admin-{desktop,320,390}.png`.
+
+Deploy apenas pelo checkout: HTML/PHP são bind mounts. Sem migração, reconstrução
+de imagens, reinício ou mudança no cache PWA 16. CSS/JS públicos conferidos com
+no-store e iguais ao commit; hashes dos PHP no container iguais. Quatro endpoints
+administrativos seguem protegidos. Os seis serviços mantiveram IDs/imagens/início
+e estão saudáveis. Consulta somente leitura confirmou que o rascunho 4 do usuário,
+seu nome, objetos e eventos permaneceram intactos. Logs na execução:
+`runtime/renomear-admin-publicacao.log`; baseline `renomear-admin-servicos.json`.
+Recarregar a administração basta. Retorno pelo tag não exige restaurar banco.
+
 ## Atualização: abas na administração
 
 Dev `/srv/baborace-miniaturas`, branch `codex/abas-administracao`, base `9c5866b`.

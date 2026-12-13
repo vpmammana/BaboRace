@@ -7,6 +7,8 @@ Base `637802d`, retorno `rollback/antes-confirmacao-exclusao-20261213`.
 Publicação pelo checkout `/srv/baborace-biblioteca`, fixado no commit testado;
 o branch continua no desenvolvimento. Apenas frontend/documentação/testes;
 sem alteração no DDL/API/servidor ou no fluxo de versionamento.
+Implementação `99ca76f`, publicada em 13/12/2026 às 10h55 (America/Bahia).
+Branch e tag de retorno enviados ao GitHub.
 
 **×** em comandos/variáveis e **Delete** agora perguntam **Quer mesmo apagar?**.
 Cancelar recebe o foco inicial; Enter nesse botão ou Escape cancela. O aviso
@@ -50,7 +52,16 @@ edição nova com revisão atual. Sem desfazer estado da corrida ou publicaçõe
 
 Retorno: fixar o checkout de execução em `637802d` ou no tag acima e atualizar a
 PWA dos clientes. Formato e dados permanecem compatíveis; serviços não precisam
-ser reiniciados. Publicação e conferência externa pendentes nesta revisão do handoff.
+ser reiniciados.
+
+Validação externa aprovada: cinco assets idênticos ao commit, atualizador ativa
+PWA 12 e modal real testado em 390/1440 px com documento somente no navegador,
+sem criar programa ou partida público. Cancelar preserva a árvore; Apagar remove
+o laço completo. IDs/horários dos seis containers conservados, sem reiniciar jogos.
+Evidências no checkout de execução: `runtime/exclusao-publicacao.log`,
+`runtime/exclusao-navegador-publico.log`, `runtime/exclusao-publico-mobile.png` e
+`runtime/exclusao-publico-desktop.png`. O original conserva seus arquivos locais
+anteriores; main não recebeu alterações.
 
 ## Atualização: cards da biblioteca e blocos com abas
 

@@ -5,8 +5,10 @@
 Branch `codex/visual-repete-loop`, base `478a40f`, retorno
 `rollback/antes-visual-repete-loop-20261212`. Desenvolvimento em
 `/srv/baborace-lacos`; execução em `/srv/baborace-biblioteca` após publicação.
+Implementação `b738e01`, publicada em 12/12/2026 às 23h34 (America/Bahia).
+Branch e tag de retorno enviados ao GitHub; desenvolvimento destacado nesse commit.
 
-Repete e Sempre (tipo/rotulo **Loop**) têm borda de 2 px, contra 1 px nos outros
+Repete e Sempre (tipo `loop`, rótulo **Loop**) têm borda de 2 px, contra 1 px nos outros
 comandos, a mesma sombra e gradação de 4% por ancestral Repete ou Loop. A gradação
 considera também aninhamento misto. Padding compensado mantém o conteúdo no lugar.
 Botões **+**, largura dos marcadores, campos e funcionamento dos comandos preservados.
@@ -18,6 +20,11 @@ linhas e uniformidade dos marcadores aprovados. Evidências em
 `runtime/lacos-visual.log` e `runtime/lacos-*.png` no desenvolvimento.
 Somente assets web, sem migração/reinício. Retorno: `codex/tons-repete` no checkout
 de execução, preservando serviços/dados e atualizando o cache dos clientes.
+
+Validação pública aprovada com PWA 8, três tamanhos de tela e ambos os modos de
+cor. Assets idênticos ao commit; IDs/horários dos seis serviços preservados.
+Logs no checkout de execução: `runtime/lacos-publicacao.log` e
+`runtime/lacos-navegador-publico.log`. Nenhuma partida reiniciada.
 
 ## Atualização: tons sutis nos Repete aninhados
 

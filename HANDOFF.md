@@ -1,5 +1,63 @@
 # Handoff — biblioteca, labirintos e objetos do BaboRace, 13/12/2026
 
+## Atualização: Se, Saia do laço e Pare o programa
+
+Desenvolvimento em `/srv/baborace-miniaturas`, branch `codex/controle-fluxo`.
+Base `97d6bae`, retorno `rollback/antes-controle-fluxo-20261213`. Execução em
+`/srv/baborace-biblioteca`, fixada no commit publicado. Original e main preservados.
+Implementação testada; publicação ainda pendente nesta revisão do handoff.
+
+**Se … = … então** recebe literal ou variável em cada lado e tem + interno para
+comandos, condições e laços. Igualdade numérica exata avaliada na entrada;
+verdadeiro executa uma vez, falso pula. Nova passagem de laço reavalia. Não há
+Senão nesta etapa. AST: `{id,tipo:'se',esquerda,direita,blocos}`; operandos usam
+número ou `{variavel:chave}`. Aparência com aba, borda/sombra, largura pelo conteúdo
+e quebra de campos na tela móvel; mesma representação na biblioteca. Variáveis
+usadas em qualquer lado da condição ficam protegidas contra exclusão.
+
+**Saia do laço** (`sair_laco`, sem argumentos) sai do ancestral Repete/Loop (Sempre)
+mais próximo, descartando também Se internos, e continua depois dele. Laços
+externos continuam; se não resta instrução no programa, encerra. Editor impede
+inserção fora de laços e validador do servidor também rejeita o caso.
+**Pare o programa** (`parar`, sem argumentos) limpa a pilha e encerra toda a
+execução daquele jogador no mesmo ciclo; não executa instruções posteriores nem
+para outros carrinhos. Preserva movimento físico/inércia; Freio trata a frenagem.
+O interpretador comum mantém orçamento limitado por chamada, inclusive laços
+com condições vazias/sempre falsas, para não bloquear UI ou física.
+
+`programa-core.js` compartilha tipos de blocos/laços e parâmetros com editor,
+prévia e repositório SQL. Migração **007_controle_fluxo.sql** acrescenta os três
+tipos e os parâmetros de Se; amplia o CHECK dos operandos para literais em
+esquerda/direita e mantém destinos exclusivamente variáveis, FKs e cascata.
+DDL 001–006 não alterado. Cache PWA **baborace-lab-13**.
+
+31 testes unitários aprovados: `node --test testes/controle-fluxo-unit.cjs
+testes/biblioteca-unit.cjs testes/physics-unit.cjs testes/partidas-unit.cjs`.
+Integração aprovada: `testes/administracao.sh controle_fluxo biblioteca
+blocos_biblioteca confirmacao_exclusao cores_comandos pwa`, banco/SMTP descartáveis.
+Cobertura: aninhamento misto, continuidade após break, programa sem continuação,
+stop no mesmo tick e isolado por jogador, validação/limites, atualização 006→007,
+DDL do zero/reexecução, programa antigo intacto, operandos SQL e referências,
+gravação/publicação/prévia, cascata de Se, comparação local/servidor, mobile 320 px,
+offline, exclusão confirmada, cores administrativas e atualização de PWA.
+Logs no dev: `runtime/fluxo-unit.log`, `runtime/fluxo-integracao.log`;
+imagens `runtime/fluxo-editor-desktop.png`, `runtime/fluxo-biblioteca.png`,
+`runtime/fluxo-mobile.png`.
+
+Publicação exige reconstruir **web** (migrações na imagem) e **websocket**
+(interpretador/repositório na imagem). Conferir partidas e reservas imediatamente
+antes de reiniciar; preparar backup e imagens de retorno. Aplicar a imagem web
+nova com os assets ainda antigos migra o banco; depois atualizar WebSocket e,
+com ambos saudáveis, fixar o checkout no novo commit para expor os comandos.
+Não reiniciar o original nem o banco. Atualizar a PWA dos clientes depois.
+
+Retorno: código e imagens do tag anterior preservam o banco/migração 007, mas
+o interpretador antigo não entende os novos tipos. Programas já gravados com
+Se/Saia do laço/Pare exigem código novo para abrir/executar. Não apagar esses
+programas nem restaurar backup sobre edições posteriores como retorno normal.
+Reorganização de versões da biblioteca e lista de undo continuam em discussão;
+não foram implementadas por esta entrega.
+
 ## Atualização: confirmação de exclusão e diagnóstico do versionamento
 
 Desenvolvimento em `/srv/baborace-miniaturas`, branch `codex/confirmacao-exclusao`.

@@ -7,7 +7,7 @@
 .linha_bloco>button{min-height:28px;padding:3px 7px;font-size:.85rem;flex-shrink:0}
 .linha_bloco select{max-width:100%;min-width:0;width:auto;font-size:inherit}
 .corpo_bloco>.sequencia_programa{width:100%;padding-left:8px;margin-top:6px}
-.bloco:is([data-tipo=repeticao],[data-tipo=loop]){--espessura:2px;filter:drop-shadow(0 3px 3px #07112755)}
+.bloco:is([data-tipo=repeticao],[data-tipo=loop],[data-tipo=se]){--espessura:2px;filter:drop-shadow(0 3px 3px #07112755)}
 .programa_visual[data-cor-da-instancia-do-comando=true] .bloco{--fundo-bloco:var(--cor-do-comando);--texto-bloco:#112145;--borda-bloco:#526783}
 .programa_visual[data-cor-da-instancia-do-comando=true] .bloco :is(button,input,select):focus-visible{outline-color:#112145}
 .bloco.executando>.corpo_bloco{outline:3px solid #ff7979;outline-offset:1px}

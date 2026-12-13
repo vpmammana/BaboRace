@@ -42,6 +42,17 @@ ao motor comum e ao catálogo SQL, mantendo o mesmo endereço e checkout de exec
 4. Enter inicia/interrompe. Cada início zera as variáveis e captura o programa:
    edição durante execução só vale na próxima execução. Ler antes de atribuir dá
    zero. `repete` avalia o contador na entrada; `loop` repete até interrupção.
+   **Se … = … então** compara números ou variáveis e executa seu bloco uma vez
+   quando a igualdade é verdadeira. Os valores são lidos ao entrar; dentro de
+   laços a condição é avaliada em cada passagem. Use o **+** interno para inserir
+   qualquer comando válido nesse contexto, inclusive outros Se e laços.
+   **Saia do laço** sai do Repete/Loop (Sempre) mais próximo, atravessando os Se
+   internos, e continua depois desse laço. Laços externos ainda podem repetir;
+   se não resta instrução no programa, ele termina. Fora de laços, o editor e o
+   servidor recusam o comando. **Pare o programa** encerra toda a execução daquele
+   carrinho no mesmo ciclo em que é alcançado, ignorando os comandos posteriores.
+   Outros jogadores continuam; a inércia do carrinho permanece e Freio controla
+   a frenagem. O Se usa comparação numérica exata, inclusive com decimais.
 5. O rascunho salva automaticamente, com atraso de 650 ms após edição. O status
    distingue edição local de confirmação no servidor. **Gravar e publicar** cria
    uma versão pública imutável. Carregá-la cria um rascunho próprio antes da edição;
@@ -78,8 +89,11 @@ nova, sem retroceder revisões do servidor nem alterar publicações consolidada
 ## Banco relacional e estado em memória
 
 O banco continua sendo `baboracex`, no volume experimental
-`baborace-fisica_database`. O seed e as migrações 001–005 instalam do zero. A 004
-cria a biblioteca; a 005 acrescenta o comando de multiplicação e seus parâmetros.
+`baborace-fisica_database`. O seed e as migrações 001–007 instalam do zero. A 004
+cria a biblioteca; a 005 acrescenta o comando de multiplicação e seus parâmetros;
+a 006 acrescenta a configuração visual e a 007 registra Se, Saia do laço e Pare
+o programa. A 007 permite operandos literais ou referências em `esquerda` e
+`direita` de Se, mantendo as FKs e a obrigatoriedade de variável nos destinos.
 Migrações anteriores não foram alteradas. `schema_migrations` registra checksums.
 
 | Entidade | Tabelas e responsabilidade |
@@ -267,6 +281,14 @@ nenhum programa ou opinião foi publicado. O original manteve os mesmos containe
 e conteúdo da página inicial durante a atualização.
 
 ## Retorno
+
+Para a entrega de controle de fluxo, a base é
+`rollback/antes-controle-fluxo-20261213` (`97d6bae`). O retorno de código preserva
+os dados e a migração 007, porém o interpretador anterior não entende Se, Saia do
+laço ou Pare o programa: programas que já os usem exigem a versão nova para
+abrir/executar. Não remover seus registros nem restaurar um backup sobre edições
+posteriores para contornar essa incompatibilidade. Atualizar a PWA acompanha a
+troca de código; reiniciar o WebSocket encerra partidas voláteis.
 
 O ponto anterior é `rollback/antes-biblioteca-objetos-20261212`, commit `d8319d9`.
 O checkout `/srv/baborace-fisica` e seu `.env` permanecem disponíveis. Para devolver

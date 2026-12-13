@@ -18,8 +18,9 @@ O Baborace está sempre em tempo de execução e é projetado para que a crianç
 
 ## Labirintos, biblioteca, variáveis e objetos — ambiente experimental
 
-O branch atual, `codex/confirmacao-exclusao`, pede confirmação antes de apagar comandos
-ou variáveis. Mantém a biblioteca em cards com prévias e os comandos como blocos
+O branch atual, `codex/controle-fluxo`, acrescenta **Se**, **Saia do laço** e
+**Pare o programa**. Mantém a confirmação de exclusão, biblioteca em cards com
+prévias e os comandos como blocos
 com aba e campo único para número/variável, além de miniaturas, cores, PWA, volume,
 biblioteca e comando **Multiplique**. O ambiente oferece seleção de labirintos e partidas,
 programas salvos no MySQL, variáveis, publicação e opiniões, objetos interativos e
@@ -48,6 +49,17 @@ e decimais. Enter zera as variáveis e inicia o programa. O chip não é editáv
 O rascunho é salvo automaticamente; **Gravar e publicar** disponibiliza uma versão
 imutável na biblioteca. Editar uma publicação cria outro rascunho. As opiniões são
 **Funciona**, **Não funciona** e **Funciona em parte**, uma por identidade e versão.
+
+**Se … = … então** aceita número ou variável em cada lado. Use seu **+** interno
+para inserir comandos, outros Se ou laços. A comparação numérica é avaliada ao
+entrar no bloco; ele executa uma vez se os valores forem iguais. **Saia do laço**
+equivale a `break`: sai do Repete ou Loop (Sempre) mais próximo, mesmo dentro de
+um Se, e continua depois desse laço. Laços externos continuam normalmente;
+sem instruções restantes no programa, a execução termina. Fora de laços, sua
+inserção é bloqueada. **Pare o programa** encerra todas as instruções daquele
+carrinho assim que o comando é executado; outros jogadores continuam. O movimento
+segue a física, e **Freio** controla a frenagem. Os três comandos funcionam no
+treino offline, na partida compartilhada e nos programas guardados na biblioteca.
 
 **Meu programa** é o título inicial de um rascunho, editável em **Nome do programa**.
 Rascunhos diferentes podem ter o mesmo título. A biblioteca distingue cada registro
@@ -362,6 +374,9 @@ A migração 005 acrescenta `multiplicar` e seus parâmetros `destino`/`valor` a
 catálogo, sem alterar programas existentes nem as migrações anteriores.
 A migração 006 cria `configuracoes_editor`, com `cor_da_instancia_do_comando`
 ativado por padrão, revisão e vínculo ao administrador que salvou a opção.
+A migração 007 acrescenta `se`, `sair_laco` e `parar`, os operandos normalizados
+`esquerda`/`direita` da condição e o CHECK que permite literais nesses dois lados.
+Destinos continuam exigindo referências de variável. Programas anteriores são preservados.
 `schema_migrations` registra a versão e o SHA-256 de cada arquivo aplicado. Não
 altere migrações já aplicadas: acrescente um novo arquivo numerado. O DDL é
 reexecutável e não apaga configurações nem dados dos jogadores.

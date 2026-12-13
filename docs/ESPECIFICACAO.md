@@ -45,11 +45,11 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
 
 ### Trabalho atual
 
-- Branch `codex/confirmacao-exclusao`, checkout de execução `/srv/baborace-biblioteca`;
+- Branch `codex/controle-fluxo`, checkout de execução `/srv/baborace-biblioteca`;
   desenvolvimento/verificação desta atualização em `/srv/baborace-miniaturas`.
 - O branch fica no desenvolvimento; publicação fixa o checkout de execução no
   commit testado, permitindo novas edições no dev sem alterar o site.
-- Base `637802d`, retorno `rollback/antes-confirmacao-exclusao-20261213`. A expansão anterior
+- Base `97d6bae`, retorno `rollback/antes-controle-fluxo-20261213`. A expansão anterior
   permanece no branch `codex/biblioteca-objetos`; seu retorno inicial é `d8319d9`.
 - Desenvolver e testar fora dos bind mounts da aplicação pública.
 - Não incluir credenciais, arquivos `.env`, tokens ou runtime nos commits.
@@ -103,7 +103,29 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
   `repete`. Loop vazio precisa ceder tempo e permitir interrupção.
 - Não expandir loop infinito em memória. Comandos depois de loop infinito não
   são alcançados na execução normal.
-- `se` aparece historicamente, mas ainda não tem semântica executável definida.
+- **Se … = … então** é bloco composto com **+** interno, aceitando comandos e
+  blocos aninhados. Os dois operandos aceitam literal ou variável declarada, com
+  os mesmos campos editáveis usados no restante do editor. Comparação numérica
+  exata, avaliada ao entrar no bloco; verdadeiro executa uma vez, falso pula o
+  conteúdo. Um laço reavalia a condição em cada passagem. Nesta etapa, igualdade
+  sem Senão; outros operadores não foram pedidos.
+- **Saia do laço** (`sair_laco`, sem argumentos) equivale a break de Repete/Loop
+  (Sempre). Sai do ancestral de laço mais próximo, inclusive de dentro de Se,
+  e continua depois do laço. Em aninhamento, o externo continua. Quando não há
+  mais instruções no programa, termina. Editor e servidor rejeitam fora de laços.
+- **Pare o programa** (`parar`, sem argumentos) encerra toda a execução do próprio
+  carrinho no ciclo em que é alcançado, descartando laços, condições e comandos
+  posteriores. Não interrompe jogadores remotos. Mantém a física/inércia: Freio
+  é o comando de frenagem. O nome evita confundir com Sair da partida.
+- Os três comandos usam o mesmo interpretador no navegador e no servidor,
+  persistência normalizada e prévia somente leitura na biblioteca. O Se mantém
+  a aparência de bloco com aba, padding e largura limitada ao container; botão
+  de exclusão remove filhos após confirmação. Variáveis usadas em qualquer
+  operando da condição ficam protegidas contra exclusão. Laços vazios ou com
+  condições sempre falsas cedem tempo para não bloquear a física ou a interface.
+- Migração 007 acrescenta tipos/parâmetros e amplia o CHECK de argumentos para
+  literais nos lados esquerdo/direito, conservando destino exclusivamente variável,
+  FKs e dados anteriores. Atualização de instalação 006 e instalação vazia testadas.
 
 ### Implementado / preservado nesta expansão
 

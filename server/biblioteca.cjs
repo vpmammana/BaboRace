@@ -3,7 +3,7 @@ const {createHash}=require('node:crypto');
 const {existsSync}=require('node:fs');
 const {join}=require('node:path');
 const shared=existsSync(join(__dirname,'programa-core.js'))?'./programa-core.js':'../html/programa-core.js';
-const {validaPrograma}=require(shared);
+const {validaPrograma,BLOCOS,PARAMETROS}=require(shared);
 const fail=(message,code='invalido')=>{const e=new Error(message);e.code=code;throw e;};
 function positive(value) {const n=Number(value);if(!Number.isSafeInteger(n)||n<1)fail('Identificador inválido.');return n;}
 function operation(value) {if(typeof value!=='string'||!/^[a-f0-9-]{36}$/.test(value))fail('Identificador de operação inválido.');return value;}
@@ -70,11 +70,11 @@ class Biblioteca {
     const [variables]=await db.execute('SELECT chave,nome FROM variaveis_programa WHERE versao_id=? ORDER BY chave',[v.id]);
     const [commands]=await db.execute('SELECT chave,pai_chave,ordem,tipo_codigo FROM comandos_programa WHERE versao_id=? AND chave<>0 ORDER BY ordem,chave',[v.id]);
     const [args]=await db.execute('SELECT comando_chave,parametro,literal,variavel_chave FROM argumentos_comando WHERE versao_id=?',[v.id]);
-    const byId=new Map(commands.map(c=>[Number(c.chave),{id:Number(c.chave),tipo:c.tipo_codigo,...(['loop','repeticao'].includes(c.tipo_codigo)?{blocos:[]}:{} )}]));
+    const byId=new Map(commands.map(c=>[Number(c.chave),{id:Number(c.chave),tipo:c.tipo_codigo,...(BLOCOS.includes(c.tipo_codigo)?{blocos:[]}:{} )}]));
     for(const a of args) {
       const n=byId.get(Number(a.comando_chave));
       if(a.parametro==='destino')n.destino=a.variavel_chave;
-      else n.valor=a.variavel_chave===null?Number(a.literal):{variavel:a.variavel_chave};
+      else n[a.parametro]=a.variavel_chave===null?Number(a.literal):{variavel:a.variavel_chave};
     }
     const blocks=[];
     for(const c of commands) (Number(c.pai_chave)===0?blocks:byId.get(Number(c.pai_chave)).blocos).push(byId.get(Number(c.chave)));
@@ -94,8 +94,11 @@ class Biblioteca {
       for(let i=0;i<nodes.length;i++) {
         const n=nodes[i];
         await db.execute('INSERT INTO comandos_programa (versao_id,chave,pai_chave,ordem,tipo_codigo) VALUES (?,?,?,?,?)',[id,n.id,parent,i,n.tipo]);
-        if(n.tipo!=='loop')await db.execute('INSERT INTO argumentos_comando (versao_id,comando_chave,tipo_codigo,parametro,literal,variavel_chave) VALUES (?,?,?,\'valor\',?,?)',
-          [id,n.id,n.tipo,typeof n.valor==='number'?n.valor:null,typeof n.valor==='object'?n.valor.variavel:null]);
+        for(const parametro of PARAMETROS[n.tipo]){
+          const valor=n[parametro];
+          await db.execute('INSERT INTO argumentos_comando (versao_id,comando_chave,tipo_codigo,parametro,literal,variavel_chave) VALUES (?,?,?,?,?,?)',
+            [id,n.id,n.tipo,parametro,typeof valor==='number'?valor:null,typeof valor==='object'?valor.variavel:null]);
+        }
         if(n.destino)await db.execute("INSERT INTO argumentos_comando (versao_id,comando_chave,tipo_codigo,parametro,variavel_chave) VALUES (?,?,?,'destino',?)",[id,n.id,n.tipo,n.destino]);
         if(n.blocos)await visit(n.blocos,n.id);
       }

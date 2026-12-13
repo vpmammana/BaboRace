@@ -98,6 +98,9 @@ anteriores. A especificação vigente está em [ESPECIFICACAO.md](ESPECIFICACAO.
 | 90 | Perguntar "quer mesmo apagar" ao clicar em ×; depois discutir lista de undo | Modal para comandos/variáveis e Delete, cancelamento padrão e aviso de subárvore; undo somente em discussão; §3 |
 | 91 | Programa consolidado não deve ser alterado; carregar e alterar deve gerar nova versão; usuário contesta equivalência com o código atual | Registrar a diferença: o modal também contém rascunhos mutáveis, cópia só na carga de publicação e consolidação explícita; reorganização/versionamento em discussão; §5 |
 | 92 | No Gigante, carregar o único programa, alterar e voltar mostra somente o alterado | Reproduzido em banco isolado: Abrir rascunho mantém ID e autosave substitui conteúdo; produção sem publicações do Gigante na consulta; não atribuir registro a navegador sem sua identidade; §5 |
+| 93 | Criar break de Repete/Sempre que continue depois do laço; sem continuação o programa termina | Saia do laço, ancestral de laço mais próximo, atravessando Se internos e preservando laços externos; sem argumentos; §3 |
+| 94 | Criar kill ou nome canônico para interromper imediatamente | Pare o programa encerra todas as instruções do próprio carrinho no ciclo em que é executado, preservando jogadores remotos e física; Freio controla a frenagem; §3 |
+| 95 | Se variável = número ou outra variável, então, abrindo bloco que aceita comandos | Se com igualdade, campos de número/variável nos dois lados, + interno, aninhamento, biblioteca e DDL 007; sem Senão nesta etapa; §3 |
 
 ## Escolhas de implementação desta entrega
 

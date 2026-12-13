@@ -2,6 +2,7 @@ import {cores,elemento,criarBloco} from './programa_visual.js';
 import {campoValor,fecharOpcoes} from './campo_valor.js';
 export {cores,elemento} from './programa_visual.js';
 const $=id=>document.getElementById(id);
+const {BLOCOS,LACOS,PARAMETROS}=window.BaboPrograma;
 export class EditorPrograma {
     constructor({mudou,executar,perguntar,avisar}) {
         this.mudou=mudou;this.executar=executar;this.perguntar=perguntar;this.avisar=avisar;
@@ -43,9 +44,15 @@ export class EditorPrograma {
         if(!this.doc||$('painel_programa').inert)return;
         if(this.todos().length>=256){this.avisar('Use no máximo 256 comandos.');return;}
         if(['definir','incrementar','multiplicar'].includes(tipo)&&!this.doc.variaveis.length){this.avisar('Crie uma variável antes de inserir este comando.');return;}
+        if(tipo==='sair_laco'){
+            let pai=this.cursor.pai;
+            while(pai&&!LACOS.includes(this.todos().find(n=>n.id===pai)?.tipo))pai=this.localiza(pai)?.pai;
+            if(!pai){this.avisar('Insira Saia do laço dentro de Repete ou Loop (Sempre), inclusive dentro de um Se nesse laço.');return;}
+        }
         const n={id:Math.max(0,...this.todos().map(x=>x.id))+1,tipo};
-        if(tipo!=='loop')n.valor=['repeticao','delay','incrementar'].includes(tipo)?1:tipo==='definir'?0:tipo==='multiplicar'?2:10;
-        if(['repeticao','loop'].includes(tipo))n.blocos=[];
+        if(PARAMETROS[tipo].includes('valor'))n.valor=['repeticao','delay','incrementar'].includes(tipo)?1:tipo==='definir'?0:tipo==='multiplicar'?2:10;
+        if(tipo==='se'){n.esquerda=this.doc.variaveis.length?{variavel:this.doc.variaveis[0].chave}:0;n.direita=0;}
+        if(BLOCOS.includes(tipo))n.blocos=[];
         if(['definir','incrementar','multiplicar'].includes(tipo))n.destino=this.doc.variaveis[0].chave;
         const list=this.lista();if(!list){this.cursor={pai:0,indice:0};return this.inserir(tipo);}
         list.splice(this.cursor.indice,0,n);this.cursor.indice++;this.mudou();this.renderizar();
@@ -71,7 +78,7 @@ export class EditorPrograma {
     }
     async apagarVariavel(chave){
         const doc=this.doc,v=doc?.variaveis.find(x=>x.chave===chave);if(!v)return;
-        const emUso=()=>this.todos().some(n=>n.destino===chave||n.valor?.variavel===chave);
+        const emUso=()=>this.todos().some(n=>n.destino===chave||PARAMETROS[n.tipo].some(p=>n[p]?.variavel===chave));
         const avisarUso=()=>this.avisar('Esta variável está em uso. Apague ou altere os comandos que a utilizam.');
         if(emUso()){avisarUso();return;}
         if(!await this.confirmarExclusao(doc,`A variável “${v.nome}” será apagada.`,()=>doc.variaveis.includes(v)))return;
@@ -107,7 +114,12 @@ export class EditorPrograma {
                 const n=list[i],{bloco:li,corpo,linha:line,nivelFilhos}=criarBloco(n,repeticoes,'comando_'+n.id);
                 if(n.destino)line.append(this.dropdownVariavel(n.destino,'Variável de destino',value=>{n.destino=value;this.mudou();}));
                 if(n.tipo==='multiplicar')line.append(elemento('span','por'));
-                if(n.tipo!=='loop')line.append(campoValor({id:'valor_'+n.id,label:n.tipo==='multiplicar'?'Multiplicador':`Valor de ${window.BaboPrograma.TIPOS[n.tipo]}`,valor:n.valor,variaveis:this.doc.variaveis,mudar:value=>{n.valor=value;this.mudou();}}));
+                for(const parametro of PARAMETROS[n.tipo]){
+                    if(parametro==='direita')line.append(elemento('span','='));
+                    const label=n.tipo==='se'?(parametro==='esquerda'?'Lado esquerdo da condição':'Lado direito da condição'):n.tipo==='multiplicar'?'Multiplicador':`Valor de ${window.BaboPrograma.TIPOS[n.tipo]}`;
+                    line.append(campoValor({id:parametro+'_'+n.id,label,valor:n[parametro],variaveis:this.doc.variaveis,mudar:value=>{n[parametro]=value;this.mudou();}}));
+                }
+                if(n.tipo==='se')line.append(elemento('span','então'));
                 if(n.tipo==='repeticao')line.append(elemento('span','vezes'));
                 const del=elemento('button','×',{'aria-label':`Apagar ${window.BaboPrograma.TIPOS[n.tipo]}`});del.onclick=()=>this.apagar(n.id);line.append(del);
                 if(n.blocos)corpo.append(visit(n.blocos,n.id,nivelFilhos));ol.append(li);

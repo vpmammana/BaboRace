@@ -1,4 +1,4 @@
-export const cores={Fx:'#f99a9a',Fy:'#f99a9a',va_para_x:'#9addb0',va_para_y:'#9addb0',freio:'#8ccce4',delay:'#e8edf5',repeticao:'#f0d572',loop:'#f0d572',definir:'#d3b4ee',incrementar:'#d3b4ee',multiplicar:'#d3b4ee'};
+export const cores={Fx:'#f99a9a',Fy:'#f99a9a',va_para_x:'#9addb0',va_para_y:'#9addb0',freio:'#8ccce4',delay:'#e8edf5',repeticao:'#f0d572',loop:'#f0d572',definir:'#d3b4ee',incrementar:'#d3b4ee',multiplicar:'#d3b4ee',se:'#ffbd82',sair_laco:'#f0d572',parar:'#f99a9a'};
 export function elemento(tag,text,attrs={}){
     const e=document.createElement(tag);if(text!==undefined)e.textContent=text;
     for(const [key,value] of Object.entries(attrs))e.setAttribute(key,value);return e;
@@ -25,7 +25,12 @@ export function mostrarPrograma(doc,container){
             quantidade++;const {bloco,corpo,linha,nivelFilhos}=criarBloco(n,nivel);
             if(n.destino)linha.append(argumento(nomes.get(n.destino)||'Variável indisponível',true));
             if(n.tipo==='multiplicar')linha.append(elemento('span','por'));
-            if(n.tipo!=='loop')linha.append(argumento(n.valor?.variavel?nomes.get(n.valor.variavel)||'Variável indisponível':Number.isFinite(n.valor)?String(n.valor):'—',!!n.valor?.variavel));
+            for(const parametro of window.BaboPrograma.PARAMETROS[n.tipo]){
+                if(parametro==='direita')linha.append(elemento('span','='));
+                const valor=n[parametro];
+                linha.append(argumento(valor?.variavel?nomes.get(valor.variavel)||'Variável indisponível':Number.isFinite(valor)?String(valor):'—',!!valor?.variavel));
+            }
+            if(n.tipo==='se')linha.append(elemento('span','então'));
             if(n.tipo==='repeticao')linha.append(elemento('span','vezes'));
             if(n.blocos)corpo.append(n.blocos.length?visit(n.blocos,nivelFilhos):elemento('span','Sem comandos',{class:'bloco_vazio'}));
             ol.append(bloco);

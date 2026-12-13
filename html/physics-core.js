@@ -207,6 +207,7 @@ class PhysicsWorld {
         catch(error){a.program=null;this.report(a,error.message);continue;}
         if(!cmd){a.program=null;this.report(a,'concluido');continue;}
         if(run.vm)run.pc++;
+        if(cmd.tipo==='parar'){a.program=null;this.report(a,'interrompido',cmd.id);continue;}
         // Compiler-generated jumps always lead to a timed instruction. A jump
         // does not add a pause between iterations or expand the tape in memory.
         if (cmd.tipo === 'volta_loop') {

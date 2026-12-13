@@ -5,7 +5,11 @@
 })(typeof globalThis === 'object' ? globalThis : this, function () {
     'use strict';
     const TIPOS = Object.freeze({Fx:'Força X', Fy:'Força Y', va_para_x:'Vá para X', va_para_y:'Vá para Y',
-        freio:'Freio', delay:'Espera', repeticao:'Repete', loop:'Loop', definir:'Defina', incrementar:'Incremente', multiplicar:'Multiplique'});
+        freio:'Freio', delay:'Espera', repeticao:'Repete', loop:'Loop', definir:'Defina', incrementar:'Incremente', multiplicar:'Multiplique',
+        se:'Se', sair_laco:'Saia do laço', parar:'Pare o programa'});
+    const LACOS=Object.freeze(['repeticao','loop']), BLOCOS=Object.freeze([...LACOS,'se']);
+    const PARAMETROS=Object.freeze(Object.fromEntries(Object.keys(TIPOS).map(tipo=>[tipo,Object.freeze(
+        tipo==='se'?['esquerda','direita']:['loop','sair_laco','parar'].includes(tipo)?[]:['valor'])])));
     function validaPrograma(blocos, variaveis = []) {
         if (!Array.isArray(variaveis) || variaveis.length > 32) throw new Error('Use no máximo 32 variáveis.');
         const keys = new Set(), names = new Set(), ids = new Set();
@@ -16,24 +20,26 @@
             if (names.has(normalized)) throw new Error('Os nomes das variáveis devem ser diferentes.');
             keys.add(v.chave); names.add(normalized); return {chave:v.chave,nome};
         });
-        function visit(nodes, depth) {
+        function visit(nodes, depth, lacos=0) {
             if (!Array.isArray(nodes) || depth > 8 || nodes.length > 256) throw new Error('Use no máximo 256 comandos e 8 níveis.');
             return nodes.map(n => {
                 if (!n || !Number.isSafeInteger(n.id) || n.id < 1 || n.id > 2147483647 || ids.has(n.id) || ids.size >= 256 || !Object.hasOwn(TIPOS,n.tipo)) throw new Error('Comando inválido ou duplicado.');
                 ids.add(n.id);
                 const out = {id:n.id,tipo:n.tipo};
-                if (n.tipo !== 'loop') {
-                    if (typeof n.valor === 'number' && Number.isFinite(n.valor)) {
-                        limite(n.tipo,n.valor); out.valor=n.valor;
-                    } else if (n.valor && typeof n.valor === 'object' && keys.has(n.valor.variavel)) {
-                        out.valor={variavel:n.valor.variavel};
+                for (const parametro of PARAMETROS[n.tipo]) {
+                    const valor=n[parametro];
+                    if (typeof valor === 'number' && Number.isFinite(valor)) {
+                        limite(n.tipo,valor); out[parametro]=valor;
+                    } else if (valor && typeof valor === 'object' && keys.has(valor.variavel)) {
+                        out[parametro]={variavel:valor.variavel};
                     } else throw new Error('Escolha um número válido ou uma variável declarada.');
                 }
                 if (['definir','incrementar','multiplicar'].includes(n.tipo)) {
                     if (!keys.has(n.destino)) throw new Error('Escolha a variável de destino.');
                     out.destino=n.destino;
                 }
-                if (['repeticao','loop'].includes(n.tipo)) out.blocos=visit(n.blocos,depth+1);
+                if(n.tipo==='sair_laco'&&!lacos)throw new Error('Saia do laço precisa estar dentro de Repete ou Loop (Sempre).');
+                if (BLOCOS.includes(n.tipo)) out.blocos=visit(n.blocos,depth+1,lacos+(LACOS.includes(n.tipo)?1:0));
                 else if (n.blocos?.length) throw new Error('Este comando não recebe blocos internos.');
                 return out;
             });
@@ -67,9 +73,21 @@
                     continue;
                 }
                 const n=f.nodes[f.index++];
-                const value=n.tipo==='loop'?0:limite(n.tipo,typeof n.valor==='number'?n.valor:this.valores[n.valor.variavel]);
+                const avaliar=valor=>limite(n.tipo,typeof valor==='number'?valor:this.valores[valor.variavel]);
+                if(n.tipo==='parar') {this.stack=[];this.espera=0;this.passos++;return {tipo:n.tipo,id:n.id};}
+                if(n.tipo==='sair_laco') {
+                    // Discard the nearest loop and any conditional frames inside it.
+                    const index=this.stack.findLastIndex(frame=>LACOS.includes(frame.tipo));
+                    if(index<0)throw new Error('Saia do laço precisa estar dentro de Repete ou Loop (Sempre).');
+                    this.stack.length=index;continue;
+                }
+                if(n.tipo==='se') {
+                    if(avaliar(n.esquerda)===avaliar(n.direita))this.stack.push({nodes:n.blocos,index:0,remaining:1,id:n.id,tipo:n.tipo});
+                    continue;
+                }
+                const value=n.tipo==='loop'?0:avaliar(n.valor);
                 if(n.tipo==='loop'||n.tipo==='repeticao') {
-                    if(n.tipo==='loop'||value>0)this.stack.push({nodes:n.blocos,index:0,remaining:n.tipo==='loop'?Infinity:value,id:n.id});
+                    if(n.tipo==='loop'||value>0)this.stack.push({nodes:n.blocos,index:0,remaining:n.tipo==='loop'?Infinity:value,id:n.id,tipo:n.tipo});
                     continue;
                 }
                 if(n.tipo==='delay' && value===0)continue;
@@ -83,5 +101,5 @@
             return {tipo:'delay',valor:1,id:this.stack.at(-1)?.id??null};
         }
     }
-    return {TIPOS,validaPrograma,ProgramaVM};
+    return {TIPOS,LACOS,BLOCOS,PARAMETROS,validaPrograma,ProgramaVM};
 });

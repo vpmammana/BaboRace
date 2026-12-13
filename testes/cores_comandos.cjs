@@ -15,9 +15,9 @@ function luminance(color){return color.match(/[\d.]+/g).slice(0,3).map(Number).m
 function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);}
 async function colors(page,colored){
   const result=await page.locator('#programa .bloco').evaluateAll(blocks=>blocks.map(b=>{
-    const style=getComputedStyle(b),name=getComputedStyle(b.querySelector(':scope>.linha_bloco>.nome_bloco'));
+    const style=getComputedStyle(b.querySelector(':scope>.corpo_bloco')),name=getComputedStyle(b.querySelector(':scope>.nome_bloco'));
     return {tipo:b.dataset.tipo,bg:style.backgroundColor,fg:style.color,name:name.backgroundColor,
-      fields:[...b.querySelectorAll(':scope>.linha_bloco input,:scope>.linha_bloco select,:scope>.linha_bloco button')].map(e=>{const s=getComputedStyle(e);return {bg:s.backgroundColor,fg:s.color};})};
+      fields:[...b.querySelectorAll(':scope>.corpo_bloco>.linha_bloco input,:scope>.corpo_bloco>.linha_bloco select,:scope>.corpo_bloco>.linha_bloco button')].map(e=>{const s=getComputedStyle(e);return {bg:s.backgroundColor,fg:s.color};})};
   }));
   assert.ok(result.length>=14);
   for(const b of result){assert.equal(b.bg,colored?b.name:'rgb(28, 58, 98)',b.tipo);assert.ok(contrast(b.fg,b.bg)>=4.5,b.tipo+' label contrast');for(const c of b.fields)assert.ok(contrast(c.fg,c.bg)>=4.5,b.tipo+' field contrast');}
@@ -57,9 +57,9 @@ async function main(){
     await game.locator('#dialogo_acoes').getByRole('button',{name:'Criar',exact:true}).click();
     const types=await game.locator('#comandos button').evaluateAll(bs=>bs.map(b=>b.dataset.tipo));
     for(const tipo of types)await game.locator(`#comandos [data-tipo="${tipo}"]`).click();
-    await game.locator('#programa [data-tipo="repeticao"]').getByRole('button',{name:'Entrar no Repete',exact:true}).click();
+    await game.locator('#programa [data-tipo="repeticao"] > .corpo_bloco > .sequencia_programa > .ponto_insercao > .inserir').first().click();
     await game.locator('#comandos [data-tipo="Fx"]').click();
-    await game.locator('#programa [data-tipo="loop"]').getByRole('button',{name:'Entrar no Loop',exact:true}).click();
+    await game.locator('#programa [data-tipo="loop"] > .corpo_bloco > .sequencia_programa > .ponto_insercao > .inserir').first().click();
     await game.locator('#comandos [data-tipo="va_para_x"]').click();await game.locator('#comandos [data-tipo="definir"]').click();
     await settled(game);await colors(game,true);
     await game.evaluate(()=>{document.getElementById('painel_programa').scrollTop=0;});await game.screenshot({path:'runtime/cores-comandos-desktop.png'});
@@ -86,12 +86,12 @@ async function main(){
     const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
     const phone=await mobile.newPage();phone.on('pageerror',e=>errors.push(e.message));await phone.goto(base+'/html/laboratorio.html?labirinto=3&treino=1&carrinho=1');await ready(phone);
     await phone.locator('#comandos [data-tipo="Fx"]').tap();await phone.locator('#comandos [data-tipo="repeticao"]').tap();
-    await phone.locator('#programa [data-tipo="repeticao"]').getByRole('button',{name:'Entrar no Repete',exact:true}).tap();
+    await phone.locator('#programa [data-tipo="repeticao"] > .corpo_bloco > .sequencia_programa > .ponto_insercao > .inserir').first().tap();
     await phone.locator('#comandos [data-tipo="va_para_x"]').tap();
     await phone.evaluate(()=>document.getElementById('painel_programa').scrollTop=250);
     await phone.screenshot({path:'runtime/cores-comandos-mobile.png'});
     assert.equal(await phone.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
-    const visible=await phone.locator('#programa .bloco').evaluateAll(bs=>bs.every(b=>getComputedStyle(b).backgroundColor===getComputedStyle(b.querySelector('.nome_bloco')).backgroundColor));assert.equal(visible,true);
+    const visible=await phone.locator('#programa .bloco').evaluateAll(bs=>bs.every(b=>getComputedStyle(b.querySelector(':scope>.corpo_bloco')).backgroundColor===getComputedStyle(b.querySelector(':scope>.nome_bloco')).backgroundColor));assert.equal(visible,true);
     await admin.setViewportSize({width:390,height:844});assert.equal(await admin.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);await admin.screenshot({path:'runtime/cores-comandos-admin.png',fullPage:true});
     assert.deepEqual(errors,[]);
     console.log('PASS: dark text and controls meet 4.5:1 contrast, touch works on mobile, false survives offline reload, reconnect applies the latest revision and missed notifications recover.');

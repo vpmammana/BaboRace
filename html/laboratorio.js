@@ -3,10 +3,11 @@ import {EditorPrograma,elemento} from './editor_programa.js';
 import {RepositorioPrograma} from './repositorio_programa.js';
 import {MundoVisual} from './mundo_visual.js';
 import {miniaturaLabirinto} from './miniatura_labirinto.js';
+import {BibliotecaProgramas} from './biblioteca_programas.js';
 if(document.readyState==='loading')await new Promise(resolve=>document.addEventListener('DOMContentLoaded',resolve,{once:true}));
 const $=id=>document.getElementById(id),rpc=new ClienteRPC();
 let selecionado=null,pacote=null,modo='lobby',carro=null,sala=null,executando=false,queda=null,retomando=false,recusouGrupo=false;
-let catalogo=[],listando=null,selecaoPedido=0,limiteBiblioteca=0,bibliotecaMaze=null,entradaInicial=true,instalacao=null,atividade=0;
+let catalogo=[],catalogoPedido=0,listando=null,selecaoPedido=0,entradaInicial=true,instalacao=null,atividade=0;
 const miniaturas=new Map();
 // A new page gets its own identity; only reconnects of this page reuse the session.
 // A reservation can be reclaimed by the same anonymous visitor after a reload.
@@ -35,6 +36,7 @@ function perguntar(title,text,{entrada=null,botoes=null,valido=()=>true}={}){
 const repo=new RepositorioPrograma(rpc,(message,conflict=false)=>{$('status_gravacao').textContent=message;$('resolver_conflito').hidden=!conflict;});
 const editor=new EditorPrograma({mudou:()=>{repo.mudou();marcaAtividade();},executar:()=>executar(),perguntar,avisar});
 const visual=new MundoVisual({status:atualizaExecucao,evento:evento});
+const bibliotecaProgramas=new BibliotecaProgramas({rpc,repo,avisar,carregar:carregarDaBiblioteca});
 function aplicarConfiguracaoEditor(config){if(editor.configurar(config))localGravar('editor',config).catch(()=>{});}
 async function carregarConfiguracaoEditor(){
     try{editor.configurar(await localLer('editor'));}catch{}
@@ -87,9 +89,13 @@ function atualizarDestaqueLabirinto(){
     }
 }
 async function atualizarCatalogo(){
+    const pedido=++catalogoPedido,online=rpc.aberto;
     try{
-        if(rpc.aberto){catalogo=await rpc.pedir('biblioteca','labirintos');await localGravar('catalogo',catalogo);}
-        else catalogo=await localLer('catalogo')||[];
+        const items=online?await rpc.pedir('biblioteca','labirintos'):await localLer('catalogo')||[];
+        if(pedido!==catalogoPedido)return;
+        if(online)await localGravar('catalogo',items);
+        if(pedido!==catalogoPedido)return;
+        catalogo=items;
         $('labirintos').replaceChildren();
         for(const maze of catalogo){const card=elemento('article',undefined,{class:'cartao'});
             const preview=elemento('div','Carregando miniatura…',{class:'miniatura_labirinto'});card.append(preview,elemento('h2',maze.nome));
@@ -110,7 +116,7 @@ async function atualizarCatalogo(){
                 }
             }else if(rpc.aberto||catalogo.length)entradaInicial=false;
         }
-    }catch(e){avisar(e.message);}
+    }catch(e){if(pedido===catalogoPedido)avisar(e.message);}
 }
 async function escolherLabirinto(id,{revelar=false}={}){
     const pedido=++selecaoPedido;
@@ -236,48 +242,13 @@ async function sair(confirmar=true){
     $('tela_jogo').hidden=true;$('lobby').hidden=false;history.replaceState(null,'',location.pathname);
     await atualizarCatalogo();await listarPartidas();
 }
-async function abrirBiblioteca(reset=true){
-    if(!selecionado)return;
-    if(reset){limiteBiblioteca=0;bibliotecaMaze=selecionado;$('lista_programas').replaceChildren();}
-    $('biblioteca_labirinto').textContent=pacote?.nome||'';
-    if(!$('biblioteca').open)$('biblioteca').showModal();
-    try{
-        if(reset){
-            const locals=await repo.locais(bibliotecaMaze);
-            for(const d of locals.filter(x=>x.dirty||x.pending||x.conflict)){
-                const article=elemento('article',undefined,{class:'publicacao'});article.append(elemento('h3',d.titulo),elemento('p',d.conflict?'Sua edição com conflito, guardada neste navegador.':'Rascunho neste navegador · alterações ainda não confirmadas no servidor.'));
-                const button=elemento('button','Recuperar edição local');button.onclick=async()=>{editor.carregar(await repo.recuperar(d));$('biblioteca').close();if(modo==='lobby')await entrarTreino(pacote.carrinhos[0].id);};article.append(button);$('lista_programas').append(article);
-            }
-        }
-        if(!rpc.aberto){$('mais_programas').hidden=true;$('lista_programas').append(elemento('p','Conecte-se para consultar as publicações do servidor.'));return;}
-        const rows=await rpc.pedir('biblioteca','listar',{labirinto_id:bibliotecaMaze,offset:limiteBiblioteca});
-        limiteBiblioteca+=rows.length;$('mais_programas').hidden=rows.length<50;
-        if(!rows.length&&reset)$('lista_programas').append(elemento('p','Nenhuma publicação ainda. Monte um programa e use Gravar e publicar.'));
-        for(const row of rows){
-            const article=elemento('article',undefined,{class:'publicacao','data-versao':row.id});
-            article.append(elemento('h3',row.titulo),elemento('p',row.estado==='publicado'?`Versão ${row.numero}${row.origem_id?' · derivada da publicação '+row.origem_id:''}`:'Seu rascunho privado'));
-            if(row.estado==='publicado'){
-                const votes=elemento('div',undefined,{class:'opinioes','aria-label':'Opinar sobre o programa'});
-                for(const [id,label,key] of [[1,'Funciona','funciona'],[2,'Não funciona','nao_funciona'],[3,'Funciona em parte','funciona_em_parte']]){
-                    const button=elemento('button',`${label} · ${row[key]}`,{'aria-pressed':String(Number(row.opiniao)===id),'data-opiniao':id});
-                    button.onclick=async()=>{try{const result=await rpc.pedir('biblioteca','opinar',{id:Number(row.id),opiniao:id});
-                        const counts=new Map(result.contagens.map(c=>[Number(c.tipo_id),Number(c.quantidade)]));
-                        for(const b of votes.children){const type=Number(b.dataset.opiniao);b.textContent=['','Funciona','Não funciona','Funciona em parte'][type]+' · '+(counts.get(type)||0);b.setAttribute('aria-pressed',String(type===id));}
-                    }catch(e){avisar(e.message);}};votes.append(button);
-                }
-                article.append(votes);
-            }
-            const load=elemento('button',row.estado==='publicado'?'Carregar uma cópia':'Abrir rascunho');
-            load.onclick=async()=>{
-                try{
-                    if(executando){if(modo==='grupo')await rpc.pedir('sala','parar');else visual.world?.stop(carro);}
-                    await repo.guardar();const source=await rpc.pedir('biblioteca','ler',{id:Number(row.id)});
-                    const doc=source.estado==='publicado'?await repo.novo(bibliotecaMaze,source):await repo.recuperar({...source,localId:crypto.randomUUID(),dirty:false,geracao:0});
-                    editor.carregar(doc);$('biblioteca').close();if(modo==='lobby')await entrarTreino(pacote.carrinhos[0].id);
-                }catch(e){avisar(e.message);}
-            };article.append(load);$('lista_programas').append(article);
-        }
-    }catch(e){avisar(e.message);}
+function abrirBiblioteca(){return bibliotecaProgramas.abrir(pacote);}
+async function carregarDaBiblioteca(source,local,maze){
+    if(maze.id!==selecionado)return;
+    if(executando){if(modo==='grupo')await rpc.pedir('sala','parar');else visual.world?.stop(carro);}
+    await repo.guardar();
+    const doc=local?await repo.recuperar(source):source.estado==='publicado'?await repo.novo(maze.id,source):await repo.recuperar({...source,localId:crypto.randomUUID(),dirty:false,geracao:0});
+    editor.carregar(doc);$('biblioteca').close();if(modo==='lobby')await entrarTreino(pacote.carrinhos[0].id);
 }
 async function preparaOffline(pkg){
     if(!('serviceWorker'in navigator))return;
@@ -313,7 +284,6 @@ $('treinar').onclick=()=>escolherCarrinhoTreino().catch(e=>avisar(e.message));
 $('executar').onclick=()=>executar();$('sair').onclick=()=>sair();
 $('voltar_grupo').onclick=()=>{if(queda){queda.fim=performance.now();queda.oferecido=false;oferecerSolo();}else if(!sala)sair(false);else retomarGrupo(true);};
 for(const id of ['biblioteca_lobby','biblioteca_jogo'])$(id).onclick=()=>abrirBiblioteca();
-$('fechar_biblioteca').onclick=()=>$('biblioteca').close();$('mais_programas').onclick=()=>abrirBiblioteca(false);
 $('novo_programa').onclick=async()=>{
     if(!await perguntar('Começar outro programa?','O rascunho atual continuará disponível na biblioteca para sua identidade.',{botoes:[{rotulo:'Novo programa',valor:true},{rotulo:'Cancelar',valor:false}]}))return;
     if(executando){if(modo==='grupo')await rpc.pedir('sala','parar');else visual.world?.stop(carro);}
@@ -325,7 +295,7 @@ $('publicar').onclick=async()=>{
     try{const d=await repo.publicar();avisar(`Versão ${d.numero} publicada na biblioteca deste labirinto.`);}catch(e){avisar(e.message);}
     finally{for(const id of ['painel_programa','comandos','variaveis'])$(id).inert=false;}
 };
-$('ajuda').onclick=()=>perguntar('Como programar','Clique num comando para inserir no marcador. A/D selecionam e S insere. Espaço alterna Comandos e Programação. Setas movem o marcador; direita entra em repete/loop ou edita um valor, esquerda sai do bloco. Delete apaga o próximo comando. Enter executa ou interrompe. Escape abre a saída. Variáveis começam em zero; use Defina, Incremente e Multiplique para mudá-las. Multiplique substitui o valor da variável pelo produto com o número escolhido. Os chips mostram valores de debug. A biblioteca publica somente quando você usa Gravar e publicar. Os botões + e − alteram apenas o labirinto.',{botoes:[{rotulo:'Entendi',valor:true}]});
+$('ajuda').onclick=()=>perguntar('Como programar','Clique num comando para inserir no + verde. O + dentro de Repete/Loop escolhe uma posição dentro do laço. A/D selecionam e S insere. Espaço alterna Comandos e Programação. Setas movem o marcador; direita entra em repete/loop ou edita um valor, esquerda sai do bloco. Delete apaga o próximo comando. Enter executa ou interrompe. Escape abre a saída. No campo de valor, digite um número ou escolha uma variável pela seta. Variáveis começam em zero; use Defina, Incremente e Multiplique para mudá-las. Multiplique substitui o valor da variável pelo produto com o número escolhido. Os chips mostram valores de debug. A biblioteca publica somente quando você usa Gravar e publicar. Os controles de zoom + e − alteram apenas o labirinto.',{botoes:[{rotulo:'Entendi',valor:true}]});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]')&&modo!=='lobby'){e.preventDefault();sair();}});
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instalacao=e;$('instalar').hidden=false;});
 $('instalar').onclick=async()=>{if(instalacao){await instalacao.prompt();instalacao=null;$('instalar').hidden=true;}};

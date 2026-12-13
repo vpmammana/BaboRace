@@ -45,11 +45,11 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
 
 ### Trabalho atual
 
-- Branch `codex/selecao-labirinto`, checkout de execução `/srv/baborace-biblioteca`;
+- Branch `codex/cards-blocos`, checkout de execução `/srv/baborace-biblioteca`;
   desenvolvimento/verificação desta atualização em `/srv/baborace-miniaturas`.
 - O branch fica no desenvolvimento; publicação fixa o checkout de execução no
   commit testado, permitindo novas edições no dev sem alterar o site.
-- Base `8313a51`, retorno `rollback/antes-selecao-labirinto-20261213`. A expansão anterior
+- Base `358467c`, retorno `rollback/antes-cards-blocos-20261213`. A expansão anterior
   permanece no branch `codex/biblioteca-objetos`; seu retorno inicial é `d8319d9`.
 - Desenvolver e testar fora dos bind mounts da aplicação pública.
 - Não incluir credenciais, arquivos `.env`, tokens ou runtime nos commits.
@@ -112,12 +112,17 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
   foco, cursor ou execução. Manter contraste e a última opção no treino offline.
 - Sombra ao redor das instâncias de Repete e Sempre (Loop); remover as linhas verticais de
   hierarquia, mantendo o recuo. Botões **+** com a mesma cor em todos os níveis.
-  Todos os marcadores de inserção medem um sexto da largura do bloco do nível
-  principal, sem encolher novamente a cada nível, e se alinham à direita.
-  **Inserir aqui** segue destacado.
+  A atualização mais recente substitui a largura proporcional: marcadores mostram
+  somente **+**, com largura do símbolo e margem, alinhados à direita. O ponto
+  **Inserir aqui** continua verde e acessível por nome. Remover o botão Entrar;
+  usar o **+** interno ou seta para a direita para entrar nos laços.
 - Repete e Sempre (Loop) compartilham borda de 2 px (demais blocos: 1 px), sombra
   e gradação sutil de 4% por ancestral de qualquer um desses tipos. Aplicar ao
   fundo/título, preservando as cores dos campos e botões. A equivalência é visual.
+- Cada comando tem o nome numa aba superior esquerda ligada ao corpo, com padding.
+  Largura pelo conteúdo até o limite do container, sem forçar largura total;
+  crescer em altura e quebrar campos de linha para evitar scroll interno.
+  Editor e prévias na biblioteca compartilham o mesmo formato.
 
 ## 4. Variáveis
 
@@ -127,8 +132,10 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
 - Mostrar o valor atual no chip para debug, **somente leitura**. Não editar valor
   clicando no chip nem criar um campo de valor inicial fora do programa.
 - Nova variável deve ficar imediatamente disponível em todos os dropdowns.
-- Campos numéricos dos comandos podem escolher número literal ou referência a
-  variável por dropdown.
+- Um único campo editável permite escolher referência a variável na lista ou
+  digitar um número literal. Digitar abandona a referência anterior. Novas variáveis
+  aparecem imediatamente. Remover a palavra "Variável" antes do dropdown de destino;
+  manter seu nome acessível. Repete exibe "vezes" depois do campo de valor.
 - Novos comandos para **definir/atribuir valor** e **incrementar** variável.
 - Incremento negativo permite decrementar; variável de destino é um dropdown.
 - Atualização solicitada: **Multiplique** multiplica o valor atual de uma variável
@@ -172,6 +179,12 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
 - Rascunho é atualizado automaticamente conforme inserções, alterações e deleções.
 - **Gravar e publicar** é ação explícita para aparecer na biblioteca pública.
 - Biblioteca tem leitura pública e uma janela própria acessível pelo jogo.
+- Apresentar versões e rascunhos em cards, com identificador/estado e prévia dos
+  comandos. Títulos iguais não tornam dois registros idênticos: conservar os
+  programas e distinguir seu conteúdo. Evitar duplicação do mesmo registro em
+  aberturas concorrentes ou respostas repetidas; preservar cópias locais em conflito.
+- Ocultar da biblioteca rascunhos com zero comandos, inclusive cópias locais;
+  não apagar seus registros. Publicações mantêm a regra de imutabilidade.
 - Programa publicado não é editado pelos visitantes. Carregar e editar gera
   rascunho próprio e uma nova versão ao publicar; preservar vínculo de origem.
 - Publicações imutáveis permitem identificar exatamente a versão executada e

@@ -18,8 +18,8 @@ O Baborace está sempre em tempo de execução e é projetado para que a crianç
 
 ## Labirintos, biblioteca, variáveis e objetos — ambiente experimental
 
-O branch atual, `codex/selecao-labirinto`, corrige o destaque da seleção e leva o
-celular às opções de partidas após escolher o mapa, mantendo miniaturas, cores, PWA, volume,
+O branch atual, `codex/cards-blocos`, apresenta a biblioteca em cards com prévias e
+os comandos como blocos com aba e campo único para número/variável, mantendo miniaturas, cores, PWA, volume,
 biblioteca e comando **Multiplique**. O ambiente oferece seleção de labirintos e partidas,
 programas salvos no MySQL, variáveis, publicação e opiniões, objetos interativos e
 treino offline em PWA. O checkout é `/srv/baborace-biblioteca`, publicado na rota
@@ -47,6 +47,12 @@ e decimais. Enter zera as variáveis e inicia o programa. O chip não é editáv
 O rascunho é salvo automaticamente; **Gravar e publicar** disponibiliza uma versão
 imutável na biblioteca. Editar uma publicação cria outro rascunho. As opiniões são
 **Funciona**, **Não funciona** e **Funciona em parte**, uma por identidade e versão.
+
+**Meu programa** é o título inicial de um rascunho, editável em **Nome do programa**.
+Rascunhos diferentes podem ter o mesmo título. A biblioteca distingue cada registro
+por identificador, estado e versão, com contagem e prévia completa dos comandos.
+Carregar uma publicação cria uma cópia própria; registros existentes são preservados.
+Rascunhos sem comandos ficam ocultos na biblioteca, inclusive os guardados offline.
 
 **Sair** ou Escape abre a saída da partida. Desconexões reservam o carrinho por dez
 segundos, com contagem antes de oferecer solo. Voltar ao grupo depois de jogar solo
@@ -82,11 +88,16 @@ Repete e Sempre (chamado **Loop** no editor) têm borda de 2 px, contra 1 px dos
 demais comandos, a mesma sombra suave e tom 4% mais escuro por ancestral de
 qualquer um dos dois tipos. Há recuo nos níveis
 internos e sem linhas verticais de hierarquia. Todos os botões **+** usam a mesma
-cor. Os marcadores de inserção, incluindo **Inserir aqui**, têm um sexto da largura
-do bloco do nível principal, independentemente do nível, e ficam à direita.
-O marcador atual continua destacado em verde. Dentro de um campo numérico, seta
+cor. Os marcadores mostram somente **+**, com largura do símbolo e margem, à direita.
+O marcador atual continua destacado em verde. Dentro do campo de valor, seta
 para baixo mantém o número e leva o marcador para depois daquele comando, no
 mesmo nível, com o foco na Programação.
+
+Editor e biblioteca usam blocos com o nome em uma aba superior esquerda, largura
+ajustada ao conteúdo até o limite disponível e espaçamento interno. No editor,
+o próprio campo permite digitar um número ou selecionar variável pela seta;
+Alt+↓ abre as opções pelo teclado. Digitar substitui a referência por um literal.
+Repete mostra **vezes** depois do valor; o **+** interno substitui o botão Entrar.
 
 O [guia da biblioteca e do modelo de dados](docs/BIBLIOTECA.md) explica persistência,
 defaults, limites e retorno. A [especificação](docs/ESPECIFICACAO.md) e o

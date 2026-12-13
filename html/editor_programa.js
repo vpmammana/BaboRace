@@ -1,6 +1,7 @@
+import {cores,elemento,criarBloco} from './programa_visual.js';
+import {campoValor,fecharOpcoes} from './campo_valor.js';
+export {cores,elemento} from './programa_visual.js';
 const $=id=>document.getElementById(id);
-export const cores={Fx:'#f99a9a',Fy:'#f99a9a',va_para_x:'#9addb0',va_para_y:'#9addb0',freio:'#8ccce4',delay:'#e8edf5',repeticao:'#f0d572',loop:'#f0d572',definir:'#d3b4ee',incrementar:'#d3b4ee',multiplicar:'#d3b4ee'};
-export function elemento(tag,text,attrs={}){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);return e;}
 export class EditorPrograma {
     constructor({mudou,executar,perguntar,avisar}) {
         this.mudou=mudou;this.executar=executar;this.perguntar=perguntar;this.avisar=avisar;
@@ -17,7 +18,7 @@ export class EditorPrograma {
     configurar(config){
         if(typeof config?.cor_da_instancia_do_comando!=='boolean'||!Number.isSafeInteger(config.revisao)||config.revisao<this.revisaoConfiguracao)return false;
         this.revisaoConfiguracao=config.revisao;
-        $('programa').dataset.corDaInstanciaDoComando=String(config.cor_da_instancia_do_comando);
+        for(const root of document.querySelectorAll('.programa_visual'))root.dataset.corDaInstanciaDoComando=String(config.cor_da_instancia_do_comando);
         return true;
     }
     carregar(doc){this.doc=doc;this.cursor={pai:0,indice:0};this.valores={};$('titulo_programa').value=doc.titulo;this.renderizar();}
@@ -65,6 +66,7 @@ export class EditorPrograma {
     }
     renderizar(){
         if(!this.doc)return;
+        fecharOpcoes();
         const active=document.activeElement?.id;
         $('chips').replaceChildren();
         for(const v of this.doc.variaveis){
@@ -76,33 +78,20 @@ export class EditorPrograma {
             chip.append(del);$('chips').append(chip);
         }
         const visit=(list,pai,repeticoes=0)=>{
-            const ol=elemento('ol');
+            const ol=elemento('ol',undefined,{class:'sequencia_programa'});
             for(let i=0;i<=list.length;i++){
-                const marker=elemento('button',this.cursor.pai===pai&&this.cursor.indice===i?'▼ Inserir aqui':'+',{
-                    class:'inserir'+(this.cursor.pai===pai&&this.cursor.indice===i?' atual':''),'aria-label':`Inserir na posição ${i+1}`});
-                marker.onclick=()=>this.selecionar(pai,i);const slot=elemento('li');slot.append(marker);ol.append(slot);
+                const atual=this.cursor.pai===pai&&this.cursor.indice===i;
+                const marker=elemento('button','+',{
+                    class:'inserir'+(atual?' atual':''),'aria-label':`${atual?'Inserir aqui':'Inserir'} na posição ${i+1}`,'aria-pressed':String(atual),title:'Inserir aqui','data-pai':pai,'data-indice':i});
+                marker.onclick=()=>this.selecionar(pai,i,true);const slot=elemento('li',undefined,{class:'ponto_insercao'});slot.append(marker);ol.append(slot);
                 if(i===list.length)break;
-                const n=list[i],li=elemento('li',undefined,{class:'bloco',id:'comando_'+n.id,'data-tipo':n.tipo}),line=elemento('div',undefined,{class:'linha_bloco'});
-                let cor=cores[n.tipo];
-                const repeticao=n.tipo==='repeticao'||n.tipo==='loop';
-                // Repete and Loop share the same tone at each nesting level; controls retain their own colors.
-                if(repeticao)cor='#'+cor.slice(1).match(/../g).map(c=>Math.round(parseInt(c,16)*(.96**repeticoes)).toString(16).padStart(2,'0')).join('');
-                li.style.setProperty('--cor-do-comando',cor);
-                const name=elemento('span',window.BaboPrograma.TIPOS[n.tipo],{class:'nome_bloco'});name.style.background=cor;line.append(name);
-                if(n.destino){const label=elemento('label','Variável');label.append(this.dropdownVariavel(n.destino,'Variável de destino',value=>{n.destino=value;this.mudou();}));line.append(label);}
+                const n=list[i],{bloco:li,corpo,linha:line,nivelFilhos}=criarBloco(n,repeticoes,'comando_'+n.id);
+                if(n.destino)line.append(this.dropdownVariavel(n.destino,'Variável de destino',value=>{n.destino=value;this.mudou();}));
                 if(n.tipo==='multiplicar')line.append(elemento('span','por'));
-                if(n.tipo!=='loop'){
-                    const select=elemento('select',undefined,{'aria-label':'Valor ou variável',id:'origem_'+n.id});select.append(elemento('option','Número',{value:''}));
-                    for(const v of this.doc.variaveis)select.append(elemento('option',v.nome,{value:v.chave}));
-                    select.value=n.valor?.variavel||'';
-                    select.onchange=()=>{n.valor=select.value?{variavel:select.value}:0;this.mudou();this.renderizar();};line.append(select);
-                    if(!select.value){const input=elemento('input',undefined,{type:'number',step:'any',id:'valor_'+n.id,'aria-label':n.tipo==='multiplicar'?'Multiplicador':`Valor de ${window.BaboPrograma.TIPOS[n.tipo]}`});
-                        input.value=Number.isFinite(n.valor)?String(n.valor):'';
-                        input.oninput=()=>{n.valor=input.value===''?null:Number(input.value);this.mudou();};line.append(input);}
-                }
-                if(n.blocos){const enter=elemento('button','Entrar',{'aria-label':`Entrar no ${window.BaboPrograma.TIPOS[n.tipo]}`});enter.onclick=()=>this.selecionar(n.id,0,true);line.append(enter);}
+                if(n.tipo!=='loop')line.append(campoValor({id:'valor_'+n.id,label:n.tipo==='multiplicar'?'Multiplicador':`Valor de ${window.BaboPrograma.TIPOS[n.tipo]}`,valor:n.valor,variaveis:this.doc.variaveis,mudar:value=>{n.valor=value;this.mudou();}}));
+                if(n.tipo==='repeticao')line.append(elemento('span','vezes'));
                 const del=elemento('button','×',{'aria-label':`Apagar ${window.BaboPrograma.TIPOS[n.tipo]}`});del.onclick=()=>this.apagar(n.id);line.append(del);
-                li.append(line);if(n.blocos)li.append(visit(n.blocos,n.id,repeticoes+(repeticao?1:0)));ol.append(li);
+                if(n.blocos)corpo.append(visit(n.blocos,n.id,nivelFilhos));ol.append(li);
             }return ol;
         };
         $('programa').replaceChildren(visit(this.doc.blocos,0));this.focoVisual();
@@ -112,13 +101,14 @@ export class EditorPrograma {
         if(!this.doc||$('painel_programa').inert||$('tela_jogo').hidden||document.querySelector('dialog[open]')||e.ctrlKey||e.metaKey||e.altKey)return;
         const edit=e.target.closest('input,select,textarea,[contenteditable=true]');
         if(edit){
-            if(e.key==='ArrowDown'&&edit.type==='number'&&$('programa').contains(edit)){
+            if(e.key==='ArrowDown'&&edit.classList.contains('valor_comando')&&$('programa').contains(edit)){
                 e.preventDefault();
                 const bloco=edit.closest('.bloco'),where=bloco&&this.localiza(Number(bloco.id.slice('comando_'.length)));
                 if(where)this.selecionar(where.pai,where.indice+1,true);
-            }else if(e.key==='Enter'&&edit.type==='number'){e.preventDefault();if(!e.repeat)this.executar();}
+            }else if(e.key==='Enter'&&edit.classList.contains('valor_comando')){e.preventDefault();if(!e.repeat)this.executar();}
             return;
         }
+        if(e.target.closest('.inserir')&&['Enter',' '].includes(e.key))return;
         const key=e.key.toLowerCase();
         if(key===' '){e.preventDefault();this.foco=this.foco==='comandos'?'programa':'comandos';$(this.foco).focus({preventScroll:true});this.focoVisual();return;}
         if(key==='enter'){

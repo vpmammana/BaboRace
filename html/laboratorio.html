@@ -5,6 +5,7 @@
     <meta name="theme-color" content="#10204a"><title>BaboRace — labirintos e programas</title>
     <link rel="icon" href="../favicon.ico"><link rel="manifest" href="./manifest.webmanifest">
     <link rel="stylesheet" href="./laboratorio.css">
+    <link rel="stylesheet" href="./programa_visual.css">
     <script defer src="./vendor/planck-1.4.2.min.js"></script>
     <script defer src="./programa-core.js"></script><script defer src="./physics-core.js"></script>
     <script type="module" src="./laboratorio.js"></script>
@@ -36,11 +37,11 @@
     </section>
     <aside id="painel_programa"><h1>Programação</h1><label class="titulo_programa">Nome do programa<input id="titulo_programa" maxlength="100" value="Meu programa"></label>
         <div class="acoes"><button id="executar">Executar · Enter</button><button id="biblioteca_jogo">Biblioteca</button><button id="publicar">Gravar e publicar</button><button id="novo_programa">Novo</button></div>
-        <p id="status_gravacao" role="status"></p><button id="resolver_conflito" hidden>Salvar minha edição como outro rascunho</button><div id="programa" tabindex="0" aria-label="Programa do carrinho"></div>
+        <p id="status_gravacao" role="status"></p><button id="resolver_conflito" hidden>Salvar minha edição como outro rascunho</button><div id="programa" class="programa_visual" tabindex="0" aria-label="Programa do carrinho"></div>
         <footer>Victor Pellegrini Mammana · CEMADEN<br>Desenhos: Babolina</footer>
     </aside>
 </main>
 <dialog id="dialogo"><h2 id="dialogo_titulo"></h2><div id="dialogo_conteudo"></div><div id="dialogo_acoes" class="acoes"></div></dialog>
-<dialog id="biblioteca"><h2>Biblioteca de programas</h2><p id="biblioteca_labirinto"></p><p>Publicações são somente leitura. Carregar uma publicação cria seu próprio rascunho; publicar suas alterações gera outra versão.</p><div id="lista_programas"></div><div class="acoes"><button id="mais_programas">Mais programas</button><button id="fechar_biblioteca">Fechar</button></div></dialog>
+<dialog id="biblioteca" aria-labelledby="titulo_biblioteca"><h2 id="titulo_biblioteca">Biblioteca de programas</h2><p id="biblioteca_labirinto"></p><p>Veja os comandos antes de escolher. Você pode abrir seus rascunhos ou carregar uma cópia de uma versão publicada.</p><div id="lista_programas"></div><div class="acoes"><button id="mais_programas">Mais programas</button><button id="fechar_biblioteca">Fechar</button></div></dialog>
 <div id="aviso" role="status" hidden></div>
 </body></html>

@@ -1,5 +1,59 @@
 # Handoff — biblioteca, labirintos e objetos do BaboRace, 13/12/2026
 
+## Atualização: cards da biblioteca e blocos com abas
+
+Desenvolvimento em `/srv/baborace-miniaturas`, branch `codex/cards-blocos`.
+Base `358467c`, retorno `rollback/antes-cards-blocos-20261213`.
+Publicação pelo checkout `/srv/baborace-biblioteca`, fixado no commit testado;
+o branch permanece no desenvolvimento. Nenhuma alteração de DDL/API/servidor.
+
+**Meu programa** é o título padrão de um rascunho; registros distintos podem ter
+esse mesmo título. Nenhum registro foi excluído ou renomeado. Os cards distinguem identificador,
+rascunho/publicação, número/origem da versão e contagem de comandos/variáveis.
+Cada card mostra a árvore completa, somente leitura, usando o mesmo desenho do
+editor. Rascunhos vazios são ocultos após conferir o conteúdo, também offline;
+os registros ficam preservados. Paginação/aberturas repetidas deduplicam
+por registro, sem agrupar pelo título; gerações descartam respostas antigas.
+Edições locais pendentes substituem a entrada do mesmo rascunho no servidor;
+conflitos locais continuam separados para recuperação. Prévia lê a API existente,
+com até três consultas simultâneas. Carregar publicação continua criando cópia.
+
+Blocos têm aba no canto superior esquerdo, padding e largura pelo conteúdo até o
+limite do container; quebram campos de linha e crescem com os comandos internos.
+Repete e Loop conservam borda 2 px, sombra e gradação por ancestral. O flag de cor
+continua ao vivo e vale também nas prévias. Marcadores mostram somente **+**, com
+margem, à direita; verde indica a posição ativa. Não há botão Entrar: + interno e
+seta para a direita fazem a navegação.
+
+O campo de valor reúne edição numérica e lista de variáveis. Digitar substitui
+a referência por literal; aceita vírgula/ponto decimal e marca entrada inválida,
+sem transformar texto em zero. Novas variáveis aparecem após criação. Destino
+continua dropdown, sem a palavra visual "Variável". Repete acrescenta "vezes".
+Alt+↓ abre opções, setas/Enter selecionam, Escape fecha. Com opções fechadas,
+↓ mantém o valor e posiciona a inserção depois do comando; Enter executa.
+
+Módulos novos: `programa_visual.js/.css`, `campo_valor.js` e
+`biblioteca_programas.js`, incluídos no cache PWA `baborace-lab-11`.
+Os testes também expuseram concorrência entre a carga inicial offline/online do
+catálogo e entre fechar/reabrir o modal: geração da consulta impede catálogo
+antigo de sobrescrever o atual; evento close atrasado não cancela modal reaberto.
+
+Testes aprovados: `testes/administracao.sh blocos_biblioteca biblioteca
+cores_comandos pwa selecao_labirinto`, com banco/SMTP descartáveis. Cobrem cards
+sem duplicação, rascunhos vazios locais/servidor ocultos, cópia de publicação,
+campos de variável/literal, navegação, + nos laços, persistência, execução local
+e servidor, conflitos, reconexão, autorização e atualização ao vivo de cores,
+contraste, atualização da PWA e funcionamento offline. Log no desenvolvimento:
+`runtime/cards-integracao.log`. Visual em 1440, 390 e 320 px e conferência extra
+com oito níveis de laços: `runtime/cards-biblioteca-integracao.png`,
+`runtime/cards-mobile-390.png`, `runtime/cards-mobile-320.png`,
+`runtime/cards-editor-desktop.png` e `runtime/cards-profundo.png`.
+As prévias externas usam documentos de exemplo no navegador, sem criar
+programas/partidas públicos; os testes que gravam dados usam somente o banco isolado.
+
+Retorno: fixar `/srv/baborace-biblioteca` em `358467c` ou no tag acima e atualizar
+a PWA dos clientes. Formato dos programas persistidos e dados permanecem compatíveis.
+
 ## Atualização: seleção do labirinto e rolagem no celular
 
 Branch de desenvolvimento `codex/selecao-labirinto`, em `/srv/baborace-miniaturas`.

@@ -18,17 +18,22 @@ ao motor comum e ao catálogo SQL, mantendo o mesmo endereço e checkout de exec
    e carrinho livre, ou **Treinar sozinho**. Miniaturas usam a geometria publicada, sem simular
    partidas; a cópia local permanece disponível offline. Treinos
    não ocupam vagas públicas; partidas públicas sempre executam no servidor.
-2. Clicar nos comandos para inserir em **Inserir aqui**. A/D selecionam, S insere,
+2. Clicar nos comandos para inserir no **+** verde (**Inserir aqui**). A/D selecionam, S insere,
    Espaço alterna foco; setas navegam e entram/saem de blocos. Delete apaga o bloco
    seguinte. Dentro de um campo numérico, seta para baixo mantém o valor e leva
    **Inserir aqui** para depois do comando no mesmo nível, com foco na Programação.
+   O **+** interno posiciona a inserção dentro de Repete/Loop, substituindo Entrar.
    Os outros atalhos de edição dos campos permanecem disponíveis.
 3. **+ Variável** cria uma declaração e um chip. O valor exibido é debug somente
    leitura; **Defina**, **Incremente** e **Multiplique** alteram o valor. Incremento
    negativo decrementa. Multiplique seleciona a variável de destino e um fator;
    por exemplo, `5 × 3` deixa `15` na variável. O fator inicial do bloco é `2`;
    aceita zero, negativos e decimais. Todos os operandos numéricos podem usar o
-   dropdown de variáveis. Valores e resultados devem permanecer entre −10⁹ e 10⁹;
+   mesmo campo editável para escolher variável pela seta ou digitar um número.
+   Digitar muda para literal; aceita ponto ou vírgula decimal. Alt+↓ abre a lista,
+   setas/Enter escolhem e Escape fecha. O dropdown de destino não recebe o rótulo
+   visual redundante "Variável". Repete mostra "vezes" depois do campo.
+   Valores e resultados devem permanecer entre −10⁹ e 10⁹;
    exceder o limite interrompe somente o programa daquele carrinho.
 4. Enter inicia/interrompe. Cada início zera as variáveis e captura o programa:
    edição durante execução só vale na próxima execução. Ler antes de atribuir dá
@@ -38,6 +43,12 @@ ao motor comum e ao catálogo SQL, mantendo o mesmo endereço e checkout de exec
    uma versão pública imutável. Editá-la gera rascunho próprio; publicar gera outra
    versão da família e conserva a versão de origem.
 6. **Biblioteca** lista publicações e os rascunhos desta identidade no labirinto.
+   Cada registro aparece em um card com identificador, estado, número da versão
+   publicada, contagem e prévia completa dos blocos. **Meu programa** é somente
+   o título padrão: programas diferentes podem ter esse nome. Requisições repetidas
+   não repetem o mesmo registro; rascunhos distintos continuam disponíveis.
+   Rascunhos sem comandos não aparecem, no servidor ou no navegador; seus dados
+   continuam preservados e voltam à listagem quando recebem comandos.
    Cada versão publicada recebe uma opinião por identidade: Funciona, Não funciona
    ou Funciona em parte. Mudar de opinião substitui a anterior; nova versão começa
    sem opiniões. Não existe campo livre de avaliação.
@@ -156,9 +167,13 @@ a cor dos campos, botões e outros tipos de comando.
 Com a cor da instância desativada, a gradação aparece somente no título.
 O recuo indica aninhamento sem
 linhas verticais à esquerda. Os botões **+** têm cor uniforme em todos os níveis;
-todos os marcadores medem um sexto da largura do bloco principal, inclusive os
-internos, e ficam alinhados à direita do seu nível. **Inserir aqui** conserva o
-destaque verde. Essas regras também valem quando a cor da instância está desativada.
+os marcadores mostram apenas o símbolo com margem e ficam à direita de seu nível.
+O ponto atual conserva o destaque verde e o nome acessível **Inserir aqui**.
+Cada bloco tem uma aba superior esquerda com o nome e largura ajustada ao conteúdo,
+limitada pelo container; campos podem quebrar de linha. O corpo inclui padding e
+cresce para mostrar os comandos internos. A biblioteca usa o mesmo desenho em
+prévias somente leitura, sem controles de edição. Essas regras também valem quando
+a cor da instância está desativada.
 
 A migração 006 guarda a opção em `configuracoes_editor`, com revisão, data e
 administrador da alteração. Escrita exige login administrativo/CSRF e rejeita

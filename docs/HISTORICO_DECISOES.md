@@ -90,6 +90,11 @@ anteriores. A especificação vigente está em [ESPECIFICACAO.md](ESPECIFICACAO.
 | 82 | Seta para baixo no campo numérico deve mover o cursor de inserção, sem diminuir o número | Foco na Programação e marcador depois do comando, preservando seu nível e valor; §3 |
 | 83 | Borda amarela às vezes não acompanha o clique no labirinto | Atualizar destaque em cada seleção; selecionar pelo cartão e ignorar respostas atrasadas de outra escolha; §6 |
 | 84 | No mobile, escolher o labirinto deve levar às opções de nova corrida | Rolar até partidas/treino após seleção do usuário, respeitando movimento reduzido; §6 |
+| 85 | Explicar "Meu programa" repetido e mostrar versões em cards na biblioteca | Título padrão de rascunhos distintos; cards identificam registro/estado/versão e mostram a prévia, sem apagar programas; §5 |
+| 86 | Blocos com aba superior esquerda, padding e largura pelo conteúdo, iguais no editor e na biblioteca | Renderização compartilhada, limitada à largura disponível, com cores e contorno dos laços preservados; §3 |
+| 87 | Remover Entrar no Repete e tornar + apenas símbolo com margem | + interno e setas navegam pelos laços; marcador compacto, ativo em verde; §3 |
+| 88 | Unificar dropdown e edição literal; tirar rótulo Variável e acrescentar vezes em Repete | Campo editável com lista de variáveis, digitação literal e destino sem rótulo visual redundante; §4 |
+| 89 | Rascunho com zero comandos não deve aparecer na biblioteca | Ocultar rascunhos vazios locais e do servidor, preservando os dados; §5 |
 
 ## Escolhas de implementação desta entrega
 

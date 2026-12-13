@@ -1,0 +1,37 @@
+export const cores={Fx:'#f99a9a',Fy:'#f99a9a',va_para_x:'#9addb0',va_para_y:'#9addb0',freio:'#8ccce4',delay:'#e8edf5',repeticao:'#f0d572',loop:'#f0d572',definir:'#d3b4ee',incrementar:'#d3b4ee',multiplicar:'#d3b4ee'};
+export function elemento(tag,text,attrs={}){
+    const e=document.createElement(tag);if(text!==undefined)e.textContent=text;
+    for(const [key,value] of Object.entries(attrs))e.setAttribute(key,value);return e;
+}
+export function criarBloco(comando,nivel=0,id=null){
+    const laco=['repeticao','loop'].includes(comando.tipo);
+    let cor=cores[comando.tipo];
+    if(laco)cor='#'+cor.slice(1).match(/../g).map(c=>Math.round(parseInt(c,16)*(.96**nivel)).toString(16).padStart(2,'0')).join('');
+    const bloco=elemento('li',undefined,{class:'bloco','data-tipo':comando.tipo});
+    if(id)bloco.id=id;bloco.style.setProperty('--cor-do-comando',cor);
+    const aba=elemento('span',window.BaboPrograma.TIPOS[comando.tipo],{class:'nome_bloco'});
+    const corpo=elemento('div',undefined,{class:'corpo_bloco'}),linha=elemento('div',undefined,{class:'linha_bloco'});
+    corpo.append(linha);bloco.append(aba,corpo);return {bloco,corpo,linha,nivelFilhos:nivel+(laco?1:0)};
+}
+export function mostrarPrograma(doc,container){
+    container.classList.add('programa_visual');
+    container.dataset.corDaInstanciaDoComando=document.getElementById('programa').dataset.corDaInstanciaDoComando||'true';
+    const nomes=new Map((doc.variaveis||[]).map(v=>[v.chave,v.nome]));
+    const argumento=(valor,variavel=false)=>elemento('span',valor,{class:'argumento_bloco'+(variavel?' referencia_variavel':'')});
+    let quantidade=0;
+    const visit=(list,nivel=0)=>{
+        const ol=elemento('ol',undefined,{class:'sequencia_programa'});
+        for(const n of list){
+            quantidade++;const {bloco,corpo,linha,nivelFilhos}=criarBloco(n,nivel);
+            if(n.destino)linha.append(argumento(nomes.get(n.destino)||'Variável indisponível',true));
+            if(n.tipo==='multiplicar')linha.append(elemento('span','por'));
+            if(n.tipo!=='loop')linha.append(argumento(n.valor?.variavel?nomes.get(n.valor.variavel)||'Variável indisponível':Number.isFinite(n.valor)?String(n.valor):'—',!!n.valor?.variavel));
+            if(n.tipo==='repeticao')linha.append(elemento('span','vezes'));
+            if(n.blocos)corpo.append(n.blocos.length?visit(n.blocos,nivelFilhos):elemento('span','Sem comandos',{class:'bloco_vazio'}));
+            ol.append(bloco);
+        }
+        return ol;
+    };
+    container.replaceChildren(doc.blocos?.length?visit(doc.blocos):elemento('p','Programa vazio: ainda não tem comandos.',{class:'programa_vazio'}));
+    return quantidade;
+}

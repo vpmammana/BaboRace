@@ -49,7 +49,7 @@ async function main(){
     assert.equal(await pa.evaluate(()=>document.activeElement.id),'programa');
     assert.equal(await pa.locator('#comando_1 + li .inserir.atual').count(),1);
     const variable=await pa.evaluate(()=>window.baborace.repo.doc.variaveis[0].chave);
-    await pa.locator('#origem_4').selectOption(variable);await settled(pa);
+    await pa.locator('#comando_4 .abrir_variaveis').click();await pa.getByRole('listbox',{name:'Variáveis disponíveis'}).getByRole('option',{name:'contador',exact:true}).click();await settled(pa);
     const saved=await pa.evaluate(()=>structuredClone(window.baborace.repo.doc));
     assert.equal(saved.blocos.length,4);assert.equal(saved.blocos[3].valor.variavel,variable);
     assert.equal(saved.blocos[2].tipo,'multiplicar');assert.equal(saved.blocos[2].destino,variable);assert.equal(saved.blocos[2].valor,-.5);
@@ -204,7 +204,7 @@ async function main(){
     assert.equal(await pm.locator('#chips output').innerText(),'21');
     await pm.locator('#comandos [data-tipo="repeticao"]').tap();await pm.locator('#valor_3').fill('3');await pm.locator('#valor_3').press('ArrowDown');
     assert.equal(await pm.locator('#valor_3').inputValue(),'3');assert.deepEqual(await pm.evaluate(()=>window.baborace.editor.cursor),{pai:0,indice:3});
-    await pm.locator('#comando_3').getByRole('button',{name:'Entrar no Repete',exact:true}).tap();await pm.locator('#comandos [data-tipo="delay"]').tap();
+    await pm.locator('.inserir[data-pai="3"][data-indice="0"]').tap();await pm.locator('#comandos [data-tipo="delay"]').tap();
     await pm.locator('#valor_4').fill('9');await pm.locator('#valor_4').press('ArrowDown');
     assert.equal(await pm.locator('#valor_4').inputValue(),'9');assert.deepEqual(await pm.evaluate(()=>window.baborace.editor.cursor),{pai:3,indice:1});
     assert.equal(await pm.evaluate(()=>document.activeElement.id),'programa');assert.equal(await pm.locator('#comando_4 + li .inserir.atual').count(),1);

@@ -150,8 +150,17 @@ O manifesto inicia em `html/laboratorio.html`. O service worker guarda somente
 assets públicos permitidos; PHP, identidade e páginas administrativas ficam fora
 do cache. Labirintos visitados online e imagens preparadas ficam disponíveis para
 treino offline; a primeira visita exige rede. IndexedDB conserva rascunhos e
-reenvia gravações ao reconectar. A atualização do worker aguarda o fechamento das
-abas antigas. Ao alterar os assets no futuro, incrementar a versão em `html/sw.js`.
+reenvia gravações ao reconectar. A atualização em segundo plano aguarda o
+fechamento das abas antigas; uma recarga comum pode continuar usando a versão
+anterior. **Atualizar aplicativo** na entrada, ou `html/atualizar.html`, busca e
+ativa a versão atual e retorna à entrada nesta aba. Outras abas não são
+recarregadas. Não apaga identidade, IndexedDB ou preferências.
+
+Ao alterar os assets no futuro, incrementar a versão em `html/versao.js`,
+compartilhada pelo worker e pelo atualizador. `atualizar.html`, `atualizar.js` e
+`versao.js` ficam fora da lista de cache offline. O atualizador exige rede e só
+declara sucesso após confirmar a versão ativa; uma falha oferece nova tentativa.
+Não orientar limpeza dos dados do site como rotina de atualização.
 
 Rascunhos pertencem à identidade deste navegador. Limpar seus dados perde a chave
 de acesso; outro dispositivo não recupera automaticamente rascunhos privados.

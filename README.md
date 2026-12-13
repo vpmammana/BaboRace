@@ -18,8 +18,8 @@ O Baborace está sempre em tempo de execução e é projetado para que a crianç
 
 ## Labirintos, biblioteca, variáveis e objetos — ambiente experimental
 
-O branch atual, `codex/volume-som`, acrescenta controle de volume à entrega de
-biblioteca e ao comando **Multiplique**. O ambiente oferece seleção de labirintos e partidas,
+O branch atual, `codex/atualizacao-pwa`, acrescenta atualização explícita da PWA
+à entrega de volume, biblioteca e comando **Multiplique**. O ambiente oferece seleção de labirintos e partidas,
 programas salvos no MySQL, variáveis, publicação e opiniões, objetos interativos e
 treino offline em PWA. O checkout é `/srv/baborace-biblioteca`, publicado na rota
 experimental `https://host.simserv.com.br/baborace-fisica/`. O jogo original continua
@@ -49,6 +49,12 @@ No canto superior direito, **Som ativado** liga/desliga os impactos e **Volume**
 ajusta de 0% a 100%. As duas preferências ficam guardadas neste navegador. O padrão
 de volume é 75%; o ganho máximo é quatro vezes o anterior. O controle funciona
 por toque ou teclado, mantendo a mesma altura da barra no celular.
+
+Se uma versão antiga esconder o controle, abra **Atualizar aplicativo** na entrada
+ou o [link direto de atualização](https://host.simserv.com.br/baborace-fisica/html/atualizar.html).
+O processo exige conexão, instala a versão atual e volta à entrada nesta aba,
+preservando identidade, programas e preferências. Não é necessário limpar os dados
+do navegador. O volume aparece depois de entrar em uma partida ou treino.
 
 Administração de mapas e objetos: `/baborace-fisica/html/admin_labirintos.php`,
 protegida pelo mesmo login administrativo por e-mail. Somente
@@ -425,6 +431,11 @@ NODE_PATH=/srv/baborace/runtime/browser/node_modules bash testes/administracao.s
 `testes/audio.cjs` mede a saída do Web Audio, verifica ganho, volume zero/mute,
 persistência das preferências, toque e disposição dos controles em cinco tamanhos
 de tela. Pode ser executado pelo mesmo runner com o argumento `audio`.
+
+`testes/pwa.cjs` reproduz a interface anterior ao volume com um worker novo em
+espera, verifica a atualização explícita, preservação dos dados e de outra aba,
+repetição após falha e recarga offline. Execute pelo runner com `pwa`; o teste
+utiliza os assets do commit `275b6be` no histórico local do Git.
 
 ## Histórico e retirada da publicação experimental
 

@@ -45,9 +45,9 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
 
 ### Trabalho atual
 
-- Branch `codex/volume-som`, checkout de execução `/srv/baborace-biblioteca`;
-  desenvolvimento/teste desta atualização em `/srv/baborace-volume`.
-- Base `275b6be`, retorno `rollback/antes-volume-som-20261212`. A expansão anterior
+- Branch `codex/atualizacao-pwa`, checkout de execução `/srv/baborace-biblioteca`;
+  desenvolvimento/teste desta atualização em `/srv/baborace-pwa`.
+- Base `14d0956`, retorno `rollback/antes-atualizacao-pwa-20261212`. A expansão anterior
   permanece no branch `codex/biblioteca-objetos`; seu retorno inicial é `d8319d9`.
 - Desenvolver e testar fora dos bind mounts da aplicação pública.
 - Não incluir credenciais, arquivos `.env`, tokens ou runtime nos commits.
@@ -219,6 +219,10 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
 - Não prometer execução contínua com navegador fechado ou sincronização de fundo
   garantida em todos os dispositivos.
 - Administração e sessões administrativas não entram no cache offline da PWA.
+- Atualização explícita por **Atualizar aplicativo** e `html/atualizar.html`,
+  preservando programas, identidade e preferências. Exige rede, confirma a versão
+  ativa e retorna à entrada na própria aba, sem recarregar outras partidas abertas.
+  A versão compartilhada pelo worker e atualizador fica em `html/versao.js`.
 
 ## 8. Queda de conexão e retorno
 

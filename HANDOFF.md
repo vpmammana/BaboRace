@@ -1,5 +1,39 @@
 # Handoff — biblioteca, labirintos e objetos do BaboRace, 12/12/2026
 
+## Atualização: PWA presa na versão anterior
+
+Branch `codex/atualizacao-pwa`, base `14d0956`, retorno
+`rollback/antes-atualizacao-pwa-20261212`. Desenvolvimento/teste em
+`/srv/baborace-pwa`; publicação pelo checkout `/srv/baborace-biblioteca`.
+O branch `codex/volume-som` permanece preservado.
+
+Reproduzido: o cache da interface anterior ao volume continua ativo após recarga
+comum, enquanto o worker novo aguarda. `html/atualizar.html` busca a versão atual,
+solicita sua ativação, confirma a versão ativa e retorna ao lobby nesta aba.
+Há link **Atualizar aplicativo** no lobby. O atualizador e seus scripts ficam
+fora da lista de cache; falha de rede oferece nova tentativa. Identidade anônima,
+IndexedDB/programas e preferências são preservados; outras abas não são recarregadas.
+Os controles de som aparecem dentro da partida/treino, no canto superior direito.
+
+Cache atual `baborace-lab-4`; incrementar `html/versao.js` nas próximas mudanças
+dos assets. Esse arquivo é comum ao worker e ao atualizador. A atualização normal
+em segundo plano continua aguardando as abas antigas; a ativação antecipada só
+aceita a solicitação da página de atualização. Não há mudança de banco/servidor
+nem necessidade de reiniciar serviços para esta entrega.
+
+`bash testes/administracao.sh pwa audio` passou com banco descartável e SMTP de
+captura: reproduz o cache antigo real do commit `275b6be`, verifica a atualização,
+preservação de programa/identidade/preferências/outra aba, falha e repetição,
+atualização já corrente, recarga offline e regressões de volume/toque/layout.
+Logs e captura: `runtime/pwa-integracao.log` e `runtime/pwa-atualizada-mobile.png`
+no worktree de desenvolvimento. Não houve envio de e-mail real.
+
+Retorno do checkout: `codex/volume-som`, sem migração/reinício. Clientes que já
+atualizaram podem conservar os assets novos até fechar todas as abas da PWA.
+Se precisar distribuir outro conjunto de assets de imediato, mantenha o
+atualizador e publique uma nova versão de cache; não limpe dados do site para
+forçar retorno, pois isso remove a identidade que acessa os rascunhos privados.
+
 ## Atualização: volume do som
 
 Branch `codex/volume-som`, base `275b6be`, retorno

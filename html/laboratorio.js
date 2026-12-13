@@ -270,6 +270,6 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySele
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instalacao=e;$('instalar').hidden=false;});
 $('instalar').onclick=async()=>{if(instalacao){await instalacao.prompt();instalacao=null;$('instalar').hidden=true;}};
 setInterval(()=>{if(modo==='lobby')listarPartidas();if(queda){if(queda.fim!==Infinity)estado();if(performance.now()>=queda.fim)oferecerSolo();}if(modo==='espera'&&rpc.aberto)retomarGrupo();},1000);
-if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>{});
 await rpc.iniciar();await atualizarCatalogo();
 window.baborace={rpc,repo,editor,visual,get modo(){return modo;},get sala(){return sala;},get carro(){return carro;},get pacote(){return pacote;}};

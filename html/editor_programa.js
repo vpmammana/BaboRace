@@ -51,12 +51,32 @@ export class EditorPrograma {
         list.splice(this.cursor.indice,0,n);this.cursor.indice++;this.mudou();this.renderizar();
         $('programa').querySelector('.inserir.atual')?.scrollIntoView({block:'nearest',inline:'nearest'});
     }
-    apagar(id){
+    async confirmarExclusao(doc,texto,existe){
+        if(this.confirmandoExclusao||this.doc!==doc||$('painel_programa').inert)return false;
+        this.confirmandoExclusao=true;fecharOpcoes();
+        const valido=()=>this.doc===doc&&!$('painel_programa').inert&&existe();
+        try{return !!await this.perguntar('Quer mesmo apagar?',texto,{
+            botoes:[{rotulo:'Cancelar',valor:false},{rotulo:'Apagar',valor:true}],valido
+        })&&valido();}finally{this.confirmandoExclusao=false;}
+    }
+    async apagar(id){
+        const doc=this.doc,n=this.todos().find(x=>x.id===id);if(!doc||!n)return;
+        const texto=`O comando “${window.BaboPrograma.TIPOS[n.tipo]}” será apagado.`+(n.blocos?.length?' Todos os comandos dentro dele também serão apagados.':'');
+        if(!await this.confirmarExclusao(doc,texto,()=>this.todos().includes(n)))return;
         const where=this.localiza(id);if(!where)return;
         this.lista(where.pai).splice(where.indice,1);
         if(!this.lista())this.cursor=where;
-        else if(this.cursor.pai===where.pai)this.cursor.indice=Math.min(this.cursor.indice,this.lista().length);
-        this.mudou();this.renderizar();
+        else if(this.cursor.pai===where.pai&&this.cursor.indice>where.indice)this.cursor.indice--;
+        this.foco='programa';this.mudou();this.renderizar();$('programa').focus({preventScroll:true});
+    }
+    async apagarVariavel(chave){
+        const doc=this.doc,v=doc?.variaveis.find(x=>x.chave===chave);if(!v)return;
+        const emUso=()=>this.todos().some(n=>n.destino===chave||n.valor?.variavel===chave);
+        const avisarUso=()=>this.avisar('Esta variável está em uso. Apague ou altere os comandos que a utilizam.');
+        if(emUso()){avisarUso();return;}
+        if(!await this.confirmarExclusao(doc,`A variável “${v.nome}” será apagada.`,()=>doc.variaveis.includes(v)))return;
+        if(emUso()){avisarUso();return;}
+        doc.variaveis=doc.variaveis.filter(x=>x!==v);this.mudou();this.renderizar();$('criar_variavel').focus({preventScroll:true});
     }
     atualizarValores(values){this.valores=values||{};for(const out of $('chips').querySelectorAll('output'))out.textContent=String(this.valores[out.dataset.chave]??0);}
     dropdownVariavel(selected,label,change){
@@ -73,8 +93,7 @@ export class EditorPrograma {
             const chip=elemento('span',undefined,{class:'chip'});chip.append(elemento('span',v.nome));
             chip.append(elemento('output',String(this.valores[v.chave]??0),{'data-chave':v.chave,'aria-label':`Valor de ${v.nome}`}));
             const del=elemento('button','×',{'aria-label':`Excluir variável ${v.nome}`});
-            del.onclick=()=>{if(this.todos().some(n=>n.destino===v.chave||n.valor?.variavel===v.chave)){this.avisar('Esta variável está em uso. Apague ou altere os comandos que a utilizam.');return;}
-                this.doc.variaveis=this.doc.variaveis.filter(x=>x.chave!==v.chave);this.mudou();this.renderizar();};
+            del.onclick=()=>this.apagarVariavel(v.chave);
             chip.append(del);$('chips').append(chip);
         }
         const visit=(list,pai,repeticoes=0)=>{
@@ -108,7 +127,7 @@ export class EditorPrograma {
             }else if(e.key==='Enter'&&edit.classList.contains('valor_comando')){e.preventDefault();if(!e.repeat)this.executar();}
             return;
         }
-        if(e.target.closest('.inserir')&&['Enter',' '].includes(e.key))return;
+        if(e.target.closest('#programa button,#chips button')&&['Enter',' '].includes(e.key))return;
         const key=e.key.toLowerCase();
         if(key===' '){e.preventDefault();this.foco=this.foco==='comandos'?'programa':'comandos';$(this.foco).focus({preventScroll:true});this.focoVisual();return;}
         if(key==='enter'){

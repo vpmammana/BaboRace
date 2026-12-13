@@ -18,8 +18,9 @@ O Baborace está sempre em tempo de execução e é projetado para que a crianç
 
 ## Labirintos, biblioteca, variáveis e objetos — ambiente experimental
 
-O branch atual, `codex/cards-blocos`, apresenta a biblioteca em cards com prévias e
-os comandos como blocos com aba e campo único para número/variável, mantendo miniaturas, cores, PWA, volume,
+O branch atual, `codex/confirmacao-exclusao`, pede confirmação antes de apagar comandos
+ou variáveis. Mantém a biblioteca em cards com prévias e os comandos como blocos
+com aba e campo único para número/variável, além de miniaturas, cores, PWA, volume,
 biblioteca e comando **Multiplique**. O ambiente oferece seleção de labirintos e partidas,
 programas salvos no MySQL, variáveis, publicação e opiniões, objetos interativos e
 treino offline em PWA. O checkout é `/srv/baborace-biblioteca`, publicado na rota
@@ -53,6 +54,15 @@ Rascunhos diferentes podem ter o mesmo título. A biblioteca distingue cada regi
 por identificador, estado e versão, com contagem e prévia completa dos comandos.
 Carregar uma publicação cria uma cópia própria; registros existentes são preservados.
 Rascunhos sem comandos ficam ocultos na biblioteca, inclusive os guardados offline.
+**Abrir rascunho** retoma o mesmo registro: o salvamento automático substitui seu
+conteúdo, sem guardar versões anteriores. Estar nessa janela não significa estar
+publicado. Separar rascunhos e versões consolidadas está em discussão; o fluxo de
+versionamento não foi alterado nesta atualização.
+
+No editor experimental, **×** e **Delete** abrem **Quer mesmo apagar?**; Cancelar
+recebe o foco inicial e Escape cancela. Apagar Repete/Loop avisa que remove também
+os comandos internos. Variáveis usadas continuam protegidas. Uma lista de undo
+foi proposta, mas ainda não está implementada.
 
 **Sair** ou Escape abre a saída da partida. Desconexões reservam o carrinho por dez
 segundos, com contagem antes de oferecer solo. Voltar ao grupo depois de jogar solo

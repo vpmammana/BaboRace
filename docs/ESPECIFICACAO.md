@@ -1,6 +1,6 @@
 # BaboRace — especificação consolidada da conversa
 
-Atualizada em 12/12/2026. Este documento reúne os requisitos do histórico disponível,
+Atualizada em 13/12/2026. Este documento reúne os requisitos do histórico disponível,
 incluindo correções posteriores. É uma consolidação, não uma transcrição literal.
 O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da discussão.
 
@@ -45,11 +45,11 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
 
 ### Trabalho atual
 
-- Branch `codex/cards-blocos`, checkout de execução `/srv/baborace-biblioteca`;
+- Branch `codex/confirmacao-exclusao`, checkout de execução `/srv/baborace-biblioteca`;
   desenvolvimento/verificação desta atualização em `/srv/baborace-miniaturas`.
 - O branch fica no desenvolvimento; publicação fixa o checkout de execução no
   commit testado, permitindo novas edições no dev sem alterar o site.
-- Base `358467c`, retorno `rollback/antes-cards-blocos-20261213`. A expansão anterior
+- Base `637802d`, retorno `rollback/antes-confirmacao-exclusao-20261213`. A expansão anterior
   permanece no branch `codex/biblioteca-objetos`; seu retorno inicial é `d8319d9`.
 - Desenvolver e testar fora dos bind mounts da aplicação pública.
 - Não incluir credenciais, arquivos `.env`, tokens ou runtime nos commits.
@@ -90,7 +90,15 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
 - Com o labirinto em foco, atalhos de programação são encaminhados ao editor e
   não deslocam o container por scroll nativo.
 - Corrigir faixa superior: comandos e seta não podem sobrepor a borda ou sumir.
-- Delete apaga o próximo comando; Enter inicia/interrompe a execução.
+- Delete solicita confirmação para apagar o próximo comando; Enter inicia/interrompe a execução.
+- **×** em comando ou variável abre **Quer mesmo apagar?**, com Cancelar como
+  foco inicial, Escape para cancelar e Apagar para confirmar. Remover um laço
+  avisa que seus comandos internos também serão apagados. Cancelar preserva
+  conteúdo e ponto de inserção. Variáveis referenciadas continuam protegidas.
+  Respostas atrasadas não podem apagar outro documento/objeto, e solicitações
+  repetidas não acumulam confirmações de exclusão.
+- Discutir lista de undo antes de implementá-la: histórico por rascunho, restauração
+  de blocos/variáveis, desfazer/refazer e agrupamento de digitação. Ainda não entregue.
 - `loop` repete sem contador até interrupção; aceita blocos internos, inclusive
   `repete`. Loop vazio precisa ceder tempo e permitir interrupção.
 - Não expandir loop infinito em memória. Comandos depois de loop infinito não
@@ -189,6 +197,19 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
   rascunho próprio e uma nova versão ao publicar; preservar vínculo de origem.
 - Publicações imutáveis permitem identificar exatamente a versão executada e
   avaliada. Não produzir versão pública a cada tecla.
+- **Diagnóstico de 13/12/2026:** a biblioteca atual também lista rascunhos privados.
+  Abrir um deles reutiliza seu ID; autosave substitui o conteúdo, sem versão anterior
+  separada. A publicação cria proteção apenas após **Gravar e publicar**. Carregar
+  publicação cria cópia imediatamente, mesmo sem edição; não ocorre apenas na
+  primeira alteração. A revisão do rascunho é contador de conflito, não histórico.
+  Relato do Labirinto gigante reproduzido em banco descartável; consulta de produção
+  não encontrou publicação consolidada nesse labirinto. Não identificar um rascunho
+  específico como sendo do usuário sem conhecer a identidade de seu navegador.
+- **Em discussão após a correção do usuário:** biblioteca exclusivamente de
+  versões consolidadas, rascunhos separados e primeira alteração criando nova
+  versão em preparação ligada à origem. Não tratar isso como já implementado
+  nem migrar/publicar rascunhos existentes sem decisão. Manter publicação explícita
+  como regra anterior até eventual revisão pelo usuário.
 - Recuperar programa depois de queda de conexão; permitir carregar programas da
   biblioteca do labirinto.
 - Mesmo labirinto, outra instância: levar o programa, reiniciando o estado de jogo.

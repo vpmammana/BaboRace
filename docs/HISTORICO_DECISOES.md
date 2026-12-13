@@ -95,6 +95,9 @@ anteriores. A especificação vigente está em [ESPECIFICACAO.md](ESPECIFICACAO.
 | 87 | Remover Entrar no Repete e tornar + apenas símbolo com margem | + interno e setas navegam pelos laços; marcador compacto, ativo em verde; §3 |
 | 88 | Unificar dropdown e edição literal; tirar rótulo Variável e acrescentar vezes em Repete | Campo editável com lista de variáveis, digitação literal e destino sem rótulo visual redundante; §4 |
 | 89 | Rascunho com zero comandos não deve aparecer na biblioteca | Ocultar rascunhos vazios locais e do servidor, preservando os dados; §5 |
+| 90 | Perguntar "quer mesmo apagar" ao clicar em ×; depois discutir lista de undo | Modal para comandos/variáveis e Delete, cancelamento padrão e aviso de subárvore; undo somente em discussão; §3 |
+| 91 | Programa consolidado não deve ser alterado; carregar e alterar deve gerar nova versão; usuário contesta equivalência com o código atual | Registrar a diferença: o modal também contém rascunhos mutáveis, cópia só na carga de publicação e consolidação explícita; reorganização/versionamento em discussão; §5 |
+| 92 | No Gigante, carregar o único programa, alterar e voltar mostra somente o alterado | Reproduzido em banco isolado: Abrir rascunho mantém ID e autosave substitui conteúdo; produção sem publicações do Gigante na consulta; não atribuir registro a navegador sem sua identidade; §5 |
 
 ## Escolhas de implementação desta entrega
 

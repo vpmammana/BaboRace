@@ -19,8 +19,12 @@ ao motor comum e ao catálogo SQL, mantendo o mesmo endereço e checkout de exec
    partidas; a cópia local permanece disponível offline. Treinos
    não ocupam vagas públicas; partidas públicas sempre executam no servidor.
 2. Clicar nos comandos para inserir no **+** verde (**Inserir aqui**). A/D selecionam, S insere,
-   Espaço alterna foco; setas navegam e entram/saem de blocos. Delete apaga o bloco
-   seguinte. Dentro de um campo numérico, seta para baixo mantém o valor e leva
+   Espaço alterna foco; setas navegam e entram/saem de blocos. Delete solicita
+   confirmação para apagar o bloco seguinte, assim como **×**. O modal pergunta
+   **Quer mesmo apagar?**, com Cancelar inicialmente selecionado; Escape cancela.
+   Apagar Repete/Loop inclui seus comandos internos e o aviso informa isso.
+   Variável em uso continua sem poder ser apagada. Dentro de um campo numérico,
+   seta para baixo mantém o valor e leva
    **Inserir aqui** para depois do comando no mesmo nível, com foco na Programação.
    O **+** interno posiciona a inserção dentro de Repete/Loop, substituindo Entrar.
    Os outros atalhos de edição dos campos permanecem disponíveis.
@@ -40,8 +44,10 @@ ao motor comum e ao catálogo SQL, mantendo o mesmo endereço e checkout de exec
    zero. `repete` avalia o contador na entrada; `loop` repete até interrupção.
 5. O rascunho salva automaticamente, com atraso de 650 ms após edição. O status
    distingue edição local de confirmação no servidor. **Gravar e publicar** cria
-   uma versão pública imutável. Editá-la gera rascunho próprio; publicar gera outra
-   versão da família e conserva a versão de origem.
+   uma versão pública imutável. Carregá-la cria um rascunho próprio antes da edição;
+   publicar esse rascunho gera outra versão da família e conserva a versão de origem.
+   **Abrir rascunho**, por outro lado, retoma o mesmo registro e as edições substituem
+   seu conteúdo. O contador de revisão detecta conflitos, mas não guarda snapshots.
 6. **Biblioteca** lista publicações e os rascunhos desta identidade no labirinto.
    Cada registro aparece em um card com identificador, estado, número da versão
    publicada, contagem e prévia completa dos blocos. **Meu programa** é somente
@@ -55,6 +61,19 @@ ao motor comum e ao catálogo SQL, mantendo o mesmo endereço e checkout de exec
 7. **Sair** ou Escape confirma a saída e libera o carrinho. Trocar de instância do
    mesmo labirinto conserva o programa. Trocar de labirinto durante a sessão abre
    programa vazio; os anteriores continuam na biblioteca correspondente.
+
+O relato de 13/12/2026 sobre o Labirinto gigante foi reproduzido em banco descartável:
+abrir o único card de rascunho, alterar e retornar deixa um único card com o mesmo
+identificador e conteúdo alterado. Na consulta de produção, não havia publicações
+consolidadas nesse labirinto. A janela mistura rascunhos editáveis e publicações;
+não equivale a uma coleção exclusivamente imutável. A separação **Meus rascunhos /
+Biblioteca publicada** e o momento de criar a versão derivada estão em discussão.
+Nenhuma migração de programas ou mudança de versionamento foi feita nesta entrega.
+
+Undo também está em discussão: lista de alterações por rascunho, incluindo blocos
+internos e variáveis, agrupamento da digitação e desfazer/refazer. A proposta é
+guardar um histórico limitado no navegador e salvar a restauração como edição
+nova, sem retroceder revisões do servidor nem alterar publicações consolidadas.
 
 ## Banco relacional e estado em memória
 

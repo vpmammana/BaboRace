@@ -1,5 +1,57 @@
 # Handoff — biblioteca, labirintos e objetos do BaboRace, 13/12/2026
 
+## Atualização: confirmação de exclusão e diagnóstico do versionamento
+
+Desenvolvimento em `/srv/baborace-miniaturas`, branch `codex/confirmacao-exclusao`.
+Base `637802d`, retorno `rollback/antes-confirmacao-exclusao-20261213`.
+Publicação pelo checkout `/srv/baborace-biblioteca`, fixado no commit testado;
+o branch continua no desenvolvimento. Apenas frontend/documentação/testes;
+sem alteração no DDL/API/servidor ou no fluxo de versionamento.
+
+**×** em comandos/variáveis e **Delete** agora perguntam **Quer mesmo apagar?**.
+Cancelar recebe o foco inicial; Enter nesse botão ou Escape cancela. O aviso
+de Repete/Loop inclui os comandos internos. Variáveis usadas continuam protegidas.
+Enter/Espaço no botão × o ativam sem executar o programa ou alternar o painel.
+Confirmações repetidas são ignoradas; respostas atrasadas não atingem outro
+documento nem outro objeto com ID reutilizado. Remover um laço reposiciona o
+marcador quando ele estava dentro da subárvore; apagar um irmão anterior conserva
+o ponto de inserção relativo aos restantes. Modal tem nome/descrição acessíveis.
+Cache PWA `baborace-lab-12`.
+
+Testes aprovados com banco e SMTP descartáveis:
+`testes/administracao.sh confirmacao_exclusao biblioteca pwa`.
+Log `runtime/exclusao-integracao.log`, imagens `runtime/exclusao-desktop.png` e
+`runtime/exclusao-mobile.png` (320×568), no desenvolvimento. Cobertura inclui
+cancelamento sem escrita, árvore aninhada, persistência/reload, teclado/toque,
+variáveis referenciadas, alvo obsoleto e atualização offline preservando programas.
+
+**Correção da afirmação anterior sobre a biblioteca:** usuário carregou o único
+card do Gigante, editou e encontrou apenas o alterado. Reproduzido em banco
+descartável: rascunho com Força X 10 passa a 25, mesmo ID, revisão 2→3, um único
+card ao voltar ao lobby. `carregarDaBiblioteca` usa `repo.recuperar` para rascunho;
+o autosave altera o registro. A revisão conta conflitos e não conserva snapshots.
+`repo.novo` só é usado ao carregar uma publicação e cria cópia antes de editar.
+Servidor rejeita salvar publicação; esse código foi conferido também na imagem
+em execução, com hash igual ao checkout. Asset público do repositório também igual.
+Consulta somente leitura de produção encontrou oito rascunhos e zero publicações
+no momento da verificação; no Gigante havia quatro rascunhos (um vazio). Não é
+possível atribuir um ID ao navegador do usuário sem a identidade desse navegador.
+O modal lista apenas seus rascunhos e as publicações, ocultando rascunhos vazios.
+Evidências no dev: `runtime/diagnostico-rascunho.cjs`, `.log` e `.png`.
+Nenhum programa/partida público foi criado ou alterado para esse diagnóstico.
+
+**Ainda em discussão:** separar Meus rascunhos de Biblioteca publicada, manter
+consolidados imutáveis e criar uma versão em preparação na primeira alteração,
+vinculada à origem. Preservar a ação explícita Gravar e publicar até outra decisão.
+Não apresentar essa proposta como já entregue. Undo não foi implementado:
+proposta de histórico limitado por rascunho no IndexedDB, ações de edição agrupadas,
+restauração de blocos/variáveis, desfazer/refazer e salvamento da restauração como
+edição nova com revisão atual. Sem desfazer estado da corrida ou publicações.
+
+Retorno: fixar o checkout de execução em `637802d` ou no tag acima e atualizar a
+PWA dos clientes. Formato e dados permanecem compatíveis; serviços não precisam
+ser reiniciados. Publicação e conferência externa pendentes nesta revisão do handoff.
+
 ## Atualização: cards da biblioteca e blocos com abas
 
 Desenvolvimento em `/srv/baborace-miniaturas`, branch `codex/cards-blocos`.

@@ -3,8 +3,9 @@
 ## Atualização: alvos individuais em Se tocar
 
 Dev `/srv/baborace-miniaturas`, branch `codex/se-tocar-alvos`, base `153b6a2`.
-Retorno `rollback/antes-se-tocar-alvos-20261213`. Publicação em preparação; a
-execução `/srv/baborace-biblioteca` continua na versão anterior até o deploy.
+Retorno `rollback/antes-se-tocar-alvos-20261213`. Implementação `def38e2`,
+publicada em 13/12/2026 às 19h50 (America/Bahia). Branch e tag enviados ao GitHub.
+Execução `/srv/baborace-biblioteca` fixada na entrega; dev permanece no branch.
 
 Se tocar mantém Qualquer objeto, Qualquer carrinho e Qualquer um, e acrescenta
 os grupos **Objetos deste labirinto** e **Carrinhos deste labirinto**, com todos
@@ -47,19 +48,30 @@ upgrade 011 e reaplicação, dois objetos iguais, ids de outro labirinto rejeita
 carro específico nos dois jogadores, Chegada, biblioteca/clone imutável, cascata,
 320 px, execução/recuperação offline, contador e modal de variáveis. O primeiro
 teste novo precisou ajustar somente sua comparação de autoria ao abrir a mesma
-publicação com outra identidade. Instalação do zero, upgrade, autenticação administrativa e biblioteca também
-passaram (`runtime/alvos-base-final.log`). Publicação pendente da verificação
-da partida ativa; registrar o deploy abaixo quando realizado.
+publicação com outra identidade. Instalação do zero, upgrade, autenticação
+administrativa e biblioteca também passaram (`runtime/alvos-base-final.log`).
 
-Imagens candidatas `baborace-fisica-{web,websocket}:se-tocar-alvos` são as da
+Imagens da entrega `baborace-fisica-{web,websocket}:se-tocar-alvos` são as da
 integração final, com todos os 12 SQLs e arquivos Node/motores conferidos por hash.
 Backup protegido preparado em
-`/srv/backups/baborace-fisica/antes-se-tocar-alvos-20261213-194321.sql` (600),
+`/srv/backups/baborace-fisica/antes-se-tocar-alvos-20261213-194832.sql` (600),
 imagens anteriores `:antes-se-tocar-alvos-20261213`. Na execução há scripts e
 manifestos `runtime/alvos-{preparar,congelados,publicacao,publico,partidas}.*`.
-A consulta inicial encontrou uma partida ativa com um jogador no labirinto 4;
-conferir novamente e preservar a partida, ou obter autorização concreta antes
-de reiniciar o servidor. Main e `/baborace/` original preservados.
+A publicação aguardou o fim da partida ativa. Depois que o usuário fechou a aba,
+consultas antes dos dois reinícios confirmaram zero partidas/jogadores/reservas
+nos quatro labirintos. Web novo aplicou 012 ainda com o frontend antigo; depois
+WS novo saudável e troca do checkout. Main e `/baborace/` original preservados.
+
+Verificação pública: os seis serviços saudáveis, só web/WS experimentais recriados;
+banco experimental e serviços originais mantiveram IDs/início. Assets públicos,
+arquivos Node e checksum 012 iguais aos testados. Os quatro mapas publicados
+mantiveram paredes, perfis, carrinhos, definições/posições de objetos e eventos.
+Fixture somente no navegador confirmou categorias + todos os elementos, nomes
+na prévia, seleção por id, física específica e layout 320/390/1440 px, PWA 19,
+sem gravar programa, partida, mapa ou configuração pública. Logs na execução:
+`runtime/alvos-{publicacao,publico}.log`, `alvos-deploy-{web,websocket}.log`,
+`alvos-partidas-antes-{web,websocket}.log`; fingerprints/manifesto em
+`alvos-{congelados,antes}.json`. Usar **Atualizar aplicativo** no cache antigo.
 
 Retorno: manter DDL 012 e dados. Após salvar referências individuais, um servidor
 anterior não deve regravar esses programas como categorias nem ignorar seus ids;

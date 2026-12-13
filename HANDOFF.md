@@ -7,6 +7,10 @@ Branch `codex/atualizacao-pwa`, base `14d0956`, retorno
 `/srv/baborace-pwa`; publicação pelo checkout `/srv/baborace-biblioteca`.
 O branch `codex/volume-som` permanece preservado.
 
+Implementação `2a96b9b`, publicada em 12/12/2026 às 22h20 (America/Bahia).
+Branch e tag de retorno enviados ao GitHub; worktree de desenvolvimento destacado
+nesse commit. O checkout de execução acompanha `codex/atualizacao-pwa`.
+
 Reproduzido: o cache da interface anterior ao volume continua ativo após recarga
 comum, enquanto o worker novo aguarda. `html/atualizar.html` busca a versão atual,
 solicita sua ativação, confirma a versão ativa e retorna ao lobby nesta aba.
@@ -27,6 +31,13 @@ preservação de programa/identidade/preferências/outra aba, falha e repetiçã
 atualização já corrente, recarga offline e regressões de volume/toque/layout.
 Logs e captura: `runtime/pwa-integracao.log` e `runtime/pwa-atualizada-mobile.png`
 no worktree de desenvolvimento. Não houve envio de e-mail real.
+
+Verificação pública: oito arquivos servidos por HTTPS correspondem ao commit;
+o link do lobby atualiza para a versão 4 no Chrome em viewport móvel, conserva
+identidade/volume e retorna à entrada sem erros. Os seis serviços do original e
+experimental conservaram IDs e horários de início. Logs no checkout de execução:
+`runtime/pwa-publicacao.log` e `runtime/pwa-navegador-publico.log`. Nenhum programa,
+partida ou publicação de teste foi criado no ambiente público.
 
 Retorno do checkout: `codex/volume-som`, sem migração/reinício. Clientes que já
 atualizaram podem conservar os assets novos até fechar todas as abas da PWA.

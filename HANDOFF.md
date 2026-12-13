@@ -1,5 +1,70 @@
 # Handoff — biblioteca, labirintos e objetos do BaboRace, 13/12/2026
 
+## Atualização: alvos individuais em Se tocar
+
+Dev `/srv/baborace-miniaturas`, branch `codex/se-tocar-alvos`, base `153b6a2`.
+Retorno `rollback/antes-se-tocar-alvos-20261213`. Publicação em preparação; a
+execução `/srv/baborace-biblioteca` continua na versão anterior até o deploy.
+
+Se tocar mantém Qualquer objeto, Qualquer carrinho e Qualquer um, e acrescenta
+os grupos **Objetos deste labirinto** e **Carrinhos deste labirinto**, com todos
+os elementos da definição publicada. Objetos repetidos têm opções separadas,
+como Caixa 1 e Caixa 2, e posição inicial na dica. A numeração segue a ordem
+estável das colocações. Inclui o próprio carro, identificado como “seu carrinho”,
+mas contato consigo mesmo continua falso. O alvo acompanha a identidade do carro,
+não o jogador que ocupa a vaga. Carrinhos ausentes da física do treino/solo
+continuam sem produzir contato; os remotos congelados são apenas visuais.
+
+AST: `{tipo:'objeto'|'carrinho',id:<inteiro positivo>}` seleciona um elemento;
+sem id preserva a categoria. `qualquer` não aceita id. Para objetos, id é a
+colocação em `labirinto_objetos`, não o modelo: no mundo físico usa-se o negativo
+desse número. Carrinhos usam seu id positivo. Mudar a posição não muda o alvo.
+O catálogo e nomes são compartilhados entre editor e prévia da biblioteca.
+Biblioteca guarda referências, não cópias dos nomes. Alvo ausente é mostrado como
+indisponível, sem substituí-lo silenciosamente por uma categoria.
+
+DDL **012_alvos_contato_individuais.sql** adiciona `objeto_colocacao_id` e
+`carrinho_id` opcionais a `alvos_contato_comando`. FKs verificam a existência;
+CHECK impede combinar tipo e identidade incompatíveis; o vínculo com comandos
+mantém exclusão em cascata. A pertinência ao labirinto do programa é verificada
+no servidor dentro da transação de gravação e ao executar, usando o catálogo da
+partida. Não adiciona labirinto_id redundante nem altera DDL anterior. Clonar
+publicação preserva os ids e a publicação original; programas entre labirintos
+continuam separados. A migração mantém todas as categorias antigas sem id.
+
+Motor mantém contagens de contatos ativos e sequência do último toque por id,
+além das categorias. Memória limitada aos atores do mundo, sem fila de eventos.
+Cada comando observa os toques desde sua própria última passagem, inclusive
+coletas já removidas e contatos rápidos. Categorias e alvos individuais podem
+reagir ao mesmo toque independentemente. Reiniciar a execução descarta histórico
+encerrado; encostar continuamente mantém verdadeiro. Ordem de execução e Bloco
+preservados; nenhuma interrupção assíncrona ou mensagem extra de WebSocket.
+
+Cache PWA **19**. Validação: 57 unitários (`runtime/alvos-unit-final.log`) e
+integrações `se_tocar alvos_contato batidas_variaveis pwa` aprovadas em banco/SMTP
+descartáveis (`runtime/alvos-regressao-final.log`). Cobrem categorias antigas,
+upgrade 011 e reaplicação, dois objetos iguais, ids de outro labirinto rejeitados,
+carro específico nos dois jogadores, Chegada, biblioteca/clone imutável, cascata,
+320 px, execução/recuperação offline, contador e modal de variáveis. O primeiro
+teste novo precisou ajustar somente sua comparação de autoria ao abrir a mesma
+publicação com outra identidade. Instalação do zero, upgrade, autenticação administrativa e biblioteca também
+passaram (`runtime/alvos-base-final.log`). Publicação pendente da verificação
+da partida ativa; registrar o deploy abaixo quando realizado.
+
+Imagens candidatas `baborace-fisica-{web,websocket}:se-tocar-alvos` são as da
+integração final, com todos os 12 SQLs e arquivos Node/motores conferidos por hash.
+Backup protegido preparado em
+`/srv/backups/baborace-fisica/antes-se-tocar-alvos-20261213-194321.sql` (600),
+imagens anteriores `:antes-se-tocar-alvos-20261213`. Na execução há scripts e
+manifestos `runtime/alvos-{preparar,congelados,publicacao,publico,partidas}.*`.
+A consulta inicial encontrou uma partida ativa com um jogador no labirinto 4;
+conferir novamente e preservar a partida, ou obter autorização concreta antes
+de reiniciar o servidor. Main e `/baborace/` original preservados.
+
+Retorno: manter DDL 012 e dados. Após salvar referências individuais, um servidor
+anterior não deve regravar esses programas como categorias nem ignorar seus ids;
+preservar leitura/execução compatíveis ao reverter somente a apresentação.
+
 ## Atualização: batidas na parede, templates e modal de variáveis
 
 Dev `/srv/baborace-miniaturas`, branch `codex/batidas-parede-variaveis`, base

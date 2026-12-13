@@ -17,8 +17,35 @@
     });
     const ALVOS_CONTATO=Object.freeze({objeto:'Qualquer objeto',carrinho:'Qualquer carrinho',qualquer:'Qualquer um'});
     function validaAlvoContato(alvo) {
-        if(!alvo||typeof alvo!=='object'||Array.isArray(alvo)||!Object.hasOwn(ALVOS_CONTATO,alvo.tipo)||Object.hasOwn(alvo,'id'))throw new Error('Escolha a categoria do alvo de Se tocar.');
+        if(!alvo||typeof alvo!=='object'||Array.isArray(alvo)||!Object.hasOwn(ALVOS_CONTATO,alvo.tipo))throw new Error('Escolha o alvo de Se tocar.');
+        if(Object.hasOwn(alvo,'id')){
+            if(alvo.tipo==='qualquer'||!Number.isSafeInteger(alvo.id)||alvo.id<1||alvo.id>2147483647)throw new Error('Alvo específico de Se tocar inválido.');
+            return {tipo:alvo.tipo,id:alvo.id};
+        }
         return {tipo:alvo.tipo};
+    }
+    function catalogoAlvosContato(labirinto) {
+        const entries=[];
+        for(const [tipo,atores] of [['objeto',labirinto?.objetos||[]],['carrinho',labirinto?.carrinhos||[]]]){
+            const nomes=new Map(),vistos=new Map();
+            for(const a of atores)nomes.set(a.nome,(nomes.get(a.nome)||0)+1);
+            for(const a of atores){
+                const ordem=(vistos.get(a.nome)||0)+1;vistos.set(a.nome,ordem);
+                entries.push({tipo,id:Math.abs(a.id),nome:(a.nome||(tipo==='objeto'?'Objeto':'Carrinho'))+(nomes.get(a.nome)>1?' '+ordem:''),x:a.x,y:a.y});
+            }
+        }
+        return entries;
+    }
+    function nomeAlvoContato(alvo,catalogo=[]) {
+        if(alvo?.id!==undefined)return catalogo.find(a=>a.tipo===alvo.tipo&&a.id===alvo.id)?.nome||'Alvo indisponível';
+        return ALVOS_CONTATO[alvo?.tipo]||'Alvo não definido';
+    }
+    function validaAlvosContato(blocos,labirinto) {
+        const ids=new Set(catalogoAlvosContato(labirinto).map(a=>a.tipo+':'+a.id));
+        const visit=nodes=>{for(const n of nodes){
+            if(n.tipo==='se_tocar'&&n.alvo.id!==undefined&&!ids.has(n.alvo.tipo+':'+n.alvo.id))throw new Error('O alvo de Se tocar não pertence a este labirinto.');
+            if(BLOCOS.includes(n.tipo))visit(n.blocos);
+        }};visit(blocos);
     }
     function validaPrograma(blocos, variaveis = []) {
         if (!Array.isArray(variaveis) || variaveis.length > 32) throw new Error('Use no máximo 32 variáveis.');
@@ -68,8 +95,9 @@
         return value;
     }
     class ProgramaVM {
-        constructor(blocos, variaveis, lerSistema=()=>{throw new Error('Posição do carrinho indisponível.');}, lerContato=()=>{throw new Error('Contato do carrinho indisponível.');}) {
+        constructor(blocos, variaveis, lerSistema=()=>{throw new Error('Posição do carrinho indisponível.');}, lerContato=()=>{throw new Error('Contato do carrinho indisponível.');}, labirinto=null) {
             const ast=validaPrograma(blocos,variaveis);
+            if(labirinto)validaAlvosContato(ast.blocos,labirinto);
             this.valores=Object.fromEntries(ast.variaveis.map(v=>[v.chave,0]));
             this.stack=[{nodes:ast.blocos,index:0,remaining:1,id:null}];
             this.espera=0; this.passos=0;
@@ -123,5 +151,5 @@
             return {tipo:'delay',valor:1,id:this.stack.at(-1)?.id??null};
         }
     }
-    return {TIPOS,LACOS,BLOCOS,PARAMETROS,VARIAVEIS_SISTEMA,ALVOS_CONTATO,validaAlvoContato,validaPrograma,ProgramaVM};
+    return {TIPOS,LACOS,BLOCOS,PARAMETROS,VARIAVEIS_SISTEMA,ALVOS_CONTATO,validaAlvoContato,catalogoAlvosContato,nomeAlvoContato,validaAlvosContato,validaPrograma,ProgramaVM};
 });

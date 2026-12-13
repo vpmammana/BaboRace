@@ -90,6 +90,8 @@ class PhysicsWorld {
       for(const [car,other] of [[a,b],[b,a]])if(car?.kind==='carrinho'&&other!==car&&['objeto','carrinho'].includes(other?.kind)){
         car.contacts[other.kind]++;
         car.touches[other.kind]=sequence;
+        car.contactsById.set(other.id,(car.contactsById.get(other.id)||0)+1);
+        car.touchesById.set(other.id,sequence);
       }
       for(const [sensor,car] of [[a,b],[b,a]]) if(sensor && car?.kind==='carrinho' &&
         ['coleta','gatilho','objetivo'].includes(sensor.behavior)) this.pendingSensors.push([sensor.id,car.id]);
@@ -100,6 +102,8 @@ class PhysicsWorld {
       const b=this.actors.get(contact.getFixtureB().getBody().getUserData());
       for(const [car,other] of [[a,b],[b,a]])if(car?.kind==='carrinho'&&other!==car&&['objeto','carrinho'].includes(other?.kind)){
         car.contacts[other.kind]=Math.max(0,car.contacts[other.kind]-1);
+        const remaining=(car.contactsById.get(other.id)||0)-1;
+        if(remaining>0)car.contactsById.set(other.id,remaining);else car.contactsById.delete(other.id);
       }
     });
     this.world.on('pre-solve', contact => {
@@ -157,7 +161,7 @@ class PhysicsWorld {
       body.setMassData({ mass: profile.massa, center: mass.center, I: mass.I * profile.massa / mass.mass });
     }
     const entry = { id: Number(actor.id), profile, body, jump: 0, run: 0, program: null, brakeTicks: 0,
-      kind:actor.kind||'carrinho',behavior:actor.comportamento||'solido',corpo:fixed?'estatico':'dinamico',batidas_parede:0,wallHitTick:-1,
+      kind:actor.kind||'carrinho',behavior:actor.comportamento||'solido',corpo:fixed?'estatico':'dinamico',batidas_parede:0,wallHitTick:-1,contactsById:new Map(),touchesById:new Map(),
       imagem:actor.imagem||null,aparencia:actor.aparencia||'padrao',nome:actor.nome||'',deformacao:actor.deformacao??.12,ativo:true,acionado:false,valores:{},contacts:{objeto:0,carrinho:0},touches:{objeto:0,carrinho:0} };
     body.setUserData(entry.id); this.actors.set(entry.id, entry);
     if (!(sensor || fixed || this.place(entry, Number(actor.x), Number(actor.y)))) {
@@ -198,8 +202,12 @@ class PhysicsWorld {
   }
 
   touched(actor, target, since) {
-    // Constant-size state per category, not a collision queue. Each Se tocar
-    // keeps its own cursor, so short impacts/collected sensors reach every branch.
+    // Counts and last-touch cursors, bounded by the actors in this world. Each
+    // Se tocar sees short impacts/collected sensors independently; no event queue.
+    if(target.id!==undefined){
+      const id=target.tipo==='objeto'?-target.id:target.id;
+      return (actor.contactsById.get(id)||0)>0||(actor.touchesById.get(id)||0)>since;
+    }
     const matches=kind=>actor.contacts[kind]>0||actor.touches[kind]>since;
     return target.tipo==='qualquer'?matches('objeto')||matches('carrinho'):matches(target.tipo);
   }
@@ -212,7 +220,7 @@ class PhysicsWorld {
       const vm=new ProgramaVM(nodes,variables,codigo=>codigo==='batidas_parede'?a.batidas_parede:a.body.getPosition()[VARIAVEIS_SISTEMA[codigo].eixo],(target,command)=>{
         const previous=checked.get(command)??since;checked.set(command,this.contactSequence);
         return this.touched(a,target,previous);
-      });
+      },this.options.labirinto);
       a.valores=vm.valores; a.run++;a.program={vm,steps:[],pc:0,continuous:vm.continuo,next:this.tick+COMMAND_TICKS};
       this.report(a,'iniciado'); return;
     }

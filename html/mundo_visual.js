@@ -52,7 +52,7 @@ export class MundoVisual {
         const actors=all.map(a=>({...a,profile:this.descriptors.get(a.id)?.perfil||a.profile,
             ...(solo&&previous.has(a.id)?{x:previous.get(a.id).x,y:previous.get(a.id).y,angulo:previous.get(a.id).angulo}:{})}));
         this.world=new window.BaboFisica.PhysicsWorld(this.pkg.mapa,actors,(_id,msg)=>this.status(msg),{
-            events:this.pkg.eventos,onImpact:m=>this.impacto({...m,tempo:performance.now()},performance.now()),onEvent:m=>this.evento(m),canInteract:id=>id===this.carId});
+            events:this.pkg.eventos,labirinto:this.pkg,onImpact:m=>this.impacto({...m,tempo:performance.now()},performance.now()),onEvent:m=>this.evento(m),canInteract:id=>id===this.carId});
         if(solo)for(const a of this.world.actors.values()){
             const s=previous.get(a.id);if(!s)continue;
             a.body.setTransform(window.planck.Vec2(s.x,s.y),s.angulo);a.ativo=s.ativo!==false;a.acionado=!!s.acionado;a.body.setActive(a.ativo);

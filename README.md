@@ -105,7 +105,15 @@ recebe o foco inicial e Escape cancela. Apagar Repete/Loop avisa que remove tamb
 os comandos internos. Variáveis usadas continuam protegidas. Uma lista de undo
 foi proposta, mas ainda não está implementada.
 
-**Se tocar** tem três categorias: Qualquer objeto, Qualquer carrinho e Qualquer um.
+**Se tocar** oferece Qualquer objeto, Qualquer carrinho e Qualquer um, além de
+cada objeto e carrinho do labirinto em grupos separados. Duas caixas do mesmo
+modelo são escolhas distintas (Caixa 1, Caixa 2); a posição inicial aparece na
+dica da opção. O alvo é o elemento do labirinto, não o jogador que ocupa o carro.
+O próprio carrinho aparece identificado na lista, mas não toca em si mesmo.
+A referência individual é salva de forma relacional (DDL 012), preservada na
+biblioteca e nas outras instâncias do mesmo labirinto. No treino/solo, carrinhos
+que não participam da simulação não produzem contato, mesmo quando aparecem
+congelados após uma desconexão. Paredes continuam fora do Se tocar.
 O teste acontece ao chegar ao comando e preserva a ordem do programa. Batidas rápidas
 desde a última verificação também são consideradas; use dentro de Loop para testar
 repetidamente. **Bloco** agrupa comandos executados uma vez, com + interno e sem

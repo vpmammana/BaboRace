@@ -2,11 +2,11 @@ import {elemento,criarBloco,criarTemplate} from './programa_visual.js';
 import {campoValor,fecharOpcoes} from './campo_valor.js';
 export {cores,elemento} from './programa_visual.js';
 const $=id=>document.getElementById(id);
-const {BLOCOS,LACOS,PARAMETROS,VARIAVEIS_SISTEMA,ALVOS_CONTATO}=window.BaboPrograma;
+const {BLOCOS,LACOS,PARAMETROS,VARIAVEIS_SISTEMA,ALVOS_CONTATO,catalogoAlvosContato,nomeAlvoContato}=window.BaboPrograma;
 export class EditorPrograma {
     constructor({mudou,executar,perguntar,avisar}) {
         this.mudou=mudou;this.executar=executar;this.perguntar=perguntar;this.avisar=avisar;
-        this.tipos=Object.keys(window.BaboPrograma.TIPOS);this.selecao=0;this.foco='comandos';this.cursor={pai:0,indice:0};this.valores={};
+        this.tipos=Object.keys(window.BaboPrograma.TIPOS);this.selecao=0;this.foco='comandos';this.cursor={pai:0,indice:0};this.valores={};this.catalogoAlvos=[];
         this.revisaoConfiguracao=0;this.configurar({cor_da_instancia_do_comando:true,revisao:0});
         for(const tipo of this.tipos){const b=criarTemplate(tipo);
             b.onclick=()=>{this.selecao=this.tipos.indexOf(tipo);this.inserir(tipo);};$('comandos').append(b);}
@@ -29,6 +29,7 @@ export class EditorPrograma {
         return true;
     }
     carregar(doc){this.doc=doc;this.cursor={pai:0,indice:0};this.valores={};$('titulo_programa').value=doc.titulo;this.renderizar();}
+    contextoLabirinto(labirinto,carro){this.catalogoAlvos=catalogoAlvosContato(labirinto);this.carro=carro;if(this.doc)this.renderizar();}
     todos(list=this.doc?.blocos||[]){return list.flatMap(n=>[n,...this.todos(n.blocos||[])]);}
     lista(id=this.cursor.pai){return id?this.todos().find(n=>n.id===id)?.blocos:this.doc.blocos;}
     localiza(id,list=this.doc.blocos,pai=0){for(let indice=0;indice<list.length;indice++){if(list[indice].id===id)return {pai,indice};if(list[indice].blocos){const f=this.localiza(id,list[indice].blocos,list[indice].id);if(f)return f;}}return null;}
@@ -110,10 +111,26 @@ export class EditorPrograma {
     dropdownContato(n){
         const select=elemento('select',undefined,{class:'alvo_contato','aria-label':'Alvo de Se tocar',
             title:'Verifica os contatos do seu carrinho ao chegar a este bloco, incluindo toques rápidos desde a última verificação.'});
+        const selected=n.alvo.tipo+(n.alvo.id!==undefined?':'+n.alvo.id:'');
+        const categorias=elemento('optgroup',undefined,{label:'Categorias'});
         for(const [tipo,nome] of Object.entries(ALVOS_CONTATO)){
-            const option=elemento('option',nome,{value:tipo});option.selected=tipo===n.alvo.tipo;select.append(option);
+            const option=elemento('option',nome,{value:tipo});option.selected=tipo===selected;categorias.append(option);
         }
-        select.onchange=()=>{n.alvo={tipo:select.value};this.mudou();};
+        select.append(categorias);
+        for(const [tipo,label] of [['objeto','Objetos deste labirinto'],['carrinho','Carrinhos deste labirinto']]){
+            const group=elemento('optgroup',undefined,{label});
+            for(const alvo of this.catalogoAlvos.filter(a=>a.tipo===tipo)){
+                const proprio=tipo==='carrinho'&&alvo.id===this.carro,value=tipo+':'+alvo.id;
+                const option=elemento('option',alvo.nome+(proprio?' (seu carrinho)':''),{value,
+                    title:proprio?'Seu carrinho não toca em si mesmo.':`Posição inicial: X ${alvo.x}, Y ${alvo.y}`});
+                option.selected=value===selected;group.append(option);
+            }
+            if(group.children.length)select.append(group);
+        }
+        if(![...select.options].some(o=>o.value===selected)){
+            const missing=elemento('option',nomeAlvoContato(n.alvo),{value:selected});missing.disabled=true;missing.selected=true;select.append(missing);
+        }
+        select.onchange=()=>{const [tipo,id]=select.value.split(':');n.alvo=id?{tipo,id:Number(id)}:{tipo};this.mudou();};
         return select;
     }
     renderizar(){

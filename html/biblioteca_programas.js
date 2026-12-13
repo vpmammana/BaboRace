@@ -12,6 +12,7 @@ export class BibliotecaProgramas {
         if(!maze)return;
         if(!reset&&this.listando===this.geracao)return;
         if(reset){this.geracao++;this.maze={id:maze.id,nome:maze.nome};this.offset=0;this.vistos=new Set();this.locaisNoServidor=new Set();this.fila=[];this.pendentes=0;this.mais=false;
+            this.catalogoAlvos=window.BaboPrograma.catalogoAlvosContato(maze);
             this.mensagem=elemento('p','Carregando programas…',{class:'estado_biblioteca'});$('lista_programas').replaceChildren(this.mensagem);}
         const g=this.geracao;this.listando=g;$('mais_programas').disabled=true;$('mais_programas').hidden=true;
         $('biblioteca_labirinto').textContent=this.maze.nome;
@@ -52,7 +53,7 @@ export class BibliotecaProgramas {
         article.append(resumo,preview);
         const render=doc=>{
             if(doc.estado==='rascunho'&&!doc.blocos?.length){article.remove();return;}
-            const n=mostrarPrograma(doc,preview),automaticas=Object.keys(window.BaboPrograma.VARIAVEIS_SISTEMA).length,v=doc.variaveis.length+automaticas;
+            const n=mostrarPrograma(doc,preview,this.catalogoAlvos),automaticas=Object.keys(window.BaboPrograma.VARIAVEIS_SISTEMA).length,v=doc.variaveis.length+automaticas;
             resumo.textContent=`${n} ${n===1?'comando':'comandos'} · ${v} variáveis (${automaticas} do carrinho)`;preview.dataset.pronto='true';article.hidden=false;
         };
         if(local)render(row);

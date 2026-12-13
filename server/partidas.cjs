@@ -49,7 +49,7 @@ class Partidas {
     const room={id:randomUUID(),package:pkg,seats:new Map(),sequence:0,impacts:[],events:[],lastSend:0,lastState:'',
       created:Date.now(),activity:Date.now(),hadPlayer:false};
     room.world=new PhysicsWorld(pkg.mapa,[...pkg.carrinhos,...pkg.objetos],(id,msg)=>this.send(room.seats.get(id)?.ws,{...msg,instancia:room.id}),{
-      events:pkg.eventos,
+      events:pkg.eventos,labirinto:pkg,
       canInteract:id=>room.seats.get(id)?.ws?.readyState===1,
       onImpact:msg=>{if(room.impacts.length<128)room.impacts.push({...msg,tempo:performance.now()});},
       onEvent:msg=>{if(room.events.length<128)room.events.push({...msg,tempo:performance.now()});}

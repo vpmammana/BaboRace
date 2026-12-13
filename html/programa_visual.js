@@ -20,7 +20,7 @@ export function criarTemplate(tipo){
         elemento('span',undefined,{class:'corpo_bloco','aria-hidden':'true'}));
     return button;
 }
-export function mostrarPrograma(doc,container){
+export function mostrarPrograma(doc,container,catalogoAlvos=[]){
     container.classList.add('programa_visual');
     container.dataset.corDaInstanciaDoComando=document.getElementById('programa').dataset.corDaInstanciaDoComando||'true';
     const nomes=new Map((doc.variaveis||[]).map(v=>[v.chave,v.nome]));
@@ -32,7 +32,7 @@ export function mostrarPrograma(doc,container){
             quantidade++;const {bloco,corpo,linha,nivelFilhos}=criarBloco(n,nivel);
             if(n.destino)linha.append(argumento(nomes.get(n.destino)||'Variável indisponível',true));
             if(n.tipo==='multiplicar')linha.append(elemento('span','por'));
-            if(n.tipo==='se_tocar')linha.append(argumento(window.BaboPrograma.ALVOS_CONTATO[n.alvo?.tipo]||'Alvo não definido'),elemento('span','então'));
+            if(n.tipo==='se_tocar')linha.append(argumento(window.BaboPrograma.nomeAlvoContato(n.alvo,catalogoAlvos)),elemento('span','então'));
             for(const parametro of window.BaboPrograma.PARAMETROS[n.tipo]){
                 if(parametro==='direita')linha.append(elemento('span','='));
                 const valor=n[parametro];

@@ -15,10 +15,10 @@ async function main(){
  let page;
  try{
   const context=await browser.newContext({viewport:{width:1440,height:1000}});page=await open(context);page.on('pageerror',e=>errors.push(e.message));
-  const before=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');assert.equal(before.length,11);
+  const before=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');assert.equal(before.length,12);
   let legacy=await rpc(page,'biblioteca','criar',{labirinto_id:1,operacao:randomUUID()});
   legacy=await rpc(page,'biblioteca','salvar',{...legacy,variaveis:[{chave:'a',nome:'antiga'}],blocos:[{id:1,tipo:'definir',destino:'a',valor:7}],operacao:randomUUID()});
-  sql('DROP TABLE alvos_contato_comando');sql("DELETE FROM tipos_comando WHERE codigo IN ('bloco','se_tocar')");sql("DELETE FROM schema_migrations WHERE versao='010_se_tocar_bloco.sql'");migrate();migrate();
+  sql('DROP TABLE alvos_contato_comando');sql("DELETE FROM tipos_comando WHERE codigo IN ('bloco','se_tocar')");sql("DELETE FROM schema_migrations WHERE versao IN ('010_se_tocar_bloco.sql','012_alvos_contato_individuais.sql')");migrate();migrate();
   assert.deepEqual(sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao'),before);
   assert.deepEqual(await rpc(page,'biblioteca','ler',{id:legacy.id}),legacy);
   assert.deepEqual(sql("SELECT codigo,composto FROM tipos_comando WHERE codigo IN ('bloco','se_tocar') ORDER BY codigo"),[{codigo:'bloco',composto:'1'},{codigo:'se_tocar',composto:'1'}]);
@@ -37,7 +37,8 @@ async function main(){
   const key=await page.evaluate(()=>window.baborace.repo.doc.variaveis[0].chave),insert=tipo=>page.locator(`#comandos [data-tipo="${tipo}"]`).click();
   await insert('Fx');await page.locator('#valor_1').fill('5000');await insert('se_tocar');
   const target=page.locator('#comando_2 .alvo_contato');assert.equal(await target.inputValue(),'qualquer');
-  assert.deepEqual(await target.locator('option').allTextContents(),['Qualquer objeto','Qualquer carrinho','Qualquer um']);
+  assert.deepEqual(await target.locator('optgroup[label=Categorias] option').allTextContents(),['Qualquer objeto','Qualquer carrinho','Qualquer um']);
+  assert.equal(await target.locator('option').count(),await page.evaluate(()=>3+window.baborace.pacote.objetos.length+window.baborace.pacote.carrinhos.length));
   await target.selectOption('objeto');
   await page.locator('.inserir[data-pai="2"][data-indice="0"]').click();await insert('bloco');
   assert.equal(await page.locator('#comando_3>.corpo_bloco>.linha_bloco input').count(),0);
@@ -49,12 +50,12 @@ async function main(){
   assert.deepEqual((await rpc(page,'biblioteca','ler',{id:saved.id})).blocos,saved.blocos);
   assert.deepEqual(sql(`SELECT filtro FROM alvos_contato_comando WHERE versao_id=${saved.id}`),[{filtro:'objeto'}]);
   assert.equal(Number(sql(`SELECT COUNT(*) n FROM argumentos_comando WHERE versao_id=${saved.id} AND comando_chave IN (2,3,5)`)[0].n),0);
-  for(const alvo of [{tipo:'objeto',id:1},{tipo:'parede'}]){
+  for(const alvo of [{tipo:'qualquer',id:1},{tipo:'parede'}]){
    const changed=structuredClone(saved.blocos);changed[1].alvo=alvo;
-   await assert.rejects(()=>rpc(page,'biblioteca','salvar',{...saved,blocos:changed,operacao:randomUUID()}),/categoria do alvo/);
+   await assert.rejects(()=>rpc(page,'biblioteca','salvar',{...saved,blocos:changed,operacao:randomUUID()}),/alvo/i);
   }
   assert.deepEqual((await rpc(page,'biblioteca','ler',{id:saved.id})).blocos,saved.blocos);
-  sql("DELETE FROM schema_migrations WHERE versao='010_se_tocar_bloco.sql'");migrate();assert.deepEqual((await rpc(page,'biblioteca','ler',{id:saved.id})).blocos,saved.blocos);
+  sql("DELETE FROM schema_migrations WHERE versao IN ('010_se_tocar_bloco.sql','012_alvos_contato_individuais.sql')");migrate();assert.deepEqual((await rpc(page,'biblioteca','ler',{id:saved.id})).blocos,saved.blocos);
   await page.locator('#executar').click();await page.waitForFunction(k=>window.baborace.editor.valores[k]===11&&document.getElementById('executar').textContent==='Executar · Enter',key);
   await page.screenshot({path:'runtime/se-tocar-desktop.png'});
   await page.locator('#publicar').click();await page.waitForFunction(()=>window.baborace.repo.doc.estado==='publicado');

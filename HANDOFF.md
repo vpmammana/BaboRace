@@ -6,7 +6,8 @@ Branch `codex/volume-som`, base `275b6be`, retorno
 `rollback/antes-volume-som-20261212`. Desenvolvimento/teste no worktree
 `/srv/baborace-volume`; execução continua em `/srv/baborace-biblioteca` após a
 troca para o branch novo. O branch `codex/comando-multiplicar` permanece preservado.
-Estado: implementação validada, pronta para publicação.
+Implementação `303e1a5`, publicada em 12/12/2026 às 21h13 (America/Bahia), no
+checkout de execução. O worktree de testes está destacado nesse commit.
 
 Controle de 0% a 100% no canto superior direito, junto de **Som ativado**, com
 percentual visível. Padrão 75%; máximo quatro vezes o ganho anterior (25% equivale
@@ -25,6 +26,11 @@ volume zero/mute, persistência após recarga, cache atualizado, toque e cinco
 tamanhos de tela. Runner: `bash testes/administracao.sh audio`, em banco descartável
 e SMTP de captura. Evidência: `runtime/volume-integracao.log` e
 `runtime/volume-mobile.png` no worktree de desenvolvimento.
+
+O HTTPS público entrega HTML, CSS, áudio e service worker idênticos ao commit,
+verificados em `runtime/volume-publicacao.log` no checkout de execução. Os seis
+containers dos ambientes original/experimental conservaram IDs e horários de
+início; nenhuma partida foi reiniciada. Não houve migração nem e-mail real.
 
 Retorno: selecionar `codex/comando-multiplicar` no checkout de execução. Como são
 assets web, não precisa reconstruir/reiniciar os serviços; PWA com versão nova

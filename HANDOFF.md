@@ -5,7 +5,9 @@
 Desenvolvimento em `/srv/baborace-miniaturas`, branch `codex/controle-fluxo`.
 Base `97d6bae`, retorno `rollback/antes-controle-fluxo-20261213`. Execução em
 `/srv/baborace-biblioteca`, fixada no commit publicado. Original e main preservados.
-Implementação testada; publicação ainda pendente nesta revisão do handoff.
+Implementação `5da7112`, publicada em 13/12/2026 às 16h21 (America/Bahia).
+Branch e tag de retorno enviados ao GitHub; checkout de desenvolvimento permanece
+no branch, checkout de execução fixado no commit da entrega.
 
 **Se … = … então** recebe literal ou variável em cada lado e tem + interno para
 comandos, condições e laços. Igualdade numérica exata avaliada na entrada;
@@ -50,6 +52,28 @@ antes de reiniciar; preparar backup e imagens de retorno. Aplicar a imagem web
 nova com os assets ainda antigos migra o banco; depois atualizar WebSocket e,
 com ambos saudáveis, fixar o checkout no novo commit para expor os comandos.
 Não reiniciar o original nem o banco. Atualizar a PWA dos clientes depois.
+
+Publicação concluída nessa ordem: imagens preparadas no dev, backup protegido,
+web novo/migração 007, WebSocket novo e checkout no commit testado. Consulta de
+salas antes do deploy e novamente imediatamente antes de reiniciar o WebSocket
+encontrou zero instâncias, jogadores e reservas nos três labirintos. Somente os
+dois serviços experimentais foram recriados; os três containers do original e
+o banco experimental conservaram IDs e horários de início.
+Backup em `/srv/backups/baborace-fisica/antes-controle-fluxo-20261213-161904.sql`
+(permissão 600, diretório fora da raiz web). Imagens anteriores preservadas em
+`baborace-fisica-web:antes-controle-fluxo-20261213` e
+`baborace-fisica-websocket:antes-controle-fluxo-20261213`.
+
+Validação externa aprovada: nove assets iguais ao commit, interpretador/física/
+repositório dentro da imagem Node com hashes correspondentes, CHECK/catálogo 007
+instalados e checksum da migração confirmado. Os seis serviços estão saudáveis.
+Atualizador público ativa PWA 13; campos de condição, + interno, resultado finito
+com break/stop e layout em 320/390/1440 px verificados com documento somente no
+navegador, sem criar programa ou partida público. Logs no checkout de execução:
+`runtime/fluxo-publicacao.log`, `runtime/fluxo-navegador-publico.log`,
+`runtime/fluxo-deploy-web.log`, `runtime/fluxo-deploy-websocket.log` e
+`runtime/fluxo-partidas-antes-websocket.log`. Manifesto de retorno em
+`runtime/fluxo-antes.json`; imagens `runtime/fluxo-publico-{320,390,1440}.png`.
 
 Retorno: código e imagens do tag anterior preservam o banco/migração 007, mas
 o interpretador antigo não entende os novos tipos. Programas já gravados com

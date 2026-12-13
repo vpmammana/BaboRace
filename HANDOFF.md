@@ -4,7 +4,9 @@
 
 Desenvolvimento em `/srv/baborace-miniaturas`, branch `codex/acoes-no-card-labirinto`.
 Base `f325fa3`, retorno `rollback/antes-acoes-no-card-20261213`.
-Publicação pendente nesta revisão, pelo checkout `/srv/baborace-biblioteca`.
+Implementação `143565d`, publicada em 13/12/2026 às 17h35 (America/Bahia).
+Branch e tag de retorno enviados ao GitHub. Checkout de execução
+`/srv/baborace-biblioteca` fixado no commit da entrega; dev permanece no branch.
 Original e main preservados; alteração exclusivamente de interface.
 
 O `article` selecionado contém os botões Criar partida em grupo/Treinar sozinho/
@@ -28,6 +30,16 @@ respostas fora de ordem, estado offline, mobile e navegação por biblioteca/tre
 criação/entrada/saída de partida sem selecionar o mapa novamente. Log no dev:
 `runtime/acoes-card-integracao.log`; imagens `runtime/selecao-mobile-{320,390}.png`
 e `runtime/acoes-card-partida-mobile.png`.
+
+Verificação pública aprovada com PWA 16: pertencimento ao article, título único,
+troca de seleção, mensagens offline do mapa correto, biblioteca/treino sem nova
+seleção e layout/rolagem em 320/390/1440 px. Fixture não criou programa ou partida
+público. Quatro assets iguais ao commit; os seis serviços conservaram IDs, imagens
+e horários de início e permanecem saudáveis. Nenhum serviço foi reiniciado.
+Logs no checkout de execução: `runtime/acoes-card-publico.log`,
+`runtime/acoes-card-publicacao.log`; imagens `runtime/acoes-card-publico-{320,390,1440}.png`.
+Registro dos containers: `runtime/acoes-card-servicos.json`.
+Retorno é somente de frontend ao tag preservado; manter o banco e as imagens atuais.
 
 ## Atualização: Chegada quadriculada e prévia administrativa
 

@@ -113,6 +113,25 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
   (Sempre). Sai do ancestral de laço mais próximo, inclusive de dentro de Se,
   e continua depois do laço. Em aninhamento, o externo continua. Quando não há
   mais instruções no programa, termina. Editor e servidor rejeitam fora de laços.
+- **Se tocar** (`se_tocar`) preserva a ordem normal de execução, conforme escolha
+  explícita do usuário; não é interrupção nem evento paralelo. Ao ser alcançado,
+  verifica contato do próprio carrinho e executa o conteúdo uma vez se verdadeiro.
+  Dropdown com exatamente **Qualquer objeto**, **Qualquer carrinho**, **Qualquer um**;
+  o usuário escolheu categorias, sem alvos individuais. Carrinhos excluem o próprio;
+  paredes não entram nessas categorias. Inclui os objetos sólidos e sensores.
+  Toques breves desde a última passagem daquele comando são lembrados; primeira
+  passagem considera desde o início da execução. Contato mantido permanece verdadeiro.
+  Cada comando tem verificação independente; múltiplos toques entre passagens são
+  uma condição verdadeira, sem fila de interrupções. Execução nova não reutiliza
+  contatos antigos já encerrados. Em Repete/Loop, reavalia a cada passagem.
+- **Bloco** (`bloco`) agrupa uma sequência executada uma vez, sem número de repetições.
+  Reutiliza estrutura, + interno, cor, sombra, borda e escurecimento por aninhamento
+  de Repete. Não introduz um novo laço para Saia do laço: esse comando atravessa
+  Bloco/Se tocar até o Repete/Loop ancestral mais próximo. Ambos aceitam filhos,
+  usam o mesmo interpretador no servidor e no treino, e aparecem na prévia da biblioteca.
+- Migração 010 adiciona os dois tipos e uma tabela normalizada de categoria por
+  Se tocar com FK composta/cascata. Instalação do zero e atualização preservam os
+  programas existentes. Estados de contato ficam somente na simulação.
 - **Pare o programa** (`parar`, sem argumentos) encerra toda a execução do próprio
   carrinho no ciclo em que é alcançado, descartando laços, condições e comandos
   posteriores. Não interrompe jogadores remotos. Mantém a física/inércia: Freio

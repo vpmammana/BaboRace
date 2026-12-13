@@ -81,12 +81,25 @@ class PhysicsWorld {
     this.actors = new Map(); this.tick = 0; this.onProgram = onProgram;
     this.contactChanged = false; this.options=options; this.events=options.events||[];
     this.pendingSensors=[]; this.impactAt=new Map(); this.impactSequence=0; this.eventSequence=0;
+    this.contactSequence=0;
     this.world.on('begin-contact', contact => {
       this.contactChanged = true;
       const a=this.actors.get(contact.getFixtureA().getBody().getUserData());
       const b=this.actors.get(contact.getFixtureB().getBody().getUserData());
+      const sequence=++this.contactSequence;
+      for(const [car,other] of [[a,b],[b,a]])if(car?.kind==='carrinho'&&other!==car&&['objeto','carrinho'].includes(other?.kind)){
+        car.contacts[other.kind]++;
+        car.touches[other.kind]=sequence;
+      }
       for(const [sensor,car] of [[a,b],[b,a]]) if(sensor && car?.kind==='carrinho' &&
         ['coleta','gatilho','objetivo'].includes(sensor.behavior)) this.pendingSensors.push([sensor.id,car.id]);
+    });
+    this.world.on('end-contact', contact => {
+      const a=this.actors.get(contact.getFixtureA().getBody().getUserData());
+      const b=this.actors.get(contact.getFixtureB().getBody().getUserData());
+      for(const [car,other] of [[a,b],[b,a]])if(car?.kind==='carrinho'&&other!==car&&['objeto','carrinho'].includes(other?.kind)){
+        car.contacts[other.kind]=Math.max(0,car.contacts[other.kind]-1);
+      }
     });
     this.world.on('pre-solve', contact => {
       const m=contact.getWorldManifold(null); if(!m?.points?.length)return;
@@ -134,7 +147,7 @@ class PhysicsWorld {
     }
     const entry = { id: Number(actor.id), profile, body, jump: 0, run: 0, program: null, brakeTicks: 0,
       kind:actor.kind||'carrinho',behavior:actor.comportamento||'solido',corpo:fixed?'estatico':'dinamico',
-      imagem:actor.imagem||null,aparencia:actor.aparencia||'padrao',nome:actor.nome||'',deformacao:actor.deformacao??.12,ativo:true,acionado:false,valores:{} };
+      imagem:actor.imagem||null,aparencia:actor.aparencia||'padrao',nome:actor.nome||'',deformacao:actor.deformacao??.12,ativo:true,acionado:false,valores:{},contacts:{objeto:0,carrinho:0},touches:{objeto:0,carrinho:0} };
     body.setUserData(entry.id); this.actors.set(entry.id, entry);
     if (!(sensor || fixed || this.place(entry, Number(actor.x), Number(actor.y)))) {
       this.world.destroyBody(body); this.actors.delete(entry.id); throw new Error('Sem espaço para o objeto ' + actor.id);
@@ -173,11 +186,22 @@ class PhysicsWorld {
     return false;
   }
 
+  touched(actor, target, since) {
+    // Constant-size state per category, not a collision queue. Each Se tocar
+    // keeps its own cursor, so short impacts/collected sensors reach every branch.
+    const matches=kind=>actor.contacts[kind]>0||actor.touches[kind]>since;
+    return target.tipo==='qualquer'?matches('objeto')||matches('carrinho'):matches(target.tipo);
+  }
+
   start(id, nodes, variables) {
     const a = this.actors.get(id); if (!a) throw new Error('Objeto não encontrado.');
     if(a.kind!=='carrinho')throw new Error('Somente carrinhos executam programas.');
     if(variables!==undefined) {
-      const vm=new ProgramaVM(nodes,variables,codigo=>a.body.getPosition()[VARIAVEIS_SISTEMA[codigo].eixo]);
+      const since=this.contactSequence,checked=new Map();
+      const vm=new ProgramaVM(nodes,variables,codigo=>a.body.getPosition()[VARIAVEIS_SISTEMA[codigo].eixo],(target,command)=>{
+        const previous=checked.get(command)??since;checked.set(command,this.contactSequence);
+        return this.touched(a,target,previous);
+      });
       a.valores=vm.valores; a.run++;a.program={vm,steps:[],pc:0,continuous:vm.continuo,next:this.tick+COMMAND_TICKS};
       this.report(a,'iniciado'); return;
     }

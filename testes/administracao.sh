@@ -7,7 +7,7 @@ export BABORACE_TEST_ENV_FILE="runtime/${BABORACE_TEST_PROJECT}.env"
 export NODE_PATH="${NODE_PATH:-$PWD/runtime/browser/node_modules}"
 node -e "require('playwright')"
 npm ci --prefix server --ignore-scripts --no-audit --no-fund
-if (( $# == 0 )); then node --test testes/physics-unit.cjs testes/biblioteca-unit.cjs testes/partidas-unit.cjs testes/controle-fluxo-unit.cjs testes/posicao-unit.cjs testes/chegada-unit.cjs; fi
+if (( $# == 0 )); then node --test testes/physics-unit.cjs testes/biblioteca-unit.cjs testes/partidas-unit.cjs testes/controle-fluxo-unit.cjs testes/posicao-unit.cjs testes/chegada-unit.cjs testes/se-tocar-unit.cjs; fi
 umask 077
 mkdir -p runtime
 python3 - <<'PY'
@@ -49,7 +49,7 @@ export BABORACE_TEST_PLAYER=babolina4
 if (( $# )); then
     for suite in "$@"; do
         case "$suite" in
-            administracao|faixa_comandos|editor|camera|zoom|smoke|enquadramento|carregamento|fisica_compartilhada|conectividade|biblioteca|labirintos-admin|audio|pwa|cores_comandos|selecao_labirinto|blocos_biblioteca|confirmacao_exclusao|controle_fluxo|variaveis_posicao|chegada_admin) ;;
+            administracao|faixa_comandos|editor|camera|zoom|smoke|enquadramento|carregamento|fisica_compartilhada|conectividade|biblioteca|labirintos-admin|audio|pwa|cores_comandos|selecao_labirinto|blocos_biblioteca|confirmacao_exclusao|controle_fluxo|variaveis_posicao|chegada_admin|se_tocar) ;;
             *) echo "Suíte desconhecida: $suite" >&2; exit 2 ;;
         esac
         node "testes/$suite.cjs"
@@ -67,6 +67,7 @@ node testes/selecao_labirinto.cjs
 node testes/blocos_biblioteca.cjs
 node testes/confirmacao_exclusao.cjs
 node testes/controle_fluxo.cjs
+node testes/se_tocar.cjs
 node testes/variaveis_posicao.cjs
 node testes/chegada_admin.cjs
 node testes/labirintos-admin.cjs

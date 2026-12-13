@@ -71,12 +71,14 @@ class Biblioteca {
     const [variables]=await db.execute('SELECT chave,nome FROM variaveis_programa WHERE versao_id=? ORDER BY chave',[v.id]);
     const [commands]=await db.execute('SELECT chave,pai_chave,ordem,tipo_codigo FROM comandos_programa WHERE versao_id=? AND chave<>0 ORDER BY ordem,chave',[v.id]);
     const [args]=await db.execute('SELECT comando_chave,parametro,literal,variavel_chave,sistema_codigo FROM argumentos_comando WHERE versao_id=?',[v.id]);
+    const [targets]=await db.execute('SELECT comando_chave,filtro FROM alvos_contato_comando WHERE versao_id=?',[v.id]);
     const byId=new Map(commands.map(c=>[Number(c.chave),{id:Number(c.chave),tipo:c.tipo_codigo,...(BLOCOS.includes(c.tipo_codigo)?{blocos:[]}:{} )}]));
     for(const a of args) {
       const n=byId.get(Number(a.comando_chave));
       if(a.parametro==='destino')n.destino=a.variavel_chave;
       else n[a.parametro]=a.sistema_codigo?{sistema:a.sistema_codigo}:a.variavel_chave===null?Number(a.literal):{variavel:a.variavel_chave};
     }
+    for(const t of targets)byId.get(Number(t.comando_chave)).alvo={tipo:t.filtro};
     const blocks=[];
     for(const c of commands) (Number(c.pai_chave)===0?blocks:byId.get(Number(c.pai_chave)).blocos).push(byId.get(Number(c.chave)));
     return {id:Number(v.id),programa_id:Number(v.programa_id),labirinto_id:Number(v.labirinto_id),titulo:v.titulo,estado:v.estado,
@@ -95,6 +97,7 @@ class Biblioteca {
       for(let i=0;i<nodes.length;i++) {
         const n=nodes[i];
         await db.execute('INSERT INTO comandos_programa (versao_id,chave,pai_chave,ordem,tipo_codigo) VALUES (?,?,?,?,?)',[id,n.id,parent,i,n.tipo]);
+        if(n.tipo==='se_tocar')await db.execute('INSERT INTO alvos_contato_comando (versao_id,comando_chave,filtro) VALUES (?,?,?)',[id,n.id,n.alvo.tipo]);
         for(const parametro of PARAMETROS[n.tipo]){
           const valor=n[parametro];
           await db.execute('INSERT INTO argumentos_comando (versao_id,comando_chave,tipo_codigo,parametro,literal,variavel_chave,sistema_codigo) VALUES (?,?,?,?,?,?,?)',

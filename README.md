@@ -88,6 +88,12 @@ recebe o foco inicial e Escape cancela. Apagar Repete/Loop avisa que remove tamb
 os comandos internos. Variáveis usadas continuam protegidas. Uma lista de undo
 foi proposta, mas ainda não está implementada.
 
+**Se tocar** tem três categorias: Qualquer objeto, Qualquer carrinho e Qualquer um.
+O teste acontece ao chegar ao comando e preserva a ordem do programa. Batidas rápidas
+desde a última verificação também são consideradas; use dentro de Loop para testar
+repetidamente. **Bloco** agrupa comandos executados uma vez, com + interno e sem
+contador de repetições. Ambos funcionam na biblioteca, no servidor e no treino.
+
 **Sair** ou Escape abre a saída da partida. Desconexões reservam o carrinho por dez
 segundos, com contagem antes de oferecer solo. Voltar ao grupo depois de jogar solo
 exige consentimento; o percurso offline não é reproduzido no servidor. A PWA permite

@@ -102,6 +102,9 @@ anteriores. A especificação vigente está em [ESPECIFICACAO.md](ESPECIFICACAO.
 | 94 | Criar kill ou nome canônico para interromper imediatamente | Pare o programa encerra todas as instruções do próprio carrinho no ciclo em que é executado, preservando jogadores remotos e física; Freio controla a frenagem; §3 |
 | 95 | Se variável = número ou outra variável, então, abrindo bloco que aceita comandos | Se com igualdade, campos de número/variável nos dois lados, + interno, aninhamento, biblioteca e DDL 007; sem Senão nesta etapa; §3 |
 | 96 | Criar duas variáveis para posição X/Y do carro que sempre existam | Variáveis permanentes de leitura do próprio carrinho, chips ao vivo, operandos e condições, servidor/treino/offline, catálogo e referências normalizados na migração 008; §4 |
+| 97 | Criar Se tocar com comandos internos e Bloco equivalente a executar uma sequência uma vez | Se tocar aceita filhos; Bloco tem estrutura visual de Repete sem contador; §3 |
+| 98 | Se disparar ao tocar seria interrupção? Manter a ordem de execução para não complicar | Condição avaliada quando alcançada, sem interrupção/paralelismo; toques breves lembrados até a próxima passagem; §3 |
+| 99 | Alvo somente por categorias: qualquer objeto, qualquer carrinho ou qualquer um | Dropdown com essas três categorias; sem escolha de corpo individual; persistência normalizada na migração 010; §3 |
 
 ## Escolhas de implementação desta entrega
 

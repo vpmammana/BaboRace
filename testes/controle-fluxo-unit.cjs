@@ -20,6 +20,18 @@ test('a condition is evaluated again on each loop iteration, including condition
  const {vm}=run([laco('repeticao',[inc('a',1),se(ref('a'),2,[se(ref('b'),0,[inc('b',10)])])])]);
  assert.deepEqual(vm.valores,{a:3,b:10});
 });
+test('Bloco groups commands once without an operand or an extra timed instruction',()=>{
+ const {vm,commands}=run([n('bloco',{blocos:[inc('a',1),n('bloco',{blocos:[inc('a',2)]}),n('bloco',{blocos:[]})]}),inc('b',1)]);
+ assert.deepEqual(vm.valores,{a:3,b:1});assert.equal(commands.length,3);
+ assert.deepEqual(Object.keys(validaPrograma([n('bloco',{blocos:[]})],vars).blocos[0]),['id','tipo','blocos']);
+});
+test('Bloco preserves the surrounding loop for break and allows immediate program stop',()=>{
+ const {vm}=run([laco('repeticao',[n('bloco',{blocos:[inc('a',1),n('sair_laco'),inc('a',99)]}),inc('a',99)]),inc('b',1)]);
+ assert.deepEqual(vm.valores,{a:1,b:1});
+ assert.throws(()=>validaPrograma([n('bloco',{blocos:[n('sair_laco')]})],vars),/dentro de Repete/);
+ assert.equal(run([n('bloco',{blocos:[inc('a',1),n('parar')]}),inc('a',99)]).vm.valores.a,1);
+ const bounded=new ProgramaVM([laco('loop',[n('bloco',{blocos:[]})])],[]);assert.equal(bounded.proximo().tipo,'delay');
+});
 test('break skips the remaining body of Repete or Sempre and resumes after that loop',()=>{
  for(const tipo of ['repeticao','loop']){
   const {vm}=run([laco(tipo,[inc('a',1),se(ref('a'),2,[n('sair_laco')]),inc('b',1)]),inc('b',10)]);

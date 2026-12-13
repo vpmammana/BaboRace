@@ -65,6 +65,24 @@ ao motor comum e ao catálogo SQL, mantendo o mesmo endereço e checkout de exec
    carrinho no mesmo ciclo em que é alcançado, ignorando os comandos posteriores.
    Outros jogadores continuam; a inércia do carrinho permanece e Freio controla
    a frenagem. O Se usa comparação numérica exata, inclusive com decimais.
+   **Se tocar** verifica os contatos do próprio carrinho ao chegar ao bloco,
+   com três categorias: **Qualquer objeto**, **Qualquer carrinho** e **Qualquer um**.
+   Executa seus comandos internos uma vez quando verdadeiro e depois continua
+   a sequência. Não interrompe outra instrução. Para verificar repetidamente,
+   coloque dentro de Repete/Loop. Contatos ainda ativos contam; toques breves
+   desde a última verificação desse Se tocar também contam, inclusive coletas
+   que já desapareceram. Na primeira passagem, vale o início desta execução.
+   Vários toques entre verificações resultam em uma condição verdadeira, sem
+   acumular uma fila de execuções. Cada Se tocar tem sua própria verificação;
+   reiniciar o programa descarta os toques encerrados da execução anterior.
+   O próprio carrinho e paredes não contam. Caixas, portas, coletas, gatilhos e
+   chegada são objetos; detecção usa a forma física, independentemente da imagem.
+   Em treino não há outros carrinhos físicos; os remotos congelados no modo solo
+   continuam sendo apenas referência visual. Nenhum contato precisa ser enviado
+   ao navegador para decidir um programa compartilhado: o servidor faz o teste.
+   **Bloco** agrupa comandos e executa a sequência uma vez, sem contador ou pausa
+   adicional. Tem + interno e o visual de Repete. Pode conter outros blocos;
+   Saia do laço atravessa Bloco/Se tocar e continua saindo do Repete/Loop mais próximo.
 5. O rascunho salva automaticamente, com atraso de 650 ms após edição. O status
    distingue edição local de confirmação no servidor. **Gravar e publicar** cria
    uma versão pública imutável. Carregá-la cria um rascunho próprio antes da edição;
@@ -101,7 +119,7 @@ nova, sem retroceder revisões do servidor nem alterar publicações consolidada
 ## Banco relacional e estado em memória
 
 O banco continua sendo `baboracex`, no volume experimental
-`baborace-fisica_database`. O seed e as migrações 001–008 instalam do zero. A 004
+`baborace-fisica_database`. O seed e as migrações 001–010 instalam do zero. A 004
 cria a biblioteca; a 005 acrescenta o comando de multiplicação e seus parâmetros;
 a 006 acrescenta a configuração visual e a 007 registra Se, Saia do laço e Pare
 o programa. A 007 permite operandos literais ou referências em `esquerda` e
@@ -113,6 +131,13 @@ programa. Não grava coordenadas atuais, não acrescenta declarações aos progr
 nem modifica publicações anteriores. Referências de sistema usam namespace
 próprio, preservando nomes/chaves de variáveis antigas. A biblioteca conta as
 duas variáveis automáticas além das declarações do jogador e identifica essa parcela.
+A 009 acrescenta a chegada quadriculada e dimensões por colocação. A 010 registra
+Bloco e Se tocar e cria `alvos_contato_comando`: uma categoria por comando,
+com FK composta para o comando correspondente e exclusão em cascata. As três
+categorias são um domínio enumerado; não são IDs de objetos/carrinhos nem argumentos
+numéricos ou variáveis. Filhos continuam em `comandos_programa`, sem transformar
+Bloco em repetição com um argumento oculto. Contatos atuais/históricos são memória
+da simulação e não fazem parte do programa salvo.
 Migrações anteriores não foram alteradas. `schema_migrations` registra checksums.
 
 | Entidade | Tabelas e responsabilidade |

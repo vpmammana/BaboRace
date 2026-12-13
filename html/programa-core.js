@@ -6,14 +6,19 @@
     'use strict';
     const TIPOS = Object.freeze({Fx:'Força X', Fy:'Força Y', va_para_x:'Vá para X', va_para_y:'Vá para Y',
         freio:'Freio', delay:'Espera', repeticao:'Repete', loop:'Loop', definir:'Defina', incrementar:'Incremente', multiplicar:'Multiplique',
-        se:'Se', sair_laco:'Saia do laço', parar:'Pare o programa'});
-    const LACOS=Object.freeze(['repeticao','loop']), BLOCOS=Object.freeze([...LACOS,'se']);
+        se:'Se', sair_laco:'Saia do laço', parar:'Pare o programa', bloco:'Bloco', se_tocar:'Se tocar'});
+    const LACOS=Object.freeze(['repeticao','loop']), BLOCOS=Object.freeze([...LACOS,'se','bloco','se_tocar']);
     const PARAMETROS=Object.freeze(Object.fromEntries(Object.keys(TIPOS).map(tipo=>[tipo,Object.freeze(
-        tipo==='se'?['esquerda','direita']:['loop','sair_laco','parar'].includes(tipo)?[]:['valor'])])));
+        tipo==='se'?['esquerda','direita']:['loop','sair_laco','parar','bloco','se_tocar'].includes(tipo)?[]:['valor'])])));
     const VARIAVEIS_SISTEMA=Object.freeze({
         posicao_x:Object.freeze({nome:'posição X',eixo:'x'}),
         posicao_y:Object.freeze({nome:'posição Y',eixo:'y'})
     });
+    const ALVOS_CONTATO=Object.freeze({objeto:'Qualquer objeto',carrinho:'Qualquer carrinho',qualquer:'Qualquer um'});
+    function validaAlvoContato(alvo) {
+        if(!alvo||typeof alvo!=='object'||Array.isArray(alvo)||!Object.hasOwn(ALVOS_CONTATO,alvo.tipo)||Object.hasOwn(alvo,'id'))throw new Error('Escolha a categoria do alvo de Se tocar.');
+        return {tipo:alvo.tipo};
+    }
     function validaPrograma(blocos, variaveis = []) {
         if (!Array.isArray(variaveis) || variaveis.length > 32) throw new Error('Use no máximo 32 variáveis.');
         const keys = new Set(), names = new Set(), ids = new Set();
@@ -30,6 +35,7 @@
                 if (!n || !Number.isSafeInteger(n.id) || n.id < 1 || n.id > 2147483647 || ids.has(n.id) || ids.size >= 256 || !Object.hasOwn(TIPOS,n.tipo)) throw new Error('Comando inválido ou duplicado.');
                 ids.add(n.id);
                 const out = {id:n.id,tipo:n.tipo};
+                if(n.tipo==='se_tocar')out.alvo=validaAlvoContato(n.alvo);
                 for (const parametro of PARAMETROS[n.tipo]) {
                     const valor=n[parametro];
                     if (typeof valor === 'number' && Number.isFinite(valor)) {
@@ -61,13 +67,13 @@
         return value;
     }
     class ProgramaVM {
-        constructor(blocos, variaveis, lerSistema=()=>{throw new Error('Posição do carrinho indisponível.');}) {
+        constructor(blocos, variaveis, lerSistema=()=>{throw new Error('Posição do carrinho indisponível.');}, lerContato=()=>{throw new Error('Contato do carrinho indisponível.');}) {
             const ast=validaPrograma(blocos,variaveis);
             this.valores=Object.fromEntries(ast.variaveis.map(v=>[v.chave,0]));
             this.stack=[{nodes:ast.blocos,index:0,remaining:1,id:null}];
             this.espera=0; this.passos=0;
             this.continuo=JSON.stringify(ast.blocos).includes('"loop"');
-            this.lerSistema=lerSistema;
+            this.lerSistema=lerSistema;this.lerContato=lerContato;
         }
         proximo() {
             if (this.espera>0) {this.espera--;return {tipo:'delay',valor:1,id:this.esperaId};}
@@ -92,6 +98,14 @@
                     if(avaliar(n.esquerda)===avaliar(n.direita))this.stack.push({nodes:n.blocos,index:0,remaining:1,id:n.id,tipo:n.tipo});
                     continue;
                 }
+                if(n.tipo==='bloco') {
+                    this.stack.push({nodes:n.blocos,index:0,remaining:1,id:n.id,tipo:n.tipo});
+                    continue;
+                }
+                if(n.tipo==='se_tocar') {
+                    if(this.lerContato(n.alvo,n.id))this.stack.push({nodes:n.blocos,index:0,remaining:1,id:n.id,tipo:n.tipo});
+                    continue;
+                }
                 const value=n.tipo==='loop'?0:avaliar(n.valor);
                 if(n.tipo==='loop'||n.tipo==='repeticao') {
                     if(n.tipo==='loop'||value>0)this.stack.push({nodes:n.blocos,index:0,remaining:n.tipo==='loop'?Infinity:value,id:n.id,tipo:n.tipo});
@@ -108,5 +122,5 @@
             return {tipo:'delay',valor:1,id:this.stack.at(-1)?.id??null};
         }
     }
-    return {TIPOS,LACOS,BLOCOS,PARAMETROS,VARIAVEIS_SISTEMA,validaPrograma,ProgramaVM};
+    return {TIPOS,LACOS,BLOCOS,PARAMETROS,VARIAVEIS_SISTEMA,ALVOS_CONTATO,validaAlvoContato,validaPrograma,ProgramaVM};
 });

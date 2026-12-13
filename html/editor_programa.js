@@ -2,7 +2,7 @@ import {cores,elemento,criarBloco} from './programa_visual.js';
 import {campoValor,fecharOpcoes} from './campo_valor.js';
 export {cores,elemento} from './programa_visual.js';
 const $=id=>document.getElementById(id);
-const {BLOCOS,LACOS,PARAMETROS,VARIAVEIS_SISTEMA}=window.BaboPrograma;
+const {BLOCOS,LACOS,PARAMETROS,VARIAVEIS_SISTEMA,ALVOS_CONTATO}=window.BaboPrograma;
 export class EditorPrograma {
     constructor({mudou,executar,perguntar,avisar}) {
         this.mudou=mudou;this.executar=executar;this.perguntar=perguntar;this.avisar=avisar;
@@ -47,11 +47,12 @@ export class EditorPrograma {
         if(tipo==='sair_laco'){
             let pai=this.cursor.pai;
             while(pai&&!LACOS.includes(this.todos().find(n=>n.id===pai)?.tipo))pai=this.localiza(pai)?.pai;
-            if(!pai){this.avisar('Insira Saia do laço dentro de Repete ou Loop (Sempre), inclusive dentro de um Se nesse laço.');return;}
+            if(!pai){this.avisar('Insira Saia do laço dentro de Repete ou Loop (Sempre), inclusive dentro de outros blocos desse laço.');return;}
         }
         const n={id:Math.max(0,...this.todos().map(x=>x.id))+1,tipo};
         if(PARAMETROS[tipo].includes('valor'))n.valor=['repeticao','delay','incrementar'].includes(tipo)?1:tipo==='definir'?0:tipo==='multiplicar'?2:10;
         if(tipo==='se'){n.esquerda=this.doc.variaveis.length?{variavel:this.doc.variaveis[0].chave}:0;n.direita=0;}
+        if(tipo==='se_tocar')n.alvo={tipo:'qualquer'};
         if(BLOCOS.includes(tipo))n.blocos=[];
         if(['definir','incrementar','multiplicar'].includes(tipo))n.destino=this.doc.variaveis[0].chave;
         const list=this.lista();if(!list){this.cursor={pai:0,indice:0};return this.inserir(tipo);}
@@ -100,6 +101,15 @@ export class EditorPrograma {
         for(const v of this.doc.variaveis){const option=elemento('option',v.nome,{value:v.chave});option.selected=v.chave===selected;select.append(option);}
         select.onchange=()=>change(select.value);return select;
     }
+    dropdownContato(n){
+        const select=elemento('select',undefined,{class:'alvo_contato','aria-label':'Alvo de Se tocar',
+            title:'Verifica os contatos do seu carrinho ao chegar a este bloco, incluindo toques rápidos desde a última verificação.'});
+        for(const [tipo,nome] of Object.entries(ALVOS_CONTATO)){
+            const option=elemento('option',nome,{value:tipo});option.selected=tipo===n.alvo.tipo;select.append(option);
+        }
+        select.onchange=()=>{n.alvo={tipo:select.value};this.mudou();};
+        return select;
+    }
     renderizar(){
         if(!this.doc)return;
         fecharOpcoes();
@@ -128,6 +138,7 @@ export class EditorPrograma {
                 const n=list[i],{bloco:li,corpo,linha:line,nivelFilhos}=criarBloco(n,repeticoes,'comando_'+n.id);
                 if(n.destino)line.append(this.dropdownVariavel(n.destino,'Variável de destino',value=>{n.destino=value;this.mudou();}));
                 if(n.tipo==='multiplicar')line.append(elemento('span','por'));
+                if(n.tipo==='se_tocar')line.append(this.dropdownContato(n),elemento('span','então'));
                 for(const parametro of PARAMETROS[n.tipo]){
                     if(parametro==='direita')line.append(elemento('span','='));
                     const label=n.tipo==='se'?(parametro==='esquerda'?'Lado esquerdo da condição':'Lado direito da condição'):n.tipo==='multiplicar'?'Multiplicador':`Valor de ${window.BaboPrograma.TIPOS[n.tipo]}`;

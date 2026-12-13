@@ -4,7 +4,9 @@
 
 Desenvolvimento em `/srv/baborace-miniaturas`, branch `codex/chegada-previa-admin`.
 Base `16db48b`, retorno `rollback/antes-chegada-previa-admin-20261213`.
-Execução em `/srv/baborace-biblioteca`; publicação pendente nesta revisão.
+Implementação `1a45aae`, publicada em 13/12/2026 às 17h08 (America/Bahia).
+Branch e tag de retorno enviados ao GitHub. Execução em `/srv/baborace-biblioteca`,
+fixada no commit da entrega; desenvolvimento permanece no branch.
 Original e main preservados. Biblioteca/versionamento e undo permanecem em discussão.
 
 Cabeçalho fixo em todos os painéis administrativos, inclusive login, com
@@ -47,11 +49,31 @@ Logs no dev: `runtime/chegada-unit.log`, `runtime/chegada-integracao.log`;
 imagens `runtime/chegada-admin-desktop.png`, `runtime/chegada-admin-mobile.png`,
 `runtime/chegada-jogo.png`. Imagens candidatas web/WS `:chegada-previa` preparadas.
 
-Publicação requer web novo para aplicar DDL 009, depois WebSocket novo e só então
-checkout no commit testado. Preparar backup fora da raiz web; conferir partidas
-e reservas imediatamente antes do reinício. Consulta às 17h04 encontrou zero
-instâncias/jogadores/reservas nos três mapas, mas deve ser repetida antes do deploy.
-Não reiniciar o original nem o banco experimental.
+Publicação concluída: web novo aplicou DDL 009 ainda com frontend antigo;
+WebSocket novo ficou saudável; então checkout fixado no commit testado.
+As consultas antes do deploy e imediatamente antes do reinício do WebSocket,
+às 17h07, encontraram zero instâncias/jogadores/reservas nos três mapas.
+Somente web/WS experimentais foram recriados; original e banco experimental
+mantiveram os mesmos containers/horários de início. Os seis serviços estão saudáveis.
+
+Backup protegido fora da raiz web (permissão 600):
+`/srv/backups/baborace-fisica/antes-chegada-previa-20261213-170612.sql`.
+Imagens anteriores preservadas em `baborace-fisica-web:antes-chegada-previa-20261213`
+e `baborace-fisica-websocket:antes-chegada-previa-20261213`.
+Manifesto no checkout de execução: `runtime/chegada-antes.json`.
+
+Validação pública aprovada: dez assets servidos iguais ao commit, hashes do
+motor/interpretador/repositório da imagem Node conferidos, checksum da migração
+009 confirmado. Fingerprints antes/depois comprovam que todos os mapas publicados
+anteriores preservaram paredes, perfis físicos, carrinhos, modelos/posições de
+objetos e eventos. Admin continua protegido e sem cache. Cabeçalho fixo funciona
+em 320/1440 px e seu botão abre o lobby correto. PWA 15 inclui o quadriculado
+offline; fixture somente no navegador desenha a faixa em 320/390/1440 px sem
+criar programa/mapa/partida público. Logs no checkout de execução:
+`runtime/chegada-publicacao.log`, `runtime/chegada-navegador-publico.log`,
+`runtime/chegada-deploy-web.log`, `runtime/chegada-deploy-websocket.log`,
+`runtime/chegada-partidas-antes-websocket.log`. Fingerprints em
+`runtime/chegada-congelados.json`; imagens `runtime/chegada-publico-{320,390,1440}.png`.
 
 Retorno: manter migração 009. Leitor anterior ignora dimensões das colocações e
 aparência; só retornar integralmente antes de publicar mapas que usam esses

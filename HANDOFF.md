@@ -1,5 +1,24 @@
 # Handoff — biblioteca, labirintos e objetos do BaboRace, 12/12/2026
 
+## Atualização: tons sutis nos Repete aninhados
+
+Branch `codex/tons-repete`, base `23300f0`, retorno
+`rollback/antes-tons-repete-20261212`. Desenvolvimento em `/srv/baborace-repete`;
+publicação pelo checkout `/srv/baborace-biblioteca`.
+
+O tom de Repete escurece 4% por Repete ancestral. Fundo e título recebem o mesmo
+tom; botões **+**, campos e outros tipos mantêm suas cores. Com o flag de cor da
+instância desligado, só o título recebe a gradação. O cálculo é somente visual:
+não altera o programa nem a execução. Cache PWA `baborace-lab-7`.
+
+Prévia no Chrome em 1440×1000 e 390×844, nos dois modos de cor: três níveis com
+escurecimento sutil, contraste de texto acima de 4,5:1 e cores dos controles
+preservadas. Evidências em `runtime/repete-visual.log` e `runtime/repete-*.png` no
+desenvolvimento. Nenhum programa, partida ou configuração público alterado no teste.
+Publicação somente de assets web, sem migração/reinício. Retorno de código:
+`codex/blocos-programacao-limpos`, mantendo banco/serviços e atualizando o cache
+dos clientes conforme necessário.
+
 ## Atualização: delimitação dos blocos e marcadores de inserção
 
 Branch `codex/blocos-programacao-limpos`, base `30a86c6`, retorno

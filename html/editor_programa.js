@@ -75,7 +75,7 @@ export class EditorPrograma {
                 this.doc.variaveis=this.doc.variaveis.filter(x=>x.chave!==v.chave);this.mudou();this.renderizar();};
             chip.append(del);$('chips').append(chip);
         }
-        const visit=(list,pai)=>{
+        const visit=(list,pai,repeticoes=0)=>{
             const ol=elemento('ol');
             for(let i=0;i<=list.length;i++){
                 const marker=elemento('button',this.cursor.pai===pai&&this.cursor.indice===i?'▼ Inserir aqui':'+',{
@@ -83,8 +83,11 @@ export class EditorPrograma {
                 marker.onclick=()=>this.selecionar(pai,i);const slot=elemento('li');slot.append(marker);ol.append(slot);
                 if(i===list.length)break;
                 const n=list[i],li=elemento('li',undefined,{class:'bloco',id:'comando_'+n.id,'data-tipo':n.tipo}),line=elemento('div',undefined,{class:'linha_bloco'});
-                li.style.setProperty('--cor-do-comando',cores[n.tipo]);
-                const name=elemento('span',window.BaboPrograma.TIPOS[n.tipo],{class:'nome_bloco'});name.style.background=cores[n.tipo];line.append(name);
+                let cor=cores[n.tipo];
+                // A nested Repete is only 4% darker per enclosing Repete; controls retain their own colors.
+                if(n.tipo==='repeticao')cor='#'+cor.slice(1).match(/../g).map(c=>Math.round(parseInt(c,16)*(.96**repeticoes)).toString(16).padStart(2,'0')).join('');
+                li.style.setProperty('--cor-do-comando',cor);
+                const name=elemento('span',window.BaboPrograma.TIPOS[n.tipo],{class:'nome_bloco'});name.style.background=cor;line.append(name);
                 if(n.destino){const label=elemento('label','Variável');label.append(this.dropdownVariavel(n.destino,'Variável de destino',value=>{n.destino=value;this.mudou();}));line.append(label);}
                 if(n.tipo==='multiplicar')line.append(elemento('span','por'));
                 if(n.tipo!=='loop'){
@@ -98,7 +101,7 @@ export class EditorPrograma {
                 }
                 if(n.blocos){const enter=elemento('button','Entrar',{'aria-label':`Entrar no ${window.BaboPrograma.TIPOS[n.tipo]}`});enter.onclick=()=>this.selecionar(n.id,0,true);line.append(enter);}
                 const del=elemento('button','×',{'aria-label':`Apagar ${window.BaboPrograma.TIPOS[n.tipo]}`});del.onclick=()=>this.apagar(n.id);line.append(del);
-                li.append(line);if(n.blocos)li.append(visit(n.blocos,n.id));ol.append(li);
+                li.append(line);if(n.blocos)li.append(visit(n.blocos,n.id,repeticoes+(n.tipo==='repeticao'?1:0)));ol.append(li);
             }return ol;
         };
         $('programa').replaceChildren(visit(this.doc.blocos,0));this.focoVisual();

@@ -18,7 +18,7 @@ O Baborace está sempre em tempo de execução e é projetado para que a crianç
 
 ## Labirintos, biblioteca, variáveis e objetos — ambiente experimental
 
-O branch atual, `codex/blocos-programacao-limpos`, simplifica a delimitação dos
+O branch atual, `codex/tons-repete`, suaviza a distinção entre Repete aninhados e a delimitação dos
 blocos e dos pontos de inserção, mantendo a opção administrativa de cores, PWA, volume,
 biblioteca e comando **Multiplique**. O ambiente oferece seleção de labirintos e partidas,
 programas salvos no MySQL, variáveis, publicação e opiniões, objetos interativos e
@@ -71,7 +71,8 @@ com somente o título colorido. Salvar aplica a mudança por WebSocket, sem reca
 nem alteração do programa, foco, ponto de inserção ou execução. O treino offline
 conserva a última configuração recebida. A opção só pode ser alterada por administrador.
 
-Repete tem uma sombra suave para delimitar seu conteúdo, com recuo nos níveis
+Repete tem uma sombra suave e fica sutilmente mais escuro a cada Repete ancestral
+(4% por nível), com recuo nos níveis
 internos e sem linhas verticais de hierarquia. Todos os botões **+** usam a mesma
 cor. Os marcadores de inserção, incluindo **Inserir aqui**, têm um terço da largura
 do bloco do nível principal, independentemente do nível; o marcador atual continua

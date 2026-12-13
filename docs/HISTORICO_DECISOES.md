@@ -84,6 +84,7 @@ anteriores. A especificação vigente está em [ESPECIFICACAO.md](ESPECIFICACAO.
 | 76 | Colorir toda a instância do comando para tornar a Programação mais infantil; flag `cor_da_instancia_do_comando` com padrão `true` na administração | Opção persistida na migração 006, aplicada ao vivo, com retorno ao título colorido ao desativar; §3 |
 | 77 | Sombra em Repete e remoção da linha vertical à esquerda dos blocos para limpar a delimitação | Sombra suave nas instâncias de Repete e recuo sem linhas de hierarquia; §3 |
 | 78 | Botões + da mesma cor e marcadores de inserção com um terço da largura do bloco principal, em qualquer nível | Cor uniforme, largura calculada pelo container principal e destaque do marcador atual; §3 |
+| 79 | Repete interno sutilmente mais escuro que o externo | Gradação de 4% por Repete ancestral, preservando as cores dos controles; §3 |
 
 ## Escolhas de implementação desta entrega
 

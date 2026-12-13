@@ -45,9 +45,9 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
 
 ### Trabalho atual
 
-- Branch `codex/blocos-programacao-limpos`, checkout de execução `/srv/baborace-biblioteca`;
-  desenvolvimento/verificação desta atualização em `/srv/baborace-blocos`.
-- Base `30a86c6`, retorno `rollback/antes-blocos-limpos-20261212`. A expansão anterior
+- Branch `codex/tons-repete`, checkout de execução `/srv/baborace-biblioteca`;
+  desenvolvimento/verificação desta atualização em `/srv/baborace-repete`.
+- Base `23300f0`, retorno `rollback/antes-tons-repete-20261212`. A expansão anterior
   permanece no branch `codex/biblioteca-objetos`; seu retorno inicial é `d8319d9`.
 - Desenvolver e testar fora dos bind mounts da aplicação pública.
 - Não incluir credenciais, arquivos `.env`, tokens ou runtime nos commits.
@@ -110,6 +110,8 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
   hierarquia, mantendo o recuo. Botões **+** com a mesma cor em todos os níveis.
   Todos os marcadores de inserção medem um terço da largura do bloco do nível
   principal, sem encolher novamente a cada nível; **Inserir aqui** segue destacado.
+- Repete interno tem tom sutilmente mais escuro que o externo: 4% por Repete
+  ancestral. Aplicar ao fundo/título, preservando as cores dos campos e botões.
 
 ## 4. Variáveis
 

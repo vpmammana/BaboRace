@@ -45,9 +45,9 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
 
 ### Trabalho atual
 
-- Branch `codex/cores-instancias-comandos`, checkout de execução `/srv/baborace-biblioteca`;
-  desenvolvimento/teste desta atualização em `/srv/baborace-cores`.
-- Base `a522448`, retorno `rollback/antes-cores-comandos-20261212`. A expansão anterior
+- Branch `codex/blocos-programacao-limpos`, checkout de execução `/srv/baborace-biblioteca`;
+  desenvolvimento/verificação desta atualização em `/srv/baborace-blocos`.
+- Base `30a86c6`, retorno `rollback/antes-blocos-limpos-20261212`. A expansão anterior
   permanece no branch `codex/biblioteca-objetos`; seu retorno inicial é `d8319d9`.
 - Desenvolver e testar fora dos bind mounts da aplicação pública.
 - Não incluir credenciais, arquivos `.env`, tokens ou runtime nos commits.
@@ -106,6 +106,10 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
   aninhados. `false` restaura a cor somente no título. Persistir no MySQL pela
   migração 006 e aplicar por WebSocket sem recarregar ou modificar o programa,
   foco, cursor ou execução. Manter contraste e a última opção no treino offline.
+- Sombra ao redor das instâncias de Repete; remover as linhas verticais de
+  hierarquia, mantendo o recuo. Botões **+** com a mesma cor em todos os níveis.
+  Todos os marcadores de inserção medem um terço da largura do bloco do nível
+  principal, sem encolher novamente a cada nível; **Inserir aqui** segue destacado.
 
 ## 4. Variáveis
 

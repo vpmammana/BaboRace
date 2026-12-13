@@ -82,6 +82,8 @@ anteriores. A especificação vigente está em [ESPECIFICACAO.md](ESPECIFICACAO.
 | 74 | Acrescentar volume porque o som está muito baixo | Slider de 0% a 100%, ganho ampliado e preferência local; §10 |
 | 75 | Volume não aparece; suspeita de cache persistente | Atualização explícita da PWA, sem apagar programas, identidade ou preferências; §7 |
 | 76 | Colorir toda a instância do comando para tornar a Programação mais infantil; flag `cor_da_instancia_do_comando` com padrão `true` na administração | Opção persistida na migração 006, aplicada ao vivo, com retorno ao título colorido ao desativar; §3 |
+| 77 | Sombra em Repete e remoção da linha vertical à esquerda dos blocos para limpar a delimitação | Sombra suave nas instâncias de Repete e recuo sem linhas de hierarquia; §3 |
+| 78 | Botões + da mesma cor e marcadores de inserção com um terço da largura do bloco principal, em qualquer nível | Cor uniforme, largura calculada pelo container principal e destaque do marcador atual; §3 |
 
 ## Escolhas de implementação desta entrega
 

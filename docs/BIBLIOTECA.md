@@ -141,6 +141,12 @@ inteiro a mesma cor do tipo na faixa de comandos. Blocos aninhados conservam sua
 própria cor. Campos e botões mantêm contraste; o destaque de execução e o ponto
 de inserção continuam visíveis. Com `false`, somente o título fica colorido.
 
+Repete é delimitado também por uma sombra suave. O recuo indica aninhamento sem
+linhas verticais à esquerda. Os botões **+** têm cor uniforme em todos os níveis;
+todos os marcadores medem um terço da largura do bloco principal, inclusive os
+internos. **Inserir aqui** conserva o destaque verde. Essas regras também valem
+quando a cor da instância está desativada.
+
 A migração 006 guarda a opção em `configuracoes_editor`, com revisão, data e
 administrador da alteração. Escrita exige login administrativo/CSRF e rejeita
 revisões antigas; `configuracoes_editor.php` permite apenas leitura pública.

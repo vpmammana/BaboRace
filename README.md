@@ -18,8 +18,8 @@ O Baborace está sempre em tempo de execução e é projetado para que a crianç
 
 ## Labirintos, biblioteca, variáveis e objetos — ambiente experimental
 
-O branch atual, `codex/cores-instancias-comandos`, acrescenta cores em toda a
-instância do comando, com opção administrativa, à entrega de PWA, volume,
+O branch atual, `codex/blocos-programacao-limpos`, simplifica a delimitação dos
+blocos e dos pontos de inserção, mantendo a opção administrativa de cores, PWA, volume,
 biblioteca e comando **Multiplique**. O ambiente oferece seleção de labirintos e partidas,
 programas salvos no MySQL, variáveis, publicação e opiniões, objetos interativos e
 treino offline em PWA. O checkout é `/srv/baborace-biblioteca`, publicado na rota
@@ -70,6 +70,12 @@ do tipo, incluindo blocos dentro de Repete e Loop. Desativar restaura o visual
 com somente o título colorido. Salvar aplica a mudança por WebSocket, sem recarga
 nem alteração do programa, foco, ponto de inserção ou execução. O treino offline
 conserva a última configuração recebida. A opção só pode ser alterada por administrador.
+
+Repete tem uma sombra suave para delimitar seu conteúdo, com recuo nos níveis
+internos e sem linhas verticais de hierarquia. Todos os botões **+** usam a mesma
+cor. Os marcadores de inserção, incluindo **Inserir aqui**, têm um terço da largura
+do bloco do nível principal, independentemente do nível; o marcador atual continua
+destacado em verde.
 
 O [guia da biblioteca e do modelo de dados](docs/BIBLIOTECA.md) explica persistência,
 defaults, limites e retorno. A [especificação](docs/ESPECIFICACAO.md) e o

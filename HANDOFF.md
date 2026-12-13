@@ -1,5 +1,29 @@
 # Handoff — biblioteca, labirintos e objetos do BaboRace, 12/12/2026
 
+## Atualização: delimitação dos blocos e marcadores de inserção
+
+Branch `codex/blocos-programacao-limpos`, base `30a86c6`, retorno
+`rollback/antes-blocos-limpos-20261212`. Desenvolvimento/verificação em
+`/srv/baborace-blocos`; publicação pelo checkout `/srv/baborace-biblioteca`.
+
+Repete recebe sombra suave, inclusive quando aninhado. As linhas verticais de
+hierarquia foram removidas; o recuo continua indicando os níveis. Todos os **+**
+têm fundo azul opaco uniforme. Os marcadores, incluindo **Inserir aqui**, medem
+um terço do bloco principal, usando o container `#programa` como referência,
+sem reduzir a largura novamente nos níveis internos. O marcador atual mantém
+o destaque verde. Funciona com `cor_da_instancia_do_comando` ativado ou desativado.
+
+Somente CSS e versão da PWA mudaram no aplicativo; cache `baborace-lab-6`.
+Não há migração ou mudança no servidor. Publicação por troca de branch no bind
+mount, sem reiniciar serviços. Retorno: `codex/cores-instancias-comandos` no mesmo
+checkout; para clientes PWA, distribuir outra versão do cache se necessário.
+
+Conferência visual com Chrome: 1440×900, 800×900, 390×844 e 320×568, nos dois modos
+de cor. Sombra de Repete, ausência das linhas, cor uniforme e largura de um terço
+em três níveis verificados; nenhum programa/partida/configuração público alterado
+na prévia. Evidências locais: `runtime/blocos-visual.log`,
+`runtime/blocos-desktop-*.png` e `runtime/blocos-mobile.png` no desenvolvimento.
+
 ## Atualização: cor de toda a instância do comando
 
 Branch `codex/cores-instancias-comandos`, base `a522448`, retorno

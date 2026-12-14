@@ -34,10 +34,15 @@ e treino no browser, preservando mapas anteriores. Log
 `runtime/mapa-bi-axial-integracao.log`; screenshots e scripts com o mesmo prefixo
 em runtime. Prévia SVG/PNG inspecionada; PHP e diff conferidos.
 
-Pronto para publicar somente arquivo e listagem PHP pelo checkout de execução
-`/srv/baborace-biblioteca`. Não requer reiniciar containers ou partidas. Para
-retornar, usar a tag acima; labirintos que o usuário vier a criar têm geometria
-guardada no banco e não devem ser apagados ao reverter os arquivos.
+Implementação **`d22cfc2`**, disponibilizada em **14/12/2026 às 13h07 (America/Bahia)**
+no checkout `/srv/baborace-biblioteca`. Branch e tag enviados ao GitHub. JSON público
+conferido byte a byte e seletor administrativo conferido dentro do container: novo
+nome e três anteriores presentes. Nenhum labirinto ou carrinho cadastrado/publicado
+em produção por esta entrega. Os seis containers conservaram IDs, imagens/início
+e saúde; nenhuma partida reiniciada. Log público `runtime/mapa-bi-axial-publicacao.log`
+e manifesto `runtime/mapa-bi-axial-antes.json`. Basta reabrir a página administrativa;
+PWA permanece 27. Para retornar, usar a tag acima; labirintos que o usuário vier a
+criar têm geometria guardada no banco e não devem ser apagados ao reverter arquivos.
 
 ## To-do: transferência entre janelas e PWA — 14/12/2026
 

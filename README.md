@@ -41,6 +41,11 @@ pública só pode ser criada quando as existentes daquele labirinto estão lotad
 
 Cada labirinto mostra uma miniatura das suas paredes e objetos, gerada com os dados
 do mapa publicado. As miniaturas já carregadas ficam disponíveis offline.
+
+O arquivo `html/mapa_bi_axial.json` está disponível para criar outro labirinto
+pela administração: quatro quadrantes simétricos e vias largas para ultrapassagem.
+Veja a [prévia e as instruções do mapa bi-axial](docs/MAPA_BI_AXIAL.md).
+
 Clique na miniatura, no título ou no botão para selecionar: a borda amarela muda
 imediatamente. No celular, a página rola até as opções de corrida e treino,
 respeitando a preferência de movimento reduzido. Trocas rápidas preservam os dados

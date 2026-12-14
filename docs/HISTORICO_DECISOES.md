@@ -124,6 +124,7 @@ anteriores. A especificação vigente está em [ESPECIFICACAO.md](ESPECIFICACAO.
 | 116 | Durante a execução, rolar o código para manter o comando visível, com animação e somente ao sair da tela | Acompanhamento suave no painel de Programação, deslocamento mínimo, campos próprios dos blocos, retorno nos laços, servidor/treino/offline; foco e cursor preservados, movimento reduzido e cancelamento por interação manual; PWA 27 |
 | 117 | Encerrar investigação do carrinho ocupado: usuário encontrou outra página aberta e sair dela liberou o carro | Diagnóstico interrompido, sem alterações no jogo; identidade compartilhada entre Chrome/PWA e sessões por janela esclarecidas |
 | 118 | Colocar no to-do a possibilidade de puxar a execução de uma janela para o aplicativo | Pendente em TODO.md: Continuar nesta janela, começando pelo compartilhado, mesma identidade, continuidade da execução, rascunhos preservados e controle exclusivo; treino/offline para avaliação posterior |
+| 119 | Criar mapa_bi_axial.json para Repete/Se, com simetria nos dois eixos, quatro quadrantes conectados e largada superior esquerda/chegada superior direita; esclarecer oito participantes com ultrapassagem e colocar junto dos demais, disponível no admin | Arquivo em html, 27 paredes, ruas de 12 e trechos regulares de 18, prévia/percurso/grade para oito; administração aceita mapa_*.json; arquivo disponível para criar rascunho, sem cadastrar carros ou publicar labirinto automaticamente; docs/MAPA_BI_AXIAL.md |
 
 ## Escolhas de implementação desta entrega
 

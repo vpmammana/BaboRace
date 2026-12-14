@@ -356,6 +356,11 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
 
 ## 6. Labirintos e instâncias
 
+- Mapa bi-axial disponível como `html/mapa_bi_axial.json`, no diretório dos demais
+  mapas e na seleção administrativa. Quatro quadrantes espelhados nos dois eixos,
+  ruas com ultrapassagem para oito participantes, conexões entre quadrantes e
+  largada superior esquerda/chegada superior direita. Detalhes e configuração em
+  [MAPA_BI_AXIAL.md](MAPA_BI_AXIAL.md); importar a geometria não cria oito carrinhos.
 - Cadastro de labirintos no MySQL. Pode guardar referência validada ao arquivo do
   mapa; a origem em arquivo texto não precisa ser eliminada.
 - Alterar mapa cria **novo labirinto**, preservando o anterior e sua biblioteca.

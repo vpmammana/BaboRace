@@ -1,0 +1,166 @@
+{
+    "pontos": [
+        {
+            "left_percentual": 0,
+            "top_percentual": 0,
+            "right_percentual": 100,
+            "bottom_percentual": 1
+        },
+        {
+            "left_percentual": 0,
+            "top_percentual": 99,
+            "right_percentual": 100,
+            "bottom_percentual": 100
+        },
+        {
+            "left_percentual": 0,
+            "top_percentual": 1,
+            "right_percentual": 1,
+            "bottom_percentual": 99
+        },
+        {
+            "left_percentual": 99,
+            "top_percentual": 1,
+            "right_percentual": 100,
+            "bottom_percentual": 99
+        },
+        {
+            "left_percentual": 49,
+            "top_percentual": 1,
+            "right_percentual": 51,
+            "bottom_percentual": 19
+        },
+        {
+            "left_percentual": 49,
+            "top_percentual": 31,
+            "right_percentual": 51,
+            "bottom_percentual": 69
+        },
+        {
+            "left_percentual": 49,
+            "top_percentual": 81,
+            "right_percentual": 51,
+            "bottom_percentual": 99
+        },
+        {
+            "left_percentual": 1,
+            "top_percentual": 49,
+            "right_percentual": 19,
+            "bottom_percentual": 51
+        },
+        {
+            "left_percentual": 31,
+            "top_percentual": 49,
+            "right_percentual": 49,
+            "bottom_percentual": 51
+        },
+        {
+            "left_percentual": 51,
+            "top_percentual": 49,
+            "right_percentual": 69,
+            "bottom_percentual": 51
+        },
+        {
+            "left_percentual": 81,
+            "top_percentual": 49,
+            "right_percentual": 99,
+            "bottom_percentual": 51
+        },
+        {
+            "left_percentual": 13,
+            "top_percentual": 13,
+            "right_percentual": 19,
+            "bottom_percentual": 19
+        },
+        {
+            "left_percentual": 13,
+            "top_percentual": 31,
+            "right_percentual": 19,
+            "bottom_percentual": 37
+        },
+        {
+            "left_percentual": 13,
+            "top_percentual": 63,
+            "right_percentual": 19,
+            "bottom_percentual": 69
+        },
+        {
+            "left_percentual": 13,
+            "top_percentual": 81,
+            "right_percentual": 19,
+            "bottom_percentual": 87
+        },
+        {
+            "left_percentual": 31,
+            "top_percentual": 13,
+            "right_percentual": 37,
+            "bottom_percentual": 19
+        },
+        {
+            "left_percentual": 31,
+            "top_percentual": 31,
+            "right_percentual": 37,
+            "bottom_percentual": 37
+        },
+        {
+            "left_percentual": 31,
+            "top_percentual": 63,
+            "right_percentual": 37,
+            "bottom_percentual": 69
+        },
+        {
+            "left_percentual": 31,
+            "top_percentual": 81,
+            "right_percentual": 37,
+            "bottom_percentual": 87
+        },
+        {
+            "left_percentual": 63,
+            "top_percentual": 13,
+            "right_percentual": 69,
+            "bottom_percentual": 19
+        },
+        {
+            "left_percentual": 63,
+            "top_percentual": 31,
+            "right_percentual": 69,
+            "bottom_percentual": 37
+        },
+        {
+            "left_percentual": 63,
+            "top_percentual": 63,
+            "right_percentual": 69,
+            "bottom_percentual": 69
+        },
+        {
+            "left_percentual": 63,
+            "top_percentual": 81,
+            "right_percentual": 69,
+            "bottom_percentual": 87
+        },
+        {
+            "left_percentual": 81,
+            "top_percentual": 13,
+            "right_percentual": 87,
+            "bottom_percentual": 19
+        },
+        {
+            "left_percentual": 81,
+            "top_percentual": 31,
+            "right_percentual": 87,
+            "bottom_percentual": 37
+        },
+        {
+            "left_percentual": 81,
+            "top_percentual": 63,
+            "right_percentual": 87,
+            "bottom_percentual": 69
+        },
+        {
+            "left_percentual": 81,
+            "top_percentual": 81,
+            "right_percentual": 87,
+            "bottom_percentual": 87
+        }
+    ]
+}

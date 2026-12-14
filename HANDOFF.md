@@ -1,5 +1,44 @@
 # Handoff — biblioteca, labirintos e objetos do BaboRace, 14/12/2026
 
+## Mapa bi-axial — 14/12/2026
+
+Dev `/srv/baborace-miniaturas`, branch `codex/mapa-bi-axial`, base `98a3efc`;
+retorno `rollback/antes-mapa-bi-axial-20261214`. PWA 27, DDL 017 e linguagem 4
+permanecem iguais. Pedido: arquivo **mapa_bi_axial.json**, no diretório dos mapas,
+com ruas repetidas nos quatro quadrantes, simetria em ambos os eixos, conexões
+entre quadrantes e corrida do superior esquerdo ao superior direito. O usuário
+esclareceu oito participantes com ultrapassagem, não oito carros lado a lado.
+
+Criado `html/mapa_bi_axial.json`: 27 paredes, simetria X/Y = 50, quatro quadras de
+6 × 6 em cada quadrante, ruas/passagens com 12 de largura e passos regulares de
+18 entre cruzamentos. Portais em (25,50), (50,25), (75,50), (50,75). A geometria
+permite vários caminhos; percurso sugerido Q1 → Q3 → Q4 → Q2, incluindo sequências
+para Repete 2 vezes e decisões por posição/etapa com Se. Prévia e instruções em
+[docs/MAPA_BI_AXIAL.md](docs/MAPA_BI_AXIAL.md), desenho `docs/mapa_bi_axial.svg`.
+
+`lab_mapas()` passou a aceitar arquivos locais `mapa_*.json`, com nome validado,
+preservando os três arquivos anteriores e a validação de geometria. Isso permite
+selecionar o nome exato pedido, sem exigir o sufixo `_percentual`. O arquivo cria
+somente paredes: pelo painel, criar rascunho, colocar Chegada em X93/Y93, tamanho
+10 × 3, rotação 0, conferir e publicar. Não criar/publicar labirinto em produção
+automaticamente. Há seis carrinhos cadastrados; o mapa comporta oito e o guia
+traz grade sugerida, sem alterar o cadastro ou as posições atuais.
+
+Validação geométrica/física passou: simetria exata, ausência de paredes sobrepostas,
+ruas conectadas com folga para corpo 4 × 1,5, oito carros na grade sem realocação
+e 1802 posições nas duas faixas do percurso. Log local
+`runtime/mapa-bi-axial-geometria.log`. Integração com DB/SMTP descartáveis passou:
+login administrativo, arquivo exato/lista anterior, rejeição de nomes inválidos,
+importação SQL exata, prévia, chegada retangular, publicação validada pelo servidor
+e treino no browser, preservando mapas anteriores. Log
+`runtime/mapa-bi-axial-integracao.log`; screenshots e scripts com o mesmo prefixo
+em runtime. Prévia SVG/PNG inspecionada; PHP e diff conferidos.
+
+Pronto para publicar somente arquivo e listagem PHP pelo checkout de execução
+`/srv/baborace-biblioteca`. Não requer reiniciar containers ou partidas. Para
+retornar, usar a tag acima; labirintos que o usuário vier a criar têm geometria
+guardada no banco e não devem ser apagados ao reverter os arquivos.
+
 ## To-do: transferência entre janelas e PWA — 14/12/2026
 
 Usuário pediu registrar, para implementação futura, a possibilidade de puxar a

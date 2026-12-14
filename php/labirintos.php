@@ -19,8 +19,8 @@ function lab_nome(mixed $value,int $max=100): string {
     return $nome;
 }
 function lab_mapas(): array {
-    $files=glob(__DIR__.'/../html/mapa_*_percentual.json');
-    return array_values(array_filter(array_map('basename',$files?:[]),fn($f)=>preg_match('/^mapa_[a-z0-9_]+_percentual\.json$/D',$f)));
+    $files=glob(__DIR__.'/../html/mapa_*.json');
+    return array_values(array_filter(array_map('basename',$files?:[]),fn($f)=>preg_match('/^mapa_[a-z0-9_]+\.json$/D',$f)));
 }
 function lab_geometria(mysqli $db,int $id,array $map): void {
     if (!isset($map['pontos'])||!is_array($map['pontos'])||count($map['pontos'])>2000) throw new InvalidArgumentException('Mapa inválido.');

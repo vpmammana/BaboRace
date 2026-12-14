@@ -98,7 +98,7 @@ class Biblioteca {
     for(const t of texts)byId.get(Number(t.comando_chave)).texto=t.texto;
     const blocks=[];
     for(const c of commands) (Number(c.pai_chave)===0?blocks:byId.get(Number(c.pai_chave)).blocos).push(byId.get(Number(c.chave)));
-    return {id:Number(v.id),programa_id:Number(v.programa_id),labirinto_id:Number(v.labirinto_id),titulo:v.titulo,estado:v.estado,
+    return {id:Number(v.id),programa_id:Number(v.programa_id),labirinto_id:Number(v.labirinto_id),titulo:v.titulo,comentario:v.comentario,estado:v.estado,
       numero:v.numero===null?null:Number(v.numero),origem_id:v.origem_id===null?null:Number(v.origem_id),revisao:Number(v.revisao),
       minha:Number(v.autor_visitante_id)===visitor,variaveis:variables,blocos:blocks};
   }
@@ -141,13 +141,13 @@ class Biblioteca {
       const [old]=await db.execute('SELECT versao_id FROM operacoes_biblioteca WHERE visitante_id=? AND chave=? AND acao=\'criar\'',[visitor,key]);
       if(old.length)return this.cliente(request,await this.read(db,old[0].versao_id,visitor));
       await this.maze(maze,db);
-      let family,origin=null,ast={blocos:[],variaveis:[]},title='Meu programa';
+      let family,origin=null,ast={blocos:[],variaveis:[]},title='Meu programa',comment='';
       if(request.origem_id) {
         const source=this.cliente(request,await this.read(db,request.origem_id,visitor));
         if(source.estado!=='publicado'||source.labirinto_id!==maze)fail('Escolha uma publicação deste labirinto.');
-        family=source.programa_id;origin=source.id;ast=source;title=source.titulo;
+        family=source.programa_id;origin=source.id;ast=source;title=source.titulo;comment=source.comentario;
       } else {const [r]=await db.execute('INSERT INTO programas (labirinto_id) VALUES (?)',[maze]);family=r.insertId;}
-      const [r]=await db.execute('INSERT INTO versoes_programa (programa_id,autor_visitante_id,titulo,origem_id) VALUES (?,?,?,?)',[family,visitor,title,origin]);
+      const [r]=await db.execute('INSERT INTO versoes_programa (programa_id,autor_visitante_id,titulo,comentario,origem_id) VALUES (?,?,?,?,?)',[family,visitor,title,comment,origin]);
       await this.writeTree(db,r.insertId,ast,false);
       await db.execute('INSERT INTO rascunhos_atuais (visitante_id,labirinto_id,versao_id) VALUES (?,?,?) ON DUPLICATE KEY UPDATE versao_id=VALUES(versao_id)',[visitor,maze,r.insertId]);
       await db.execute("INSERT INTO operacoes_biblioteca VALUES (?,?,'criar',?)",[visitor,key,r.insertId]);
@@ -157,6 +157,12 @@ class Biblioteca {
   async save(visitor,r) {
     const id=positive(r.id),key=operation(r.operacao),ast=this.cliente(r,validaPrograma(r.blocos,r.variaveis));
     const title=typeof r.titulo==='string'?r.titulo.trim():'';if(!title||title.length>100)fail('Título: de 1 a 100 caracteres.');
+    let comment;
+    if(Object.hasOwn(r,'comentario')){
+      if(typeof r.comentario!=='string'||r.comentario.length>1000||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f]/u.test(r.comentario))
+        fail('Comentário: use até 1000 caracteres ou deixe vazio.');
+      comment=r.comentario.replace(/\r\n?/g,'\n').trim();
+    }
     return this.transaction(visitor,async db=>{
       const [rows]=await db.execute('SELECT * FROM versoes_programa WHERE id=? FOR UPDATE',[id]);const v=rows[0];
       if(!v||Number(v.autor_visitante_id)!==visitor||v.estado!=='rascunho')fail('Esta versão não pode ser editada.');
@@ -165,7 +171,8 @@ class Biblioteca {
       if(v.ultima_operacao===key)return this.read(db,id,visitor);
       if(Number(v.revisao)!==r.revisao)fail('Outra aba alterou este rascunho. Sua edição continua guardada neste navegador.','conflito');
       await this.writeTree(db,id,ast);
-      await db.execute('UPDATE versoes_programa SET titulo=?,revisao=revisao+1,ultima_operacao=? WHERE id=?',[title,key,id]);
+      // Cached clients that do not know this optional field must preserve it.
+      await db.execute('UPDATE versoes_programa SET titulo=?,comentario=?,revisao=revisao+1,ultima_operacao=? WHERE id=?',[title,comment??v.comentario,key,id]);
       return this.read(db,id,visitor);
     });
   }
@@ -202,7 +209,7 @@ class Biblioteca {
       }
       case 'listar':{
         const maze=positive(r.labirinto_id),offset=Number.isSafeInteger(r.offset)&&r.offset>=0?Math.min(r.offset,100000):0;
-        const [rows]=await this.pool.execute(`SELECT v.id,v.titulo,v.numero,v.estado,v.origem_id,v.publicada_em,
+        const [rows]=await this.pool.execute(`SELECT v.id,v.titulo,v.comentario,v.numero,v.estado,v.origem_id,v.publicada_em,
           v.autor_visitante_id=? AS minha,
           (SELECT COUNT(*) FROM opinioes_programa o WHERE o.versao_id=v.id AND tipo_id=1) funciona,
           (SELECT COUNT(*) FROM opinioes_programa o WHERE o.versao_id=v.id AND tipo_id=2) nao_funciona,

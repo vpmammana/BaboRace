@@ -20,7 +20,7 @@ async function main(){
  let page;const errors=[];
  try{
   const a=await browser.newContext({viewport:{width:1440,height:1000}});page=await open(a);page.on('pageerror',e=>errors.push(e.message));
-  const before=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');assert.equal(before.length,16);
+  const before=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');assert.equal(before.length,17);
   let legacy=await rpc(page,'biblioteca','criar',{labirinto_id:2,operacao:randomUUID()});
   legacy=await rpc(page,'biblioteca','salvar',{...legacy,variaveis:[{chave:'n',nome:'anterior'}],blocos:[{id:1,tipo:'definir',destino:'n',valor:7}],operacao:randomUUID()});
   legacy=await rpc(page,'biblioteca','publicar',{id:legacy.id,revisao:legacy.revisao,operacao:randomUUID()});
@@ -49,7 +49,7 @@ async function main(){
   assert.ok(sql(`UPDATE argumentos_comando SET variavel_chave=NULL,sistema_codigo='posicao_x' WHERE versao_id=${legacy.id} AND parametro='destino'`).erro);
   assert.ok(sql("DELETE FROM variaveis_sistema WHERE codigo='posicao_x'").erro);
   for(const tipo of ['definir','incrementar','multiplicar'])await assert.rejects(()=>rpc(page,'biblioteca','salvar',{...saved,blocos:[{id:1,tipo,destino:'posicao_x',valor:0}],operacao:randomUUID()}),/variável de destino/);
-  await page.locator('#publicar').click();await page.waitForFunction(()=>window.baborace.repo.doc.estado==='publicado');
+  await page.locator('#publicar').click();await page.getByRole('dialog',{name:'Publicar programa',exact:true}).getByRole('button',{name:'Publicar',exact:true}).click();await page.waitForFunction(()=>window.baborace.repo.doc.estado==='publicado');
   const publication=await rpc(page,'biblioteca','ler',{id:saved.id});
   await page.locator('#executar').click();await page.waitForFunction(()=>!window.baborace.visual.world.actors.get(window.baborace.carro).program);
   const after=await pos(page);assert.notDeepEqual(after,initial);

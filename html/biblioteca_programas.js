@@ -48,11 +48,15 @@ export class BibliotecaProgramas {
         const identidade=local?(row.conflict?'Edição local com conflito':'Rascunho neste navegador')+(row.id?' · #'+row.id:''):
             row.estado==='publicado'?`Publicação #${row.id} · versão ${row.numero}${row.origem_id?' · derivada de #'+row.origem_id:''}`:`Seu rascunho privado · #${row.id}`;
         article.append(elemento('h3',row.titulo),elemento('p',identidade,{class:'identidade_programa'}));
+        const comentario=elemento('p',row.comentario||'',{class:'comentario_programa'});
+        comentario.hidden=!row.comentario;article.append(comentario);
         if(local&&row.atualizado)article.append(elemento('p','Guardado em '+new Date(row.atualizado).toLocaleString('pt-BR'),{class:'resumo_programa'}));
         const resumo=elemento('p','Carregando prévia…',{class:'resumo_programa'}),preview=elemento('div',undefined,{class:'previa_programa programa_visual','aria-label':'Prévia de '+row.titulo});
         article.append(resumo,preview);
         const render=doc=>{
             if(doc.estado==='rascunho'&&!doc.blocos?.length){article.remove();return;}
+            article.querySelector('h3').textContent=doc.titulo;
+            comentario.textContent=doc.comentario||'';comentario.hidden=!doc.comentario;
             const n=mostrarPrograma(doc,preview,this.catalogoAlvos),automaticas=Object.keys(window.BaboPrograma.VARIAVEIS_SISTEMA).length,v=doc.variaveis.length+automaticas;
             resumo.textContent=`${n} ${n===1?'comando':'comandos'} · ${v} variáveis (${automaticas} do carrinho)`;preview.dataset.pronto='true';article.hidden=false;
         };

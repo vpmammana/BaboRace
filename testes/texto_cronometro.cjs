@@ -18,7 +18,7 @@ async function bubble(p,id,expected){await p.waitForFunction(({id,expected})=>do
  const browser=await chromium.launch({executablePath:'/opt/google/chrome/chrome',headless:true,args:['--no-sandbox','--disable-dev-shm-usage']}),errors=[];let page,pm;
  try{
   const context=await browser.newContext({viewport:{width:1440,height:1000}});page=await open(context);page.on('pageerror',e=>errors.push(e.message));
-  const before=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');assert.equal(before.length,16);
+  const before=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');assert.equal(before.length,17);
   let legacy=await rpc(page,'biblioteca','criar',{labirinto_id:3,operacao:randomUUID()});
   legacy=await rpc(page,'biblioteca','salvar',{...legacy,titulo:'Anterior ao cronômetro',blocos:[{id:1,tipo:'delay',valor:1}],operacao:randomUUID()});
   legacy=await rpc(page,'biblioteca','publicar',{id:legacy.id,revisao:legacy.revisao,operacao:randomUUID()});
@@ -51,7 +51,7 @@ async function bubble(p,id,expected){await p.waitForFunction(({id,expected})=>do
    await assert.rejects(()=>rpc(page,'biblioteca','salvar',{...doc,blocos:[bad],operacao:randomUUID()}));
   for(const acao of ['ler','salvar','publicar'])await assert.rejects(()=>oldRpc(page,acao,{...doc,blocos:[],operacao:randomUUID()}),/Atualizar aplicativo/);
   assert.deepEqual((await rpc(page,'biblioteca','ler',{id:doc.id})).blocos,nodes);
-  await page.locator('#publicar').click();await page.waitForFunction(()=>window.baborace.repo.doc.estado==='publicado');const publication=await rpc(page,'biblioteca','ler',{id:doc.id});
+  await page.locator('#publicar').click();await page.getByRole('dialog',{name:'Publicar programa',exact:true}).getByRole('button',{name:'Publicar',exact:true}).click();await page.waitForFunction(()=>window.baborace.repo.doc.estado==='publicado');const publication=await rpc(page,'biblioteca','ler',{id:doc.id});
   await assert.rejects(()=>oldRpc(page,'criar',{labirinto_id:3,origem_id:doc.id,operacao:randomUUID()}),/Atualizar aplicativo/);
   await page.locator('#biblioteca_jogo').click();const card=page.locator(`[data-versao="${doc.id}"]`);await card.locator('.previa_programa[data-pronto=true]').waitFor();
   assert.ok((await card.innerText()).includes(text));assert.ok((await card.innerText()).includes('cronômetro (s)'));assert.equal(await card.locator('.previa_programa img').count(),0);
@@ -105,7 +105,7 @@ async function bubble(p,id,expected){await p.waitForFunction(({id,expected})=>do
   await pm.waitForFunction(()=>document.getElementById('status_offline').textContent.includes('pronto para treino offline'));await pm.waitForFunction(()=>!!navigator.serviceWorker.controller);
   await mobile.setOffline(true);await pm.reload();await ready(pm);assert.equal(await pm.getByLabel('Texto acima do carrinho').inputValue(),'Venci 🏁');
   await pm.locator('#executar').tap();await bubble(pm,1,'Venci 🏁');await pm.waitForFunction(()=>window.baborace.editor.valores.t===1.2);
-  assert.ok((await pm.evaluate(()=>caches.keys())).includes('baborace-lab-25-publico'));
+  assert.ok((await pm.evaluate(()=>caches.keys())).includes('baborace-lab-26-publico'));
   assert.equal(sql(`DELETE FROM comandos_programa WHERE versao_id=${copy.id} AND chave=0`).erro,undefined);
   assert.equal(sql(`SELECT COUNT(*) n FROM textos_comando WHERE versao_id=${copy.id}`)[0].n,'0');assert.deepEqual(await rpc(page,'biblioteca','ler',{id:doc.id}),publication);
   assert.deepEqual(errors,[]);console.log('PASS: mobile input/clone, 320/390 px, readable upright text across zoom/rotation, fixed-decimal timer chips, offline execution, cascade and immutable publication.');

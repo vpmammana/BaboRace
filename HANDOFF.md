@@ -1,5 +1,62 @@
 # Handoff — biblioteca, labirintos e objetos do BaboRace, 14/12/2026
 
+## Publicação com título e comentário — 14/12/2026
+
+Dev `/srv/baborace-miniaturas`, branch `codex/publicacao-titulo-comentario`, base
+`a96664f`. Retorno `rollback/antes-publicacao-titulo-comentario-20261214`.
+PWA **26**, linguagem de comandos permanece **4**, DDL **017**.
+
+Pedido autorizado: ao transformar um rascunho em publicação, pedir **título** e
+**comentário** em modal. Gravar e publicar agora abre Publicar programa, preenchido
+com o título atual e eventual comentário herdado. Título obrigatório, até 100
+caracteres; comentário opcional, até 1000, com várias linhas. Enter no título
+confirma; Enter no comentário insere linha. Cancelar/Escape não altera os campos.
+Título vazio/só espaços mantém o modal aberto com validação. Durante confirmação,
+a edição do programa fica bloqueada para capturar os campos e a revisão corretos.
+Título e comentário são salvos juntos no rascunho antes da publicação; cancelar
+não gera uma gravação desses campos. A biblioteca os apresenta como texto simples,
+com quebra de linhas/palavras, sem interpretar HTML; comentário vazio fica oculto.
+
+Os dois campos pertencem à versão. Carregar publicação herda seus valores; mudar
+apenas título/comentário também cria rascunho derivado antes de publicar. Nenhuma
+edição retroativa de publicações. O comentário é uma descrição do autor; opiniões
+dos visitantes continuam nas três opções fixas. IndexedDB conserva os campos,
+inclusive após perda de conexão. **Publicar aguarda a gravação local antes de
+verificar a conexão**, evitando perda dos campos quando se confirma offline e
+recarrega imediatamente. Reenvios após confirmação perdida conservam a operação
+idempotente e encaminham alterações posteriores para outro rascunho.
+
+Migração aditiva `017_comentario_programa.sql` acrescenta `comentario VARCHAR(1000)
+NOT NULL DEFAULT ''` a `versoes_programa`, junto do título. Registros anteriores
+recebem atributo vazio, sem mudança de título, AST, revisão ou numeração. Banco
+vazio e upgrade usam a mesma sequência 001–017. API lê/lista/copia/grava o campo;
+salvamento de cliente antigo que o omita preserva o valor existente. Vazio explícito
+limpa o comentário do rascunho. Validação no servidor limita tipo/tamanho/caracteres
+de controle; normaliza CRLF e espaços externos. Motores de física/linguagem intactos.
+
+76 testes unitários passaram (`runtime/publicacao-programa-unit.log`). A suíte
+`publicacao_programa` passou em DB/SMTP descartáveis
+(`runtime/publicacao-programa-integracao-final.log`): instalação/upgrade/reaplicação,
+cancelamento/Escape/foco, título obrigatório, múltiplas linhas, SQL, cards públicos,
+conteúdo literal seguro, limites/vazio, cliente antigo, cópias, imutabilidade,
+edição apenas dos metadados, confirmação perdida sem duplicar publicação,
+320/390 px e viewport baixa, scroll, recuperação offline após recarga imediata,
+publicação ao reconectar. A primeira montagem do teste retomava a publicação
+legada e precisava iniciar família nova para verificar a numeração; a seguinte
+expôs a gravação local ainda pendente na recarga offline, corrigida com await.
+Regressões de administração/instalação, biblioteca (incluindo concorrência e
+confirmação perdida), exclusão, criação de variáveis, Limpar eventos e atualização
+PWA passaram (`runtime/publicacao-programa-regressao.log`). Sintaxe dos módulos
+alterados e diff conferidos. Publicação será registrada após validar o endereço
+público.
+
+Execução pública segue `/srv/baborace-biblioteca` na implementação `e5747ff`
+(HEAD de documentação `a96664f`), PWA 25/DDL 016 até a publicação desta entrega.
+Preparar backup e conferir partidas ativas/reservas antes de reiniciar somente
+web/WS experimentais. Aplicar DDL e servidor novo **antes** de disponibilizar a
+interface nova, pois servidor antigo desconhece o comentário enviado pelo modal.
+Preservar `/srv/baborace`, suas alterações locais e todos os programas publicados.
+
 ## Limpar eventos e diagnóstico da segunda execução — 14/12/2026
 
 Dev `/srv/baborace-miniaturas`, branch `codex/limpar-eventos`, base `05fd2ee`.

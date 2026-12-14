@@ -299,6 +299,16 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
 - Programa pertence a um labirinto, independentemente da instância volátil.
 - Rascunho é atualizado automaticamente conforme inserções, alterações e deleções.
 - **Gravar e publicar** é ação explícita para aparecer na biblioteca pública.
+- Ao publicar, abrir modal com **título** obrigatório, preenchido com o atual,
+  e **comentário** opcional. Limites de 100 e 1000 caracteres, respectivamente;
+  comentário permite várias linhas. Cancelar/Escape não altera os campos;
+  confirmar salva antes de publicar. Os dois pertencem à versão e aparecem nos
+  cards como texto simples, preservando a imutabilidade de publicações anteriores.
+  Cópias herdam os campos, que podem ser alterados para a nova versão. Dados
+  confirmados permanecem no navegador se a conexão falhar. Comentário descreve
+  o programa pelo autor; avaliações de visitantes continuam sendo opções fixas.
+  DDL 017 adiciona o atributo `versoes_programa.comentario`, vazio nas versões
+  antigas; clientes sem esse campo não podem apagá-lo por omissão em salvamentos.
 - Biblioteca tem leitura pública e uma janela própria acessível pelo jogo.
 - Apresentar versões e rascunhos em cards, com identificador/estado e prévia dos
   comandos. Títulos iguais não tornam dois registros idênticos: conservar os

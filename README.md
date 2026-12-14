@@ -95,6 +95,12 @@ Rascunhos diferentes podem ter o mesmo título. A biblioteca distingue cada regi
 por identificador, estado e versão, com contagem e prévia completa dos comandos.
 Carregar uma publicação cria uma cópia própria; registros existentes são preservados.
 Rascunhos sem comandos ficam ocultos na biblioteca, inclusive os guardados offline.
+
+**Gravar e publicar** abre um modal para confirmar ou alterar o **título** e
+escrever um **comentário opcional** sobre o programa ou as mudanças da versão.
+O título aceita até 100 caracteres; o comentário, até 1000 e várias linhas.
+Cancelar conserva os dados anteriores. Ambos aparecem no card da biblioteca,
+e uma cópia os mantém preenchidos para você ajustar antes da próxima publicação.
 **Abrir rascunho** retoma o mesmo registro: o salvamento automático substitui seu
 conteúdo, sem guardar versões anteriores. Estar nessa janela não significa estar
 publicado. Separar rascunhos e versões consolidadas está em discussão; o fluxo de

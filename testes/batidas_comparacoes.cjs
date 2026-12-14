@@ -19,7 +19,7 @@ async function run(p,key){await p.locator('#executar').click();await p.waitForFu
  const browser=await chromium.launch({executablePath:'/opt/google/chrome/chrome',headless:true,args:['--no-sandbox','--disable-dev-shm-usage']}),errors=[];let page,pm;
  try{
   const context=await browser.newContext({viewport:{width:1440,height:1000}});page=await open(context);page.on('pageerror',e=>errors.push(e.message));
-  const before=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');assert.equal(before.length,16);
+  const before=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');assert.equal(before.length,17);
   let legacy=await rpc(page,'biblioteca','criar',{labirinto_id:3,operacao:randomUUID()});
   legacy=await rpc(page,'biblioteca','salvar',{...legacy,titulo:'Igualdade anterior',variaveis:[{chave:'n',nome:'pontos'}],blocos:[{id:1,tipo:'se',esquerda:1,direita:1,blocos:[{id:2,tipo:'definir',destino:'n',valor:3}]}],operacao:randomUUID()});
   legacy=await rpc(page,'biblioteca','publicar',{id:legacy.id,revisao:legacy.revisao,operacao:randomUUID()});
@@ -74,7 +74,7 @@ async function run(p,key){await p.locator('#executar').click();await p.waitForFu
   assert.deepEqual((await rpc(page,'biblioteca','ler',{id:doc.id})).blocos,doc.blocos);
   await run(page,key);assert.equal(await count(page),5);
   assert.equal(await page.locator('#chips [data-sistema=batidas_parede]').textContent(),'5');assert.equal(await page.locator(`#chips [data-chave="${key}"]`).textContent(),'9,00');
-  await page.locator('#publicar').click();await page.waitForFunction(()=>window.baborace.repo.doc.estado==='publicado');const publication=await rpc(page,'biblioteca','ler',{id:doc.id});
+  await page.locator('#publicar').click();await page.getByRole('dialog',{name:'Publicar programa',exact:true}).getByRole('button',{name:'Publicar',exact:true}).click();await page.waitForFunction(()=>window.baborace.repo.doc.estado==='publicado');const publication=await rpc(page,'biblioteca','ler',{id:doc.id});
   await assert.rejects(()=>oldRpc(page,'criar',{labirinto_id:3,origem_id:doc.id,operacao:randomUUID()}),/Atualizar aplicativo/);
   await page.locator('#biblioteca_jogo').click();const card=page.locator(`[data-versao="${doc.id}"]`);await card.locator('.previa_programa[data-pronto=true]').waitFor();
   const preview=await card.innerText();assert.ok(preview.includes('>')&&preview.includes('<')&&preview.includes('batidas na parede (carrinho)'));
@@ -103,7 +103,7 @@ async function run(p,key){await p.locator('#executar').click();await p.waitForFu
   assert.deepEqual(await rpc(page,'biblioteca','ler',{id:doc.id}),publication);await pm.locator('#comparacao_2').selectOption('>');await saved(pm);
   await pm.waitForFunction(()=>document.getElementById('status_offline').textContent.includes('pronto para treino offline'));await pm.waitForFunction(()=>!!navigator.serviceWorker.controller);
   await mobile.setOffline(true);await pm.reload();await ready(pm);assert.equal(await pm.locator('#comparacao_2').inputValue(),'>');await run(pm,key);
-  assert.equal(await count(pm),5);assert.ok((await pm.evaluate(()=>caches.keys())).includes('baborace-lab-25-publico'));
+  assert.equal(await count(pm),5);assert.ok((await pm.evaluate(()=>caches.keys())).includes('baborace-lab-26-publico'));
   await mobile.setOffline(false);await pm.waitForFunction(()=>window.baborace.rpc.aberto);
   const cloned=await rpc(pm,'biblioteca','ler',{id:copy.id});await rpc(pm,'biblioteca','salvar',{...cloned,blocos:[],variaveis:[],operacao:randomUUID()});
   assert.equal(sql(`SELECT COUNT(*) n FROM comparacoes_comando WHERE versao_id=${copy.id}`)[0].n,'0');

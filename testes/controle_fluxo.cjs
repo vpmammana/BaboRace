@@ -19,7 +19,7 @@ async function main(){
  let page;const errors=[];
  try{
   const a=await browser.newContext({viewport:{width:1440,height:1000}});page=await open(a);page.on('pageerror',e=>errors.push(e.message));
-  const before=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');assert.equal(before.length,16);
+  const before=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');assert.equal(before.length,17);
   let legacy=await rpc(page,'biblioteca','criar',{labirinto_id:1,operacao:randomUUID()});
   legacy=await rpc(page,'biblioteca','salvar',{...legacy,variaveis:[{chave:'a',nome:'antiga'}],blocos:[{id:1,tipo:'definir',destino:'a',valor:7}],operacao:randomUUID()});
   // Recreate schema 006 in this disposable DB with an existing normalized tree.
@@ -54,7 +54,7 @@ async function main(){
   await page.locator('#executar').click();await page.waitForFunction(k=>window.baborace.editor.valores[k]===13&&document.getElementById('executar').textContent==='Executar · Enter',keys.contador);
   assert.equal(await page.evaluate(()=>window.baborace.visual.world.actors.get(window.baborace.carro).program),null);
   await page.screenshot({path:'runtime/fluxo-editor-desktop.png'});
-  await page.locator('#publicar').click();await page.waitForFunction(()=>window.baborace.repo.doc.estado==='publicado');
+  await page.locator('#publicar').click();await page.getByRole('dialog',{name:'Publicar programa',exact:true}).getByRole('button',{name:'Publicar',exact:true}).click();await page.waitForFunction(()=>window.baborace.repo.doc.estado==='publicado');
   await page.locator('#biblioteca_jogo').click();const preview=page.locator(`[data-versao="${saved.id}"]`);await preview.locator('.previa_programa[data-pronto=true]').waitFor();
   assert.equal(await preview.locator('[data-tipo=se]>.corpo_bloco>.linha_bloco .referencia_variavel').count(),2);
   assert.equal(await preview.locator('[data-tipo=parar] .argumento_bloco').count(),0);

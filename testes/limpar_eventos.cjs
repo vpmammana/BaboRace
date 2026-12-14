@@ -21,7 +21,7 @@ async function run(p,text='Chegou!',y=7){
  const browser=await chromium.launch({executablePath:'/opt/google/chrome/chrome',headless:true,args:['--no-sandbox','--disable-dev-shm-usage']}),errors=[];let page,pm;
  try{
   const context=await browser.newContext({viewport:{width:1440,height:1000}});page=await open(context);page.on('pageerror',e=>errors.push(e.message));
-  const before=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');assert.equal(before.length,16);
+  const before=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');assert.equal(before.length,17);
   let legacy=await rpc(page,'biblioteca','criar',{labirinto_id:3,operacao:randomUUID()});
   legacy=await rpc(page,'biblioteca','salvar',{...legacy,blocos:[{id:1,tipo:'mostrar_texto',texto:'Programa anterior'}],operacao:randomUUID()});
   legacy=await rpc(page,'biblioteca','publicar',{id:legacy.id,revisao:legacy.revisao,operacao:randomUUID()});
@@ -53,7 +53,7 @@ async function run(p,text='Chegou!',y=7){
    await assert.rejects(()=>oldRpc(page,action,{...doc,blocos:[],operacao:randomUUID()},version),/Atualizar aplicativo/);
   assert.deepEqual((await rpc(page,'biblioteca','ler',{id:doc.id})).blocos,doc.blocos);
   await run(page);await run(page);await page.screenshot({path:'runtime/limpar-eventos-desktop.png'});
-  await page.locator('#publicar').click();await page.waitForFunction(()=>window.baborace.repo.doc.estado==='publicado');const publication=await rpc(page,'biblioteca','ler',{id:doc.id});
+  await page.locator('#publicar').click();await page.getByRole('dialog',{name:'Publicar programa',exact:true}).getByRole('button',{name:'Publicar',exact:true}).click();await page.waitForFunction(()=>window.baborace.repo.doc.estado==='publicado');const publication=await rpc(page,'biblioteca','ler',{id:doc.id});
   await assert.rejects(()=>oldRpc(page,'criar',{labirinto_id:fixture.id,origem_id:doc.id,operacao:randomUUID()}),/Atualizar aplicativo/);
   await page.locator('#biblioteca_jogo').click();const card=page.locator(`[data-versao="${doc.id}"]`);await card.locator('.previa_programa[data-pronto=true]').waitFor();
   assert.equal(await card.locator('[data-tipo=limpar_eventos] .nome_bloco').textContent(),'Limpar eventos');assert.equal(await card.locator('input,select').count(),0);await page.locator('#fechar_biblioteca').click();
@@ -74,11 +74,11 @@ async function run(p,text='Chegou!',y=7){
   await pm.screenshot({path:'runtime/limpar-eventos-mobile.png'});
   await pm.waitForFunction(()=>document.getElementById('status_offline').textContent.includes('pronto para treino offline'));await pm.waitForFunction(()=>!!navigator.serviceWorker.controller);
   await mobile.setOffline(true);await pm.reload();await ready(pm);await run(pm);await run(pm);
-  assert.ok((await pm.evaluate(()=>caches.keys())).includes('baborace-lab-25-publico'));await mobile.setOffline(false);await pm.waitForFunction(()=>window.baborace.rpc.aberto);
+  assert.ok((await pm.evaluate(()=>caches.keys())).includes('baborace-lab-26-publico'));await mobile.setOffline(false);await pm.waitForFunction(()=>window.baborace.rpc.aberto);
   await pm.getByRole('button',{name:'Apagar Limpar eventos',exact:true}).tap();await pm.getByRole('dialog',{name:'Quer mesmo apagar?',exact:true}).getByRole('button',{name:'Apagar',exact:true}).tap();await saved(pm);
   assert.equal(sql(`SELECT COUNT(*) n FROM comandos_programa WHERE versao_id=${copy.id} AND tipo_codigo='limpar_eventos'`)[0].n,'0');
   assert.deepEqual(await rpc(page,'biblioteca','ler',{id:doc.id}),publication);assert.deepEqual(errors,[]);
-  console.log('PASS: 320/390 px, public clone, two offline executions, PWA 25, confirmed deletion and immutable publication.');
+  console.log('PASS: 320/390 px, public clone, two offline executions, current PWA, confirmed deletion and immutable publication.');
  }catch(e){for(const [p,name] of [[page,'desktop'],[pm,'mobile']])if(p&&!p.isClosed())await p.screenshot({path:`runtime/limpar-eventos-falha-${name}.png`}).catch(()=>{});throw e;}
  finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

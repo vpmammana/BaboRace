@@ -12,7 +12,7 @@ const rpc=(page,area,acao,data={})=>page.evaluate(({area,acao,data})=>window.bab
 const settled=page=>page.waitForFunction(()=>window.baborace.repo.doc?.id&&!window.baborace.repo.doc.dirty&&!window.baborace.repo.doc.pending&&!window.baborace.repo.busy);
 async function open(context){const p=await context.newPage();await p.goto(base+'/html/laboratorio.html');await p.waitForFunction(()=>window.baborace?.rpc.aberto);await p.locator('[data-labirinto="3"]').waitFor();return p;}
 async function main(){
-  assert.equal(Number(sql('SELECT COUNT(*) n FROM schema_migrations')[0].n),16);
+  assert.equal(Number(sql('SELECT COUNT(*) n FROM schema_migrations')[0].n),17);
   assert.equal(Number(sql('SELECT COUNT(*) n FROM labirintos WHERE publicado=1')[0].n),3);
   const before=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');
   execFileSync('docker',[...compose,'exec','-T','web','php','/var/www/baborace/php/migrar.php']);
@@ -72,7 +72,7 @@ async function main(){
     const committed=Number(sql(`SELECT revisao FROM versoes_programa WHERE id=${saved.id}`)[0].revisao);
     await pa.evaluate(()=>window.baborace.repo.salvar());await settled(pa);
     assert.equal(Number(sql(`SELECT revisao FROM versoes_programa WHERE id=${saved.id}`)[0].revisao),committed);
-    await pa.locator('#publicar').click();await pa.waitForFunction(()=>window.baborace.repo.doc.estado==='publicado');
+    await pa.locator('#publicar').click();await pa.getByRole('dialog',{name:'Publicar programa',exact:true}).getByRole('button',{name:'Publicar',exact:true}).click();await pa.waitForFunction(()=>window.baborace.repo.doc.estado==='publicado');
     const published=await rpc(pa,'biblioteca','ler',{id:saved.id});assert.equal(published.numero,1);
     const publicB=await rpc(pb,'biblioteca','ler',{id:saved.id});assert.equal(publicB.minha,false);
     assert.deepEqual(publicB.blocos,saved.blocos);
@@ -97,7 +97,7 @@ async function main(){
     const rescued=await pa.evaluate(()=>structuredClone(window.baborace.repo.doc));assert.notEqual(rescued.id,competing.id);
     assert.equal(rescued.titulo,'Minha edição preservada');assert.equal((await rpc(pa,'biblioteca','ler',{id:competing.id})).titulo,'Alteração da outra aba');
     await pa.evaluate(()=>{const c=window.baborace.rpc,original=c.pedir.bind(c);let once=true;c.pedir=async(...args)=>{const r=await original(...args);if(once&&args[0]==='biblioteca'&&args[1]==='publicar'){once=false;throw Object.assign(Error('confirmação perdida'),{codigo:'offline'});}return r;};});
-    await pa.locator('#publicar').click();await pa.waitForFunction(()=>window.baborace.repo.doc.pubOperacao&&!document.getElementById('painel_programa').inert);
+    await pa.locator('#publicar').click();await pa.getByRole('dialog',{name:'Publicar programa',exact:true}).getByRole('button',{name:'Publicar',exact:true}).click();await pa.waitForFunction(()=>window.baborace.repo.doc.pubOperacao&&!document.getElementById('painel_programa').inert);
     assert.equal(sql(`SELECT estado FROM versoes_programa WHERE id=${rescued.id}`)[0].estado,'publicado');
     await pa.evaluate(()=>{window.baborace.repo.doc.titulo='Edição depois da confirmação perdida';window.baborace.repo.mudou();});await settled(pa);
     const afterLostPublish=await pa.evaluate(()=>structuredClone(window.baborace.repo.doc));assert.notEqual(afterLostPublish.id,rescued.id);assert.equal(afterLostPublish.origem_id,rescued.id);

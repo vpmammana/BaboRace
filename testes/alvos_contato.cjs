@@ -14,7 +14,7 @@ async function main(){
  const browser=await chromium.launch({executablePath:'/opt/google/chrome/chrome',headless:true,args:['--no-sandbox','--disable-dev-shm-usage']}),errors=[];let page;
  try{
   const context=await browser.newContext({viewport:{width:1440,height:1000}});page=await open(context);page.on('pageerror',e=>errors.push(e.message));
-  const before=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');assert.equal(before.length,16);
+  const before=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');assert.equal(before.length,17);
   let legacy=await rpc(page,'biblioteca','criar',{labirinto_id:1,operacao:randomUUID()});
   legacy=await rpc(page,'biblioteca','salvar',{...legacy,blocos:[{id:1,tipo:'se_tocar',alvo:{tipo:'objeto'},blocos:[]}],operacao:randomUUID()});
   assert.equal(sql('ALTER TABLE alvos_contato_comando DROP FOREIGN KEY fk_alvo_objeto, DROP FOREIGN KEY fk_alvo_carrinho, DROP CONSTRAINT ck_alvo_identidade, DROP COLUMN objeto_colocacao_id, DROP COLUMN carrinho_id').erro,undefined);
@@ -59,7 +59,7 @@ async function main(){
   sql("DELETE FROM schema_migrations WHERE versao='012_alvos_contato_individuais.sql'");migrate();assert.deepEqual(await rpc(page,'biblioteca','ler',{id:saved.id}),stored);
   await page.locator('#executar').click();await page.waitForFunction(k=>window.baborace.editor.valores[k]===101&&document.getElementById('executar').textContent==='Executar · Enter',key);
   await page.screenshot({path:'runtime/alvos-desktop.png'});
-  await page.locator('#publicar').click();await page.waitForFunction(()=>window.baborace.repo.doc.estado==='publicado');
+  await page.locator('#publicar').click();await page.getByRole('dialog',{name:'Publicar programa',exact:true}).getByRole('button',{name:'Publicar',exact:true}).click();await page.waitForFunction(()=>window.baborace.repo.doc.estado==='publicado');
   const publication=await rpc(page,'biblioteca','ler',{id:saved.id});await exitGame(page);await page.locator('#biblioteca_lobby').click();
   const card=page.locator(`[data-versao="${saved.id}"]`);await card.locator('.previa_programa[data-pronto=true]').waitFor();
   assert.match(await card.innerText(),/Caixa 1/);assert.match(await card.innerText(),/Caixa 2/);assert.doesNotMatch(await card.innerText(),/indisponível/);await page.locator('#fechar_biblioteca').click();

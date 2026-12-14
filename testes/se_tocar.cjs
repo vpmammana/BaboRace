@@ -15,7 +15,7 @@ async function main(){
  let page;
  try{
   const context=await browser.newContext({viewport:{width:1440,height:1000}});page=await open(context);page.on('pageerror',e=>errors.push(e.message));
-  const before=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');assert.equal(before.length,16);
+  const before=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');assert.equal(before.length,17);
   let legacy=await rpc(page,'biblioteca','criar',{labirinto_id:1,operacao:randomUUID()});
   legacy=await rpc(page,'biblioteca','salvar',{...legacy,variaveis:[{chave:'a',nome:'antiga'}],blocos:[{id:1,tipo:'definir',destino:'a',valor:7}],operacao:randomUUID()});
   sql('DROP TABLE alvos_contato_comando');sql("DELETE FROM tipos_comando WHERE codigo IN ('bloco','se_tocar')");sql("DELETE FROM schema_migrations WHERE versao IN ('010_se_tocar_bloco.sql','012_alvos_contato_individuais.sql')");migrate();migrate();
@@ -58,7 +58,7 @@ async function main(){
   sql("DELETE FROM schema_migrations WHERE versao IN ('010_se_tocar_bloco.sql','012_alvos_contato_individuais.sql')");migrate();assert.deepEqual((await rpc(page,'biblioteca','ler',{id:saved.id})).blocos,saved.blocos);
   await page.locator('#executar').click();await page.waitForFunction(k=>window.baborace.editor.valores[k]===11&&document.getElementById('executar').textContent==='Executar · Enter',key);
   await page.screenshot({path:'runtime/se-tocar-desktop.png'});
-  await page.locator('#publicar').click();await page.waitForFunction(()=>window.baborace.repo.doc.estado==='publicado');
+  await page.locator('#publicar').click();await page.getByRole('dialog',{name:'Publicar programa',exact:true}).getByRole('button',{name:'Publicar',exact:true}).click();await page.waitForFunction(()=>window.baborace.repo.doc.estado==='publicado');
   await page.locator('#biblioteca_jogo').click();const preview=page.locator(`[data-versao="${saved.id}"]`);await preview.locator('.previa_programa[data-pronto=true]').waitFor();
   assert.match(await preview.locator('[data-tipo=se_tocar]>.corpo_bloco>.linha_bloco').innerText(),/Qualquer objeto.*então/s);
   assert.equal(await preview.locator('[data-tipo=bloco]').count(),2);assert.equal(await preview.locator('input,select,.inserir').count(),0);

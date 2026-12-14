@@ -129,11 +129,22 @@ ao motor comum e ao catálogo SQL, mantendo o mesmo endereço e checkout de exec
    adicional. Tem + interno e o visual de Repete. Pode conter outros blocos;
    Saia do laço atravessa Bloco/Se tocar e continua saindo do Repete/Loop mais próximo.
 5. O rascunho salva automaticamente, com atraso de 650 ms após edição. O status
-   distingue edição local de confirmação no servidor. **Gravar e publicar** cria
-   uma versão pública imutável. Carregá-la cria um rascunho próprio antes da edição;
+   distingue edição local de confirmação no servidor. **Gravar e publicar** abre
+   o modal **Publicar programa**, com título obrigatório (até 100 caracteres)
+   preenchido com o nome atual e comentário opcional (até 1000 caracteres, várias
+   linhas). Cancelar/Escape não alteram esses campos; confirmar os guarda no
+   rascunho antes de criar uma versão pública imutável. Comentário vazio é válido
+   e não ocupa espaço no card. Título e comentário aparecem como texto simples
+   na biblioteca. Carregá-la cria um rascunho próprio antes da edição;
    publicar esse rascunho gera outra versão da família e conserva a versão de origem.
    **Abrir rascunho**, por outro lado, retoma o mesmo registro e as edições substituem
    seu conteúdo. O contador de revisão detecta conflitos, mas não guarda snapshots.
+   Cópias herdam título/comentário, editáveis antes da próxima publicação. Mesmo
+   uma alteração apenas desses campos em publicação existente gera um rascunho
+   derivado; a versão anterior permanece intacta. Falha de conexão conserva os
+   dados confirmados no navegador; publicar exige conexão. Reenvios após perda
+   de confirmação continuam idempotentes. O comentário é uma descrição do autor,
+   separado das opiniões dos visitantes, que continuam nas três opções fixas.
 6. **Biblioteca** lista publicações e os rascunhos desta identidade no labirinto.
    Cada registro aparece em um card com identificador, estado, número da versão
    publicada, contagem e prévia completa dos blocos. **Meu programa** é somente
@@ -164,7 +175,7 @@ nova, sem retroceder revisões do servidor nem alterar publicações consolidada
 ## Banco relacional e estado em memória
 
 O banco continua sendo `baboracex`, no volume experimental
-`baborace-fisica_database`. O seed e as migrações 001–016 instalam do zero. A 004
+`baborace-fisica_database`. O seed e as migrações 001–017 instalam do zero. A 004
 cria a biblioteca; a 005 acrescenta o comando de multiplicação e seus parâmetros;
 a 006 acrescenta a configuração visual e a 007 registra Se, Saia do laço e Pare
 o programa. A 007 permite operandos literais ou referências em `esquerda` e
@@ -212,6 +223,13 @@ tabela. AST `{id:1,tipo:'limpar_eventos'}`. O histórico de contatos continua ap
 na simulação; limpar não reinicia o contador global de contatos. PWA 25 anuncia
 linguagem 4. Clientes 1–3 precisam atualizar antes de ler, clonar, alterar ou
 publicar programas que contenham esse comando; programas antigos seguem acessíveis.
+A 017 acrescenta `versoes_programa.comentario` (VARCHAR(1000), não nulo, padrão
+vazio), atributo da versão junto de seu título. Não muda comandos nem cria tabela
+de comentários de visitantes. Gravação omissa por cliente antigo conserva o valor
+existente; string vazia explícita limpa o comentário do rascunho. Leitura/listagem,
+cópia, salvamento e recuperação local preservam o campo. PWA 26 mostra o modal;
+a linguagem dos comandos permanece 4. Publicações anteriores recebem apenas o
+novo atributo vazio, sem alterar título, conteúdo, revisão ou número da versão.
 Migrações anteriores não foram alteradas. `schema_migrations` registra checksums.
 
 | Entidade | Tabelas e responsabilidade |

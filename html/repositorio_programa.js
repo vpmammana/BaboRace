@@ -25,11 +25,11 @@ export class RepositorioPrograma {
         if(!session)doc={...doc,localId:crypto.randomUUID()};
         this.doc=doc;await this.guardar();this.situacao();this.agendar();return doc;
     }
-    vazio(maze){return {id:null,labirinto_id:maze,titulo:'Meu programa',estado:'rascunho',revisao:1,blocos:[],variaveis:[],dirty:true,geracao:0,localId:crypto.randomUUID(),criarOperacao:crypto.randomUUID()};}
+    vazio(maze){return {id:null,labirinto_id:maze,titulo:'Meu programa',comentario:'',estado:'rascunho',revisao:1,blocos:[],variaveis:[],dirty:true,geracao:0,localId:crypto.randomUUID(),criarOperacao:crypto.randomUUID()};}
     async novo(maze,source=null){
         if(this.doc)await this.guardar();
         const doc=this.vazio(maze);
-        if(source)Object.assign(doc,{titulo:source.titulo,blocos:structuredClone(source.blocos),variaveis:structuredClone(source.variaveis),origem_id:source.id});
+        if(source)Object.assign(doc,{titulo:source.titulo,comentario:source.comentario||'',blocos:structuredClone(source.blocos),variaveis:structuredClone(source.variaveis),origem_id:source.id});
         this.doc=doc;await this.guardar();this.situacao();this.agendar();return doc;
     }
     async recuperar(local){
@@ -75,11 +75,12 @@ export class RepositorioPrograma {
             for(let count=0;count<4&&(d.dirty||d.pending);count++){
                 if(!d.pending){
                     const ast=window.BaboPrograma.validaPrograma(d.blocos,d.variaveis);
-                    d.pending={id:d.id,revisao:d.revisao,operacao:crypto.randomUUID(),titulo:d.titulo,...ast,geracao:d.geracao};
+                    d.pending={id:d.id,revisao:d.revisao,operacao:crypto.randomUUID(),titulo:d.titulo,
+                        ...(Object.hasOwn(d,'comentario')?{comentario:d.comentario}:{}),...ast,geracao:d.geracao};
                     await this.guardar(d);
                 }
                 const pending=d.pending,ack=await this.rpc.pedir('biblioteca','salvar',pending);
-                d.revisao=ack.revisao;d.pending=null;d.dirty=d.geracao!==pending.geracao;await this.guardar(d);
+                d.revisao=ack.revisao;d.comentario??=ack.comentario||'';d.pending=null;d.dirty=d.geracao!==pending.geracao;await this.guardar(d);
             }
             if(d.dirty&&this.doc===d)this.agendar();
         }catch(e){
@@ -89,6 +90,9 @@ export class RepositorioPrograma {
         }
     }
     async publicar(){
+        // Confirmed metadata must survive an immediate reload even when the
+        // network is already unavailable and publishing cannot begin.
+        await this.guardar();
         if(!this.rpc.aberto)throw Error('Conecte-se para gravar e publicar. Seu rascunho continua disponível offline.');
         await this.salvar();const d=this.doc;
         if(d.conflict||d.dirty||d.pending)throw Error('Resolva a gravação do rascunho antes de publicar.');

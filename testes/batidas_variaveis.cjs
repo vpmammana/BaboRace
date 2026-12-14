@@ -22,7 +22,7 @@ async function main(){
  const browser=await chromium.launch({executablePath:'/opt/google/chrome/chrome',headless:true,args:['--no-sandbox','--disable-dev-shm-usage']}),errors=[];let page;
  try{
   const context=await browser.newContext({viewport:{width:1440,height:1000}});page=await open(context);page.on('pageerror',e=>errors.push(e.message));
-  const before=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');assert.equal(before.length,16);
+  const before=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');assert.equal(before.length,17);
   sql("DELETE FROM variaveis_sistema WHERE codigo='batidas_parede'");sql("DELETE FROM schema_migrations WHERE versao IN ('011_batidas_parede.sql','013_variaveis_sistema_definiveis.sql')");
   for(let i=0;i<2;i++)execFileSync('docker',[...compose,'exec','-T','web','php','/var/www/baborace/php/migrar.php']);
   assert.deepEqual(sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao'),before);
@@ -55,7 +55,7 @@ async function main(){
   await page.screenshot({path:'runtime/batidas-modal-desktop.png'});await page.keyboard.press('Escape');
   assert.equal(await page.locator('#variaveis').isVisible(),false);assert.equal(await page.evaluate(()=>document.activeElement.id),'mostrar_variaveis');
   assert.equal(await page.locator('#dialogo[open]').count(),0);
-  await page.locator('#publicar').click();await page.waitForFunction(()=>window.baborace.repo.doc.estado==='publicado');
+  await page.locator('#publicar').click();await page.getByRole('dialog',{name:'Publicar programa',exact:true}).getByRole('button',{name:'Publicar',exact:true}).click();await page.waitForFunction(()=>window.baborace.repo.doc.estado==='publicado');
   const publication=await rpc(page,'biblioteca','ler',{id:saved.id});await page.locator('#biblioteca_jogo').click();
   await page.locator(`[data-versao="${saved.id}"] .previa_programa[data-pronto=true]`).waitFor();assert.match(await page.locator(`[data-versao="${saved.id}"]`).innerText(),/batidas na parede/);await page.locator('#fechar_biblioteca').click();
   await page.screenshot({path:'runtime/batidas-barra-desktop.png'});
@@ -90,7 +90,7 @@ async function main(){
   assert.equal(await count(pm),0);assert.equal(await pm.locator('#valor_3').inputValue(),'batidas na parede');
   await pm.locator('#executar').tap();await pm.locator('#mostrar_variaveis').tap();await pm.waitForFunction(k=>window.baborace.editor.valores[k]===1,key);await layout(pm);
   await pm.screenshot({path:'runtime/batidas-modal-mobile-offline.png'});await pm.locator('#fechar_variaveis').tap();await pm.screenshot({path:'runtime/batidas-barra-mobile.png'});
-  assert.ok((await pm.evaluate(()=>caches.keys())).includes('baborace-lab-25-publico'));assert.deepEqual(errors,[]);
+  assert.ok((await pm.evaluate(()=>caches.keys())).includes('baborace-lab-26-publico'));assert.deepEqual(errors,[]);
   console.log('PASS: Variables remains visible after palette scrolling at 320/390 px and landscape; touch creation/deletion, offline reload/execution, current PWA, and live modal values.');
  }catch(e){if(page&&!page.isClosed())await page.screenshot({path:'runtime/batidas-falha.png'});throw e;}
  finally{await browser.close();}

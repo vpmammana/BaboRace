@@ -20,19 +20,39 @@ function avisar(message){
     clearTimeout(avisador);avisador=setTimeout(()=>{for(const id of ['aviso','aviso_variaveis'])$(id).hidden=true;},6500);
 }
 let dialogQueue=Promise.resolve();
-function perguntar(title,text,{entrada=null,botoes=null,valido=()=>true}={}){
+function perguntar(title,text,{entrada=null,campos=null,botoes=null,valido=()=>true}={}){
     const task=dialogQueue.catch(()=>{}).then(()=>new Promise(resolve=>{
         if(!valido())return resolve(false);
         const dialog=$('dialogo');$('dialogo_titulo').textContent=title;$('dialogo_conteudo').replaceChildren(elemento('p',text));$('dialogo_acoes').replaceChildren();
-        let field;
+        let field,form;const fields=[];
         if(entrada){const label=elemento('label',entrada);field=elemento('input',undefined,{type:'text',maxlength:'30','aria-label':entrada});label.append(field);$('dialogo_conteudo').append(label);}
+        if(campos){
+            form=elemento('form',undefined,{class:'formulario_publicacao'});
+            for(const c of campos){
+                const label=elemento('label',c.rotulo),input=elemento(c.linhas?'textarea':'input',undefined,
+                    {id:c.id,name:c.chave,maxlength:c.limite,'aria-label':c.rotulo});
+                if(c.linhas)input.rows=c.linhas;else input.type='text';
+                input.required=!!c.obrigatorio;input.value=c.valor||'';
+                input.oninput=()=>input.setCustomValidity('');fields.push(input);label.append(input);form.append(label);
+            }
+            $('dialogo_conteudo').append(form);field=fields[0];
+        }
         const before=document.activeElement;
         const finish=value=>{dialog.removeEventListener('cancel',cancel);field?.removeEventListener('keydown',enter);dialog.close();before?.focus?.({preventScroll:true});resolve(value);};
         const cancel=e=>{e.preventDefault();finish(false);};
-        const enter=e=>{if(e.key==='Enter'){e.preventDefault();finish(field.value);}};
+        const confirm=()=>{
+            if(!valido())return finish(false);
+            if(form){
+                for(const input of fields)if(input.required)input.setCustomValidity(input.value.trim()?'':'Informe o título do programa.');
+                if(!form.reportValidity())return;
+                finish(Object.fromEntries(fields.map(input=>[input.name,input.value.trim()])));
+            }else finish(field.value);
+        };
+        const enter=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();confirm();}};
+        if(form)form.onsubmit=e=>{e.preventDefault();confirm();};
         dialog.addEventListener('cancel',cancel);field?.addEventListener('keydown',enter);
         for(const item of botoes||[{rotulo:entrada?'Criar':'Continuar',valor:true},{rotulo:'Cancelar',valor:false}]){
-            const button=elemento('button',item.rotulo);button.onclick=()=>finish(entrada&&item.valor?field.value:item.valor);$('dialogo_acoes').append(button);
+            const button=elemento('button',item.rotulo,{type:'button'});button.onclick=()=>item.valor&&(entrada||campos)?confirm():finish(item.valor);$('dialogo_acoes').append(button);
         }
         dialog.showModal();if(field)field.focus();
     }));
@@ -316,9 +336,22 @@ $('novo_programa').onclick=async()=>{
 };
 $('resolver_conflito').onclick=async()=>{editor.carregar(await repo.resolverConflito());avisar('Sua edição será guardada em outro rascunho.');};
 $('publicar').onclick=async()=>{
+    const doc=repo.doc;if(!doc||$('painel_programa').inert)return;
     for(const id of ['painel_programa','comandos','variaveis','mostrar_variaveis'])$(id).inert=true;
-    try{const d=await repo.publicar();avisar(`Versão ${d.numero} publicada na biblioteca deste labirinto.`);}catch(e){avisar(e.message);}
-    finally{for(const id of ['painel_programa','comandos','variaveis','mostrar_variaveis'])$(id).inert=false;}
+    try{
+        const dados=await perguntar('Publicar programa','Escolha o título e, se quiser, conte para que serve o programa ou o que mudou nesta versão. O comentário ficará visível na biblioteca.',{
+            valido:()=>repo.doc===doc,campos:[
+                {chave:'titulo',id:'publicacao_titulo',rotulo:'Título do programa',valor:doc.titulo,limite:100,obrigatorio:true},
+                {chave:'comentario',id:'publicacao_comentario',rotulo:'Comentário (opcional, até 1000 caracteres)',valor:doc.comentario,limite:1000,linhas:5}
+            ],botoes:[{rotulo:'Publicar',valor:true},{rotulo:'Cancelar',valor:false}]
+        });
+        if(!dados||repo.doc!==doc)return;
+        if(dados.titulo!==doc.titulo||dados.comentario!==(doc.comentario||'')){
+            Object.assign(doc,dados);repo.mudou();$('titulo_programa').value=doc.titulo;
+        }
+        const d=await repo.publicar();avisar(`Versão ${d.numero} publicada na biblioteca deste labirinto.`);
+    }catch(e){avisar(e.message);}
+    finally{for(const id of ['painel_programa','comandos','variaveis','mostrar_variaveis'])$(id).inert=false;$('publicar').focus({preventScroll:true});}
 };
 $('ajuda').onclick=()=>perguntar('Como programar','Clique num comando para inserir no + verde. O + interno escolhe uma posição dentro de Repete/Loop, Se, Se tocar ou Bloco. A/D selecionam e S insere. Espaço alterna Comandos e Programação. Setas movem o marcador; direita entra em um bloco ou edita um valor, esquerda sai do bloco. Delete solicita confirmação para apagar o próximo comando. Enter executa ou interrompe. Escape abre a saída. No campo de valor, digite um número ou escolha uma variável pela seta. As variáveis que você cria começam em zero; use Defina, Incremente e Multiplique para mudá-las. Multiplique substitui o valor da variável pelo produto com o número escolhido. Se permite escolher = (igual a), > (maior que) ou < (menor que) e executa os comandos internos quando a comparação é verdadeira. Digite um número ou escolha uma variável em cada lado. Se tocar verifica, quando chega sua vez, contato com qualquer objeto, qualquer outro carrinho, qualquer um dos dois ou um objeto/carrinho específico do labirinto. Objetos repetidos aparecem separadamente. A escolha acompanha o elemento do labirinto ao carregar o programa em outra partida. Toques rápidos ficam registrados até a próxima passagem por esse Se tocar; contato mantido continua verdadeiro. Use dentro de Loop para verificar repetidamente. Paredes e o próprio carrinho não contam. Bloco executa seus comandos internos uma vez, sem contador. Saia do laço sai do Repete/Loop (Sempre) mais próximo e continua depois dele; dentro de laços aninhados, o externo continua. Pare o programa encerra todas as instruções daquele carrinho ao ser executado. Para frear o movimento, use Freio. Durante a execução, os valores das variáveis aparecem no cabeçalho. Se faltar espaço, os comandos se recolhem até a execução terminar. O botão Variáveis, à direita, abre todos os chips de debug e a opção de acrescentar variável. O jogo continua enquanto esse painel está aberto. batidas na parede conta os impactos do seu carrinho nas paredes e bordas do labirinto: encostar e permanecer encostado conta uma vez; objetos e outros carrinhos não entram nessa contagem. Começa em zero em cada nova partida ou treino e não zera ao executar novamente. Pode entrar nos valores e condições e ser destino de Defina. Para zerar no início, coloque Defina batidas na parede como 0. Aceita inteiros de 0 a 1000000000; as próximas batidas incrementam esse valor. cronômetro (s) conta segundos pelos passos da simulação, no mesmo ritmo para todos. Começa em zero ao ocupar um carrinho, continua entre execuções e pode ser zerado com Defina cronômetro como 0, afetando só o seu carro. Também aceita outro número não negativo até 1000000000. Parar o programa não pausa esse relógio. Mostre texto exibe a mensagem digitada no bloco acima do carrinho, para todos os jogadores. Até 120 caracteres; texto vazio apaga. A mensagem permanece até outro Mostre texto ou uma nova ocupação do carrinho. Incremente e Multiplique continuam exclusivos das variáveis criadas pelo jogador. posição X e posição Y sempre existem e mostram o centro do seu carrinho na escala do labirinto: X cresce para a direita e Y para cima. Elas são de leitura e podem entrar nos valores e condições. Seus chips acompanham a posição visível; os comandos consultam a posição da simulação no momento da execução. A biblioteca publica somente quando você usa Gravar e publicar. Os controles de zoom + e − alteram apenas o labirinto.',{botoes:[{rotulo:'Entendi',valor:true}]});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]')&&modo!=='lobby'){e.preventDefault();sair();}});

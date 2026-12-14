@@ -20,7 +20,7 @@ async function program(p,blocos,variaveis){
   await page.goto(base+'/html/laboratorio.html?labirinto=3&treino=1&carrinho=1');await ready(page);
   const variables=['repeticao','forçay','forca','offset'].map((nome,i)=>({chave:'v'+i,nome}));
   await program(page,[{id:1,tipo:'Fx',valor:10},{id:2,tipo:'mostrar_texto',texto:'Mensagem de teste'}],variables);
-  await page.locator('#publicar').click();await page.waitForFunction(()=>window.baborace.repo.doc.estado==='publicado');
+  await page.locator('#publicar').click();await page.getByRole('dialog',{name:'Publicar programa',exact:true}).getByRole('button',{name:'Publicar',exact:true}).click();await page.waitForFunction(()=>window.baborace.repo.doc.estado==='publicado');
   const id=await page.evaluate(()=>window.baborace.repo.doc.id),publication=await rpc(page,'biblioteca','ler',{id});
   // Reproduce the report: clear a numeric operand in the just-published program,
   // then create the variable needed to complete that operand.
@@ -45,7 +45,7 @@ async function program(p,blocos,variaveis){
   await page.waitForFunction(()=>document.getElementById('executar').textContent==='Executar · Enter');
   await page.getByLabel('Texto acima do carrinho').fill('');await saved(page);
   assert.equal((await rpc(page,'biblioteca','ler',{id:draft.id})).blocos[1].texto,'');
-  await page.locator('#publicar').click();await page.waitForFunction(()=>window.baborace.repo.doc.estado==='publicado');
+  await page.locator('#publicar').click();await page.getByRole('dialog',{name:'Publicar programa',exact:true}).getByRole('button',{name:'Publicar',exact:true}).click();await page.waitForFunction(()=>window.baborace.repo.doc.estado==='publicado');
   await page.locator('#executar').click();await page.waitForFunction(()=>document.querySelector('[data-fala="1"]').hidden);
   assert.equal(await page.locator('[data-fala="1"]').textContent(),'');assert.deepEqual(await rpc(page,'biblioteca','ler',{id}),publication);
   await page.waitForFunction(()=>document.getElementById('executar').textContent==='Executar · Enter');
@@ -72,7 +72,7 @@ async function program(p,blocos,variaveis){
   await pm.waitForFunction(()=>document.getElementById('status_offline').textContent.includes('pronto para treino offline'));await pm.waitForFunction(()=>!!navigator.serviceWorker.controller);
   await mobile.setOffline(true);await pm.locator('#valor_1').fill('');await pm.locator('#mostrar_variaveis').tap();await create(pm,'offline');assert.equal(await count(pm),2);
   await pm.locator('#fechar_variaveis').tap();await pm.reload();await ready(pm);assert.equal(await count(pm),2);assert.equal(await pm.locator('#valor_1').inputValue(),'');
-  assert.ok((await pm.evaluate(()=>caches.keys())).includes('baborace-lab-25-publico'));assert.deepEqual(errors,[]);
+  assert.ok((await pm.evaluate(()=>caches.keys())).includes('baborace-lab-26-publico'));assert.deepEqual(errors,[]);
   console.log('PASS: touch creation, immediate selection and offline recovery preserve new declarations even while the program is incomplete.');
  }catch(e){if(page&&!page.isClosed())await page.screenshot({path:'runtime/cadastro-variaveis-falha.png'}).catch(()=>{});throw e;}
  finally{await browser.close();}

@@ -1,5 +1,16 @@
 # Handoff — biblioteca, labirintos e objetos do BaboRace, 14/12/2026
 
+## To-do: transferência entre janelas e PWA — 14/12/2026
+
+Usuário pediu registrar, para implementação futura, a possibilidade de puxar a
+execução da aba do Chrome para o aplicativo instalado. Escopo e critérios em
+[TODO.md](TODO.md): começar pelo compartilhado, preservar execução/rascunhos e
+transferir o controle entre sessões da mesma identidade por ação explícita.
+Treino/offline será avaliado depois. Nenhuma implementação feita nesta etapa.
+O relato de carrinho ocupado foi esclarecido pelo usuário: outra página estava
+aberta; ao sair dela, o carro foi liberado. Investigação encerrada a pedido dele;
+ambiente temporário de diagnóstico removido, sem alterações no jogo público.
+
 ## Rolagem para acompanhar a execução — 14/12/2026
 
 Dev `/srv/baborace-miniaturas`, branch `codex/rolagem-execucao`, base `29dfec1`.

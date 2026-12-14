@@ -122,6 +122,8 @@ anteriores. A especificação vigente está em [ESPECIFICACAO.md](ESPECIFICACAO.
 | 114 | Propor zerar eventos, discutir e depois autorizar a implementação | Limpar eventos, sem parâmetros, descarta toques anteriores do próprio carrinho, preserva contatos ativos, outros jogadores, variáveis e efeitos já aplicados; inserir após os dois reposicionamentos; migração 016/linguagem 4/PWA 25 |
 | 115 | Incluir comentário e título no registro da biblioteca ao publicar o rascunho, podendo pedir em modal | Publicar programa solicita título obrigatório e comentário opcional; campos por versão, cards, cópias/edições preservam a publicação anterior; DDL 017 e PWA 26, sem mudança na linguagem |
 | 116 | Durante a execução, rolar o código para manter o comando visível, com animação e somente ao sair da tela | Acompanhamento suave no painel de Programação, deslocamento mínimo, campos próprios dos blocos, retorno nos laços, servidor/treino/offline; foco e cursor preservados, movimento reduzido e cancelamento por interação manual; PWA 27 |
+| 117 | Encerrar investigação do carrinho ocupado: usuário encontrou outra página aberta e sair dela liberou o carro | Diagnóstico interrompido, sem alterações no jogo; identidade compartilhada entre Chrome/PWA e sessões por janela esclarecidas |
+| 118 | Colocar no to-do a possibilidade de puxar a execução de uma janela para o aplicativo | Pendente em TODO.md: Continuar nesta janela, começando pelo compartilhado, mesma identidade, continuidade da execução, rascunhos preservados e controle exclusivo; treino/offline para avaliação posterior |
 
 ## Escolhas de implementação desta entrega
 

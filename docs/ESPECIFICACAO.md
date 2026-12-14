@@ -392,6 +392,11 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
 - Instâncias são voláteis; reiniciar servidor pode encerrar partidas, mas não deve
   apagar labirintos, programas, publicações ou avaliações.
 
+**To-do, ainda não implementado:** transferência explícita do carrinho e da
+execução entre janelas da mesma identidade, incluindo aba do Chrome e PWA.
+Começar pelo compartilhado; critérios e etapa posterior de treino/offline em
+[TODO.md](../TODO.md).
+
 ## 7. Compartilhado, treino e PWA
 
 - A direção escolhida é jogo público **sempre compartilhado**: servidor executa

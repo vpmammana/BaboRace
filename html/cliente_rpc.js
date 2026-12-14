@@ -42,7 +42,7 @@ export class ClienteRPC extends EventTarget {
         return new Promise((resolve,reject)=>{
             const timer=setTimeout(()=>{this.pendentes.delete(pedido);reject(Object.assign(Error('O servidor ainda não confirmou. A edição está guardada neste navegador.'),{codigo:'offline'}));},timeout);
             this.pendentes.set(pedido,{resolve,reject,timer});
-            this.ws.send(JSON.stringify({...data,tipo:area+'_rpc',acao,pedido}));
+            this.ws.send(JSON.stringify({...data,tipo:area+'_rpc',acao,pedido,programa_versao:window.BaboPrograma?.VERSAO_LINGUAGEM||1}));
         });
     }
 }

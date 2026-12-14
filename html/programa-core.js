@@ -4,6 +4,7 @@
     else root.BaboPrograma = factory();
 })(typeof globalThis === 'object' ? globalThis : this, function () {
     'use strict';
+    const VERSAO_LINGUAGEM=2;
     const TIPOS = Object.freeze({Fx:'Força X', Fy:'Força Y', va_para_x:'Vá para X', va_para_y:'Vá para Y',
         freio:'Freio', delay:'Espera', repeticao:'Repete', loop:'Loop', definir:'Defina', incrementar:'Incremente', multiplicar:'Multiplique',
         se:'Se', sair_laco:'Saia do laço', parar:'Pare o programa', bloco:'Bloco', se_tocar:'Se tocar'});
@@ -11,11 +12,13 @@
     const PARAMETROS=Object.freeze(Object.fromEntries(Object.keys(TIPOS).map(tipo=>[tipo,Object.freeze(
         tipo==='se'?['esquerda','direita']:['loop','sair_laco','parar','bloco','se_tocar'].includes(tipo)?[]:['valor'])])));
     const VARIAVEIS_SISTEMA=Object.freeze({
-        posicao_x:Object.freeze({nome:'posição X',eixo:'x',campo:'x',descricao:'Coordenada do centro do seu carrinho · somente leitura'}),
-        posicao_y:Object.freeze({nome:'posição Y',eixo:'y',campo:'y',descricao:'Coordenada do centro do seu carrinho · somente leitura'}),
-        batidas_parede:Object.freeze({nome:'batidas na parede',campo:'batidas_parede',descricao:'Batidas nas paredes nesta partida ou treino · somente leitura; executar novamente não zera'})
+        posicao_x:Object.freeze({nome:'posição X',eixo:'x',campo:'x',definivel:false,descricao:'Coordenada do centro do seu carrinho · altere com Vá para X'}),
+        posicao_y:Object.freeze({nome:'posição Y',eixo:'y',campo:'y',definivel:false,descricao:'Coordenada do centro do seu carrinho · altere com Vá para Y'}),
+        batidas_parede:Object.freeze({nome:'batidas na parede',campo:'batidas_parede',definivel:true,inteira:true,minimo:0,
+            descricao:'Contador de batidas do seu carrinho · use Defina para zerar ou escolher outro inteiro não negativo; executar novamente não zera'})
     });
     const ALVOS_CONTATO=Object.freeze({objeto:'Qualquer objeto',carrinho:'Qualquer carrinho',qualquer:'Qualquer um'});
+    const COMPARACOES=Object.freeze({'=':'igual a','>':'maior que','<':'menor que'});
     function validaAlvoContato(alvo) {
         if(!alvo||typeof alvo!=='object'||Array.isArray(alvo)||!Object.hasOwn(ALVOS_CONTATO,alvo.tipo))throw new Error('Escolha o alvo de Se tocar.');
         if(Object.hasOwn(alvo,'id')){
@@ -63,6 +66,12 @@
                 if (!n || !Number.isSafeInteger(n.id) || n.id < 1 || n.id > 2147483647 || ids.has(n.id) || ids.size >= 256 || !Object.hasOwn(TIPOS,n.tipo)) throw new Error('Comando inválido ou duplicado.');
                 ids.add(n.id);
                 const out = {id:n.id,tipo:n.tipo};
+                if(n.tipo==='se'){
+                    const operador=Object.hasOwn(n,'operador')?n.operador:'=';
+                    if(typeof operador!=='string'||!Object.hasOwn(COMPARACOES,operador))throw new Error('Escolha a comparação: =, > ou <.');
+                    // Equality is the historical default; preserve old ASTs/publications.
+                    if(operador!=='=')out.operador=operador;
+                }
                 if(n.tipo==='se_tocar')out.alvo=validaAlvoContato(n.alvo);
                 for (const parametro of PARAMETROS[n.tipo]) {
                     const valor=n[parametro];
@@ -75,8 +84,12 @@
                     } else throw new Error('Escolha um número válido ou uma variável declarada.');
                 }
                 if (['definir','incrementar','multiplicar'].includes(n.tipo)) {
-                    if (!keys.has(n.destino)) throw new Error('Escolha a variável de destino.');
-                    out.destino=n.destino;
+                    if(typeof n.destino==='string'&&keys.has(n.destino))out.destino=n.destino;
+                    else if(n.tipo==='definir'&&n.destino&&typeof n.destino==='object'&&!Array.isArray(n.destino)&&
+                        Object.keys(n.destino).length===1&&Object.hasOwn(VARIAVEIS_SISTEMA,n.destino.sistema)&&VARIAVEIS_SISTEMA[n.destino.sistema].definivel){
+                        out.destino={sistema:n.destino.sistema};
+                        if(typeof out.valor==='number')validaEscritaSistema(out.destino.sistema,out.valor);
+                    }else throw new Error('Escolha a variável de destino.');
                 }
                 if(n.tipo==='sair_laco'&&!lacos)throw new Error('Saia do laço precisa estar dentro de Repete ou Loop (Sempre).');
                 if (BLOCOS.includes(n.tipo)) out.blocos=visit(n.blocos,depth+1,lacos+(LACOS.includes(n.tipo)?1:0));
@@ -94,15 +107,24 @@
         if (tipo==='delay' && (!Number.isInteger(value) || value<0 || value>1000)) throw new Error('Espera: de 0 a 1000 ciclos.');
         return value;
     }
+    function validaEscritaSistema(codigo,value){
+        const sistema=Object.hasOwn(VARIAVEIS_SISTEMA,codigo)&&VARIAVEIS_SISTEMA[codigo];
+        if(!sistema?.definivel)throw new Error('Esta variável do carrinho não aceita Defina.');
+        limite('definir',value);
+        if((sistema.inteira&&!Number.isSafeInteger(value))||(sistema.minimo!==undefined&&value<sistema.minimo))
+            throw new Error(`Defina ${sistema.nome} com um inteiro de ${sistema.minimo} a 1000000000.`);
+        return value;
+    }
     class ProgramaVM {
-        constructor(blocos, variaveis, lerSistema=()=>{throw new Error('Posição do carrinho indisponível.');}, lerContato=()=>{throw new Error('Contato do carrinho indisponível.');}, labirinto=null) {
+        constructor(blocos, variaveis, lerSistema=()=>{throw new Error('Posição do carrinho indisponível.');}, lerContato=()=>{throw new Error('Contato do carrinho indisponível.');}, labirinto=null,
+            escreverSistema=()=>{throw new Error('Não foi possível definir a variável do carrinho.');}) {
             const ast=validaPrograma(blocos,variaveis);
             if(labirinto)validaAlvosContato(ast.blocos,labirinto);
             this.valores=Object.fromEntries(ast.variaveis.map(v=>[v.chave,0]));
             this.stack=[{nodes:ast.blocos,index:0,remaining:1,id:null}];
             this.espera=0; this.passos=0;
             this.continuo=JSON.stringify(ast.blocos).includes('"loop"');
-            this.lerSistema=lerSistema;this.lerContato=lerContato;
+            this.lerSistema=lerSistema;this.lerContato=lerContato;this.escreverSistema=escreverSistema;
         }
         proximo() {
             if (this.espera>0) {this.espera--;return {tipo:'delay',valor:1,id:this.esperaId};}
@@ -124,7 +146,9 @@
                     this.stack.length=index;continue;
                 }
                 if(n.tipo==='se') {
-                    if(avaliar(n.esquerda)===avaliar(n.direita))this.stack.push({nodes:n.blocos,index:0,remaining:1,id:n.id,tipo:n.tipo});
+                    const esquerda=avaliar(n.esquerda),direita=avaliar(n.direita),operador=n.operador||'=';
+                    if(operador==='='?esquerda===direita:operador==='>'?esquerda>direita:esquerda<direita)
+                        this.stack.push({nodes:n.blocos,index:0,remaining:1,id:n.id,tipo:n.tipo});
                     continue;
                 }
                 if(n.tipo==='bloco') {
@@ -141,7 +165,10 @@
                     continue;
                 }
                 if(n.tipo==='delay' && value===0)continue;
-                if(n.tipo==='definir')this.valores[n.destino]=value;
+                if(n.tipo==='definir'){
+                    if(n.destino?.sistema)this.escreverSistema(n.destino.sistema,validaEscritaSistema(n.destino.sistema,value));
+                    else this.valores[n.destino]=value;
+                }
                 if(n.tipo==='incrementar')this.valores[n.destino]=limite('incrementar',this.valores[n.destino]+value);
                 if(n.tipo==='multiplicar')this.valores[n.destino]=limite('multiplicar',this.valores[n.destino]*value);
                 if(n.tipo==='delay'){this.espera=value-1;this.esperaId=n.id;}
@@ -151,5 +178,5 @@
             return {tipo:'delay',valor:1,id:this.stack.at(-1)?.id??null};
         }
     }
-    return {TIPOS,LACOS,BLOCOS,PARAMETROS,VARIAVEIS_SISTEMA,ALVOS_CONTATO,validaAlvoContato,catalogoAlvosContato,nomeAlvoContato,validaAlvosContato,validaPrograma,ProgramaVM};
+    return {VERSAO_LINGUAGEM,TIPOS,LACOS,BLOCOS,PARAMETROS,VARIAVEIS_SISTEMA,ALVOS_CONTATO,COMPARACOES,validaAlvoContato,catalogoAlvosContato,nomeAlvoContato,validaAlvosContato,validaPrograma,validaEscritaSistema,ProgramaVM};
 });

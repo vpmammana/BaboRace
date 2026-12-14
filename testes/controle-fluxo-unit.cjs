@@ -67,6 +67,21 @@ test('validator rejects break outside a loop, invalid operands, undeclared varia
  let deep=[];for(let i=0;i<10;i++)deep=[se(1,1,deep)];assert.throws(()=>validaPrograma(deep,vars),/8 níveis/);
  assert.deepEqual(validaPrograma([n('parar')],[]).blocos.map(b=>Object.keys(b)),[['id','tipo']]);
 });
+test('Se accepts equality and strict greater/less comparisons for positive, negative and decimal operands',()=>{
+ for(const [operador,a,b,expected] of [['=',2,2,true],['=',2,3,false],['>',2,2,false],['<',2,2,false],['>',2,1,true],['<',1,2,true],['>',-1,-2,true],['<',-2.5,-2,true],['>',-3,1,false],['<',4.5,4,false]]){
+  const condition={...se(a,b,[set('a',7)]),operador};
+  assert.equal(run([condition]).vm.valores.a,expected?7:0);
+ }
+ const old=se(1,1,[set('a',2)]);assert.deepEqual(validaPrograma([old],vars).blocos,[old]);
+ assert.deepEqual(validaPrograma([{...old,operador:'='}],vars).blocos,[old]);
+ for(const operador of ['>=','<=','!=','==','?',null,{},['=']])assert.throws(()=>validaPrograma([{...old,operador}],vars),/comparação/);
+});
+test('comparisons evaluate live operands on both sides and work with break in a loop',()=>{
+ const greater={...se(ref('a'),3,[n('sair_laco')]),operador:'>'};
+ assert.equal(run([laco('loop',[inc('a',1),greater]),set('b',8)]).vm.valores.a,4);
+ const nodes=[set('a',2),{...se(ref('a'),{sistema:'batidas_parede'},[set('b',9)]),operador:'<'}];
+ const vm=new ProgramaVM(nodes,vars,()=>3);while(vm.proximo());assert.deepEqual(vm.valores,{a:2,b:9});
+});
 test('stop completes in the same physics tick, preserves momentum and affects only that player',()=>{
  const profile={forma:'retangulo',largura:2,altura:2,massa:1,amortecimento:0,atrito:0,elasticidade:1,rotacao:0};
  const reports=[],world=new PhysicsWorld({pontos:[]},[{id:1,x:20,y:50,profile},{id:2,x:60,y:50,profile}],(id,m)=>reports.push({id,...m}));

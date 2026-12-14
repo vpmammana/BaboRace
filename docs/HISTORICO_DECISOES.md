@@ -110,6 +110,8 @@ anteriores. A especificação vigente está em [ESPECIFICACAO.md](ESPECIFICACAO.
 | 102 | Além de qualquer objeto/carrinho, listar cada objeto e carrinho em Se tocar | Grupos com todas as colocações e carrinhos do labirinto, referências por identidade e DDL 012; substitui a restrição inicial da decisão 99; HANDOFF |
 | 103 | Durante execução, mostrar valores das variáveis junto dos comandos no cabeçalho; se faltar espaço retirar comandos até terminar | Medir o espaço disponível, priorizar chips durante aquela execução e restaurar os comandos ao fim; altura fixa e rolagem dos chips; §4 |
 | 104 | Animar ocultação e aparecimento para rastreabilidade visual | Transições de largura, deslocamento e opacidade nos dois sentidos; respeito à preferência de movimento reduzido; §4 |
+| 105 | Permitir definir batidas na parede por Defina, marcando quais variáveis especiais aceitam atribuição; X/Y conservam Vá para | Marca definivel no catálogo, contador como destino explícito e inteiros não negativos; zerar por comando, sem reset automático; §4 |
+| 106 | No Se, dropdown com =, > ou < | Comparador entre os operandos, preservando igualdade em programas anteriores; execução no servidor/treino e biblioteca normalizada; §3 |
 
 ## Escolhas de implementação desta entrega
 

@@ -1,5 +1,70 @@
 # Handoff — biblioteca, labirintos e objetos do BaboRace, 13/12/2026
 
+## Atualização: Defina nas batidas e comparadores de Se
+
+Dev `/srv/baborace-miniaturas`, branch `codex/batidas-comparacoes`, base `0d30cf7`.
+Retorno anterior `rollback/antes-definir-batidas-20261213`. Usuário acrescentou
+comparadores durante a implementação e pediu commit/push ao concluir.
+
+`batidas_parede` tem a marcação estrutural `definivel:true`; X/Y têm false.
+O dropdown de destino de **Defina** oferece batidas na parede (carrinho), inclusive
+quando não há variáveis declaradas. Incremente/Multiplique continuam com destinos
+locais. Chips permanecem debug sem edição direta ou exclusão das variáveis do
+sistema. Marcação espelhada no catálogo MySQL, não é uma configuração de admin.
+
+**Defina batidas na parede como 0** zera na passagem pela instrução; não muda a
+regra de acumular entre execuções. Também aceita outro inteiro de 0 a 10⁹, literal
+ou referência local/sistema. Valores inválidos são rejeitados ao validar literais
+ou interrompem só o programa ao avaliar referências, conservando o contador.
+A escrita atinge o estado físico do próprio carro, não uma cópia nas variáveis
+locais. Não limpa contatos existentes: continuar encostado após zerar não conta
+outra batida; próximo impacto separado incrementa a partir do valor escolhido.
+Reiniciar, reconectar, treino/solo e ocupação seguem as regras anteriores.
+
+**Se** tem dropdown **=**, **>**, **<**, entre os mesmos operandos de número ou
+variável. Comparação numérica estrita, reavaliada ao alcançar o bloco, igual nos
+dois motores. Comparador ausente é igualdade; a normalização omite `operador`
+quando `=`, preservando ASTs e publicações anteriores. Os outros usam `operador:'>'`
+ou `'<'`. Prévia da biblioteca mostra o comparador e destino especial corretos.
+
+DDL **013_variaveis_sistema_definiveis.sql** acrescenta `definivel` no catálogo.
+Destino especial usa `{sistema:'batidas_parede'}` no AST e `sistema_codigo` em
+`argumentos_comando`; destino local continua string. CHECK permite escrita de
+sistema só em Defina; FK composta com `exige_definivel` gerado exige flag true
+no catálogo. Não duplica declaração nem persiste o valor em execução. Migração
+**014_comparacoes_se.sql** normaliza domínio `operadores_comparacao` e escolha
+`comparacoes_comando`, com FK para Se, cascata e preenchimento da igualdade antiga.
+Nenhum DDL anterior foi alterado; instalação do zero e atualização passam.
+
+PWA **21**. Cliente anuncia `programa_versao:2` nos RPCs existentes. Biblioteca
+continua atendendo programas antigos a clientes antigos; bloqueia leitura/cópia/
+gravação/publicação dos novos recursos para cache antigo, com mensagem **Use
+Atualizar aplicativo**, evitando perder uma comparação desconhecida ao editar.
+Esta é compatibilidade de apresentação; permissões/limites são validados no
+servidor e pelas constraints, independentemente do marcador informado pelo cliente.
+
+62 testes unitários passaram (`runtime/batidas-comparacoes-unit.log`). Instalação,
+upgrade, autenticação/admin e reexecução de migrações passaram em banco/SMTP
+descartáveis (`runtime/batidas-comparacoes-ddl.log`). Integrações
+`batidas_comparacoes debug_cabecalho pwa` também passaram
+(`runtime/batidas-comparacoes-integracao.log`): catálogo, upgrades 012, AST antigo,
+guards SQL/API, zeros/valores dinâmicos, isolamento por carro, comparadores,
+publicação/cópia/cascata, cache antigo, 320/390 px, offline e cabeçalho animado.
+A primeira execução encontrou a mensagem de atualização escondida pelo filtro
+de erros do WebSocket; o código foi incluído entre os erros públicos conhecidos
+e a suíte passou. Regressão completa da biblioteca também passou em instalação
+isolada separada (`runtime/batidas-comparacoes-biblioteca-final.log`), incluindo
+concorrência, imutabilidade, reconexão/solo, gravação offline e layout mobile.
+A primeira execução foi encerrada com código 143 antes de concluir; apenas seu
+projeto descartável foi limpo antes da repetição bem-sucedida.
+
+Publicação pendente. Requer imagens web (DDL) e WebSocket (motores/biblioteca)
+novas; conferir partidas/reservas antes dos reinícios. Scripts de preparação e
+checagem na execução têm prefixo `runtime/batidas-comparacoes-`.
+Retorno depois de salvar os novos recursos deve preservar DDL e interpretação
+compatível. Servidor anterior ignora `>`/`<` e não entende destino especial;
+não rebaixar seu motor/biblioteca após gravar esses programas.
+
 ## Atualização: variáveis no cabeçalho durante a execução
 
 Dev `/srv/baborace-miniaturas`, branch `codex/debug-variaveis-cabecalho`, base

@@ -30,11 +30,14 @@ export function mostrarPrograma(doc,container,catalogoAlvos=[]){
         const ol=elemento('ol',undefined,{class:'sequencia_programa'});
         for(const n of list){
             quantidade++;const {bloco,corpo,linha,nivelFilhos}=criarBloco(n,nivel);
-            if(n.destino)linha.append(argumento(nomes.get(n.destino)||'Variável indisponível',true));
+            if(n.destino){
+                const sistema=window.BaboPrograma.VARIAVEIS_SISTEMA[n.destino?.sistema];
+                linha.append(argumento(sistema?sistema.nome+' (carrinho)':nomes.get(n.destino)||'Variável indisponível',true));
+            }
             if(n.tipo==='multiplicar')linha.append(elemento('span','por'));
             if(n.tipo==='se_tocar')linha.append(argumento(window.BaboPrograma.nomeAlvoContato(n.alvo,catalogoAlvos)),elemento('span','então'));
             for(const parametro of window.BaboPrograma.PARAMETROS[n.tipo]){
-                if(parametro==='direita')linha.append(elemento('span','='));
+                if(parametro==='direita')linha.append(elemento('span',n.operador||'='));
                 const valor=n[parametro];
                 const sistema=window.BaboPrograma.VARIAVEIS_SISTEMA[valor?.sistema];
                 const label=sistema?sistema.nome+' (carrinho)':valor?.variavel?nomes.get(valor.variavel)||'Variável indisponível':Number.isFinite(valor)?String(valor):'—';

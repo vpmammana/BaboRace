@@ -57,11 +57,16 @@ ao motor comum e ao catálogo SQL, mantendo o mesmo endereço e checkout de exec
    física de seu próprio carrinho no instante da instrução, também após novo
    programa, troca de carrinho, reconexão e treino offline. Usa mensagens de estado
    existentes; não envia coordenadas extras pelo WebSocket para os chips.
+   **batidas na parede** pode ser destino de **Defina**, mesmo sem declarar variável.
+   Use `Defina batidas na parede como 0` no começo para reiniciar a contagem.
+   Aceita inteiros de 0 a 10⁹, literais ou lidos de outra variável; próximas batidas
+   somam a esse valor. Executar novamente não zera automaticamente. X/Y continuam
+   usando Vá para X/Y, e Incremente/Multiplique têm somente destinos locais.
 4. Enter inicia/interrompe. Cada início zera as variáveis criadas pelo jogador e captura o programa:
    edição durante execução só vale na próxima execução. Ler antes de atribuir dá
    zero. `repete` avalia o contador na entrada; `loop` repete até interrupção.
-   **Se … = … então** compara números ou variáveis e executa seu bloco uma vez
-   quando a igualdade é verdadeira. Os valores são lidos ao entrar; dentro de
+   **Se** tem um dropdown **=**, **>** ou **<** entre os campos e executa seu bloco
+   uma vez quando a comparação é verdadeira. Os valores são lidos ao entrar; dentro de
    laços a condição é avaliada em cada passagem. Use o **+** interno para inserir
    qualquer comando válido nesse contexto, inclusive outros Se e laços.
    **Saia do laço** sai do Repete/Loop (Sempre) mais próximo, atravessando os Se
@@ -125,15 +130,15 @@ nova, sem retroceder revisões do servidor nem alterar publicações consolidada
 ## Banco relacional e estado em memória
 
 O banco continua sendo `baboracex`, no volume experimental
-`baborace-fisica_database`. O seed e as migrações 001–010 instalam do zero. A 004
+`baborace-fisica_database`. O seed e as migrações 001–014 instalam do zero. A 004
 cria a biblioteca; a 005 acrescenta o comando de multiplicação e seus parâmetros;
 a 006 acrescenta a configuração visual e a 007 registra Se, Saia do laço e Pare
 o programa. A 007 permite operandos literais ou referências em `esquerda` e
 `direita` de Se, mantendo as FKs e a obrigatoriedade de variável nos destinos.
 A 008 cria o catálogo `variaveis_sistema` e o argumento `sistema_codigo`, com FK,
 para referências a posição X/Y. Um argumento contém exatamente um literal,
-uma variável do programa ou uma variável do sistema; destinos exigem variável do
-programa. Não grava coordenadas atuais, não acrescenta declarações aos programas
+uma variável do programa ou uma variável do sistema; posições não são destinos.
+Não grava coordenadas atuais, não acrescenta declarações aos programas
 nem modifica publicações anteriores. Referências de sistema usam namespace
 próprio, preservando nomes/chaves de variáveis antigas. A biblioteca conta as
 duas variáveis automáticas além das declarações do jogador e identifica essa parcela.
@@ -144,6 +149,18 @@ categorias são um domínio enumerado; não são IDs de objetos/carrinhos nem ar
 numéricos ou variáveis. Filhos continuam em `comandos_programa`, sem transformar
 Bloco em repetição com um argumento oculto. Contatos atuais/históricos são memória
 da simulação e não fazem parte do programa salvo.
+A 011 registra batidas na parede e a 012 acrescenta alvos individuais a Se tocar.
+A 013 acrescenta `variaveis_sistema.definivel`: somente batidas na parede aceita
+Defina. A referência de destino usa `sistema_codigo`, sem declaração local;
+CHECK exige Defina e uma FK composta com discriminador gerado exige a permissão
+do catálogo. O valor corrente continua pertencendo à física, não ao banco.
+A 014 cria `operadores_comparacao` e `comparacoes_comando`, com FK para Se e
+exclusão em cascata. Se antigo é preenchido com `=`, sem alterar publicações.
+No AST, destino especial é `{sistema:'batidas_parede'}`; destino local mantém
+sua chave string. Comparações diferentes usam `operador:'>'` ou `operador:'<'`;
+ausência de operador significa igualdade. PWA 21 anuncia `programa_versao:2`;
+clientes antigos continuam lendo programas antigos, mas recebem pedido de
+atualização ao tentar ler/clonar/alterar/publicar programas com estes recursos.
 Migrações anteriores não foram alteradas. `schema_migrations` registra checksums.
 
 | Entidade | Tabelas e responsabilidade |

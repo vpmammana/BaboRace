@@ -225,7 +225,7 @@ async function receive(ws, data, binary) {
         } catch(error) { console.error('Editor inicial:',error.message); }
       }
     } catch(error) {
-      const known=['invalido','conflito','identidade','ausente','ocupado','encerrada','vagas'].includes(error.code);
+      const known=['invalido','conflito','identidade','ausente','ocupado','encerrada','vagas','atualizar_aplicativo'].includes(error.code);
       if(!known && error.code)console.error('Biblioteca:',error.message);
       partidas.send(ws,{tipo:'rpc_resposta',pedido:message.pedido,erro:error.code&&!known?'Não foi possível gravar. Tente novamente.':error.message,
         codigo:known?error.code:error.code&&error.code!=='ER_DUP_ENTRY'?'temporario':'invalido'});

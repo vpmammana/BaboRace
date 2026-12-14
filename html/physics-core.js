@@ -4,7 +4,7 @@
   else root.BaboFisica=factory(root.planck,root.BaboPrograma);
 })(typeof globalThis==='object'?globalThis:this,function(pl,programa){
 'use strict';
-const {ProgramaVM,VARIAVEIS_SISTEMA}=programa;
+const {ProgramaVM,VARIAVEIS_SISTEMA,validaEscritaSistema}=programa;
 const STEP = 1 / 60;
 const COMMAND_TICKS = 18; // The existing editor's 300 ms cycle, independent of display FPS.
 const MAX_STEPS = 10000;
@@ -220,7 +220,12 @@ class PhysicsWorld {
       const vm=new ProgramaVM(nodes,variables,codigo=>codigo==='batidas_parede'?a.batidas_parede:a.body.getPosition()[VARIAVEIS_SISTEMA[codigo].eixo],(target,command)=>{
         const previous=checked.get(command)??since;checked.set(command,this.contactSequence);
         return this.touched(a,target,previous);
-      },this.options.labirinto);
+      },this.options.labirinto,(codigo,value)=>{
+        // A program can only write the explicitly permitted state of its own car.
+        // Keep contact bookkeeping intact: resetting a resting contact is not a new hit.
+        a[VARIAVEIS_SISTEMA[codigo].campo]=validaEscritaSistema(codigo,value);
+        this.contactChanged=true;
+      });
       a.valores=vm.valores; a.run++;a.program={vm,steps:[],pc:0,continuous:vm.continuo,next:this.tick+COMMAND_TICKS};
       this.report(a,'iniciado'); return;
     }

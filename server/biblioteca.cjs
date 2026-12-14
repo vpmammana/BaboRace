@@ -9,6 +9,12 @@ function positive(value) {const n=Number(value);if(!Number.isSafeInteger(n)||n<1
 function operation(value) {if(typeof value!=='string'||!/^[a-f0-9-]{36}$/.test(value))fail('Identificador de operação inválido.');return value;}
 class Biblioteca {
   constructor(pool){this.pool=pool;this.maps=new Map();}
+  cliente(request,doc){
+    const novo=nodes=>nodes.some(n=>n.destino?.sistema||(n.tipo==='se'&&n.operador&&n.operador!=='=')||(n.blocos&&novo(n.blocos)));
+    if(!(request.programa_versao>=2)&&novo(doc?.blocos||[]))
+      fail('Use Atualizar aplicativo para abrir este programa com novas comparações ou Defina nas variáveis do carrinho.','atualizar_aplicativo');
+    return doc;
+  }
   async identity(ws) {
     if(ws.visitor)return ws.visitor;
     if(!/^[a-f0-9]{64}$/.test(ws.visitorToken||''))fail('Abra o jogo para criar sua identidade anônima.','identidade');
@@ -72,13 +78,15 @@ class Biblioteca {
     const [commands]=await db.execute('SELECT chave,pai_chave,ordem,tipo_codigo FROM comandos_programa WHERE versao_id=? AND chave<>0 ORDER BY ordem,chave',[v.id]);
     const [args]=await db.execute('SELECT comando_chave,parametro,literal,variavel_chave,sistema_codigo FROM argumentos_comando WHERE versao_id=?',[v.id]);
     const [targets]=await db.execute('SELECT comando_chave,filtro,objeto_colocacao_id,carrinho_id FROM alvos_contato_comando WHERE versao_id=?',[v.id]);
+    const [comparisons]=await db.execute('SELECT comando_chave,operador FROM comparacoes_comando WHERE versao_id=?',[v.id]);
     const byId=new Map(commands.map(c=>[Number(c.chave),{id:Number(c.chave),tipo:c.tipo_codigo,...(BLOCOS.includes(c.tipo_codigo)?{blocos:[]}:{} )}]));
     for(const a of args) {
       const n=byId.get(Number(a.comando_chave));
-      if(a.parametro==='destino')n.destino=a.variavel_chave;
+      if(a.parametro==='destino')n.destino=a.sistema_codigo?{sistema:a.sistema_codigo}:a.variavel_chave;
       else n[a.parametro]=a.sistema_codigo?{sistema:a.sistema_codigo}:a.variavel_chave===null?Number(a.literal):{variavel:a.variavel_chave};
     }
     for(const t of targets)byId.get(Number(t.comando_chave)).alvo={tipo:t.filtro,...(t.objeto_colocacao_id!==null?{id:Number(t.objeto_colocacao_id)}:t.carrinho_id!==null?{id:Number(t.carrinho_id)}:{})};
+    for(const c of comparisons)if(c.operador!=='=')byId.get(Number(c.comando_chave)).operador=c.operador;
     const blocks=[];
     for(const c of commands) (Number(c.pai_chave)===0?blocks:byId.get(Number(c.pai_chave)).blocos).push(byId.get(Number(c.chave)));
     return {id:Number(v.id),programa_id:Number(v.programa_id),labirinto_id:Number(v.labirinto_id),titulo:v.titulo,estado:v.estado,
@@ -104,12 +112,14 @@ class Biblioteca {
         await db.execute('INSERT INTO comandos_programa (versao_id,chave,pai_chave,ordem,tipo_codigo) VALUES (?,?,?,?,?)',[id,n.id,parent,i,n.tipo]);
         if(n.tipo==='se_tocar')await db.execute('INSERT INTO alvos_contato_comando (versao_id,comando_chave,filtro,objeto_colocacao_id,carrinho_id) VALUES (?,?,?,?,?)',
           [id,n.id,n.alvo.tipo,n.alvo.tipo==='objeto'?n.alvo.id??null:null,n.alvo.tipo==='carrinho'?n.alvo.id??null:null]);
+        if(n.tipo==='se')await db.execute('INSERT INTO comparacoes_comando (versao_id,comando_chave,operador) VALUES (?,?,?)',[id,n.id,n.operador||'=']);
         for(const parametro of PARAMETROS[n.tipo]){
           const valor=n[parametro];
           await db.execute('INSERT INTO argumentos_comando (versao_id,comando_chave,tipo_codigo,parametro,literal,variavel_chave,sistema_codigo) VALUES (?,?,?,?,?,?,?)',
             [id,n.id,n.tipo,parametro,typeof valor==='number'?valor:null,valor?.variavel||null,valor?.sistema||null]);
         }
-        if(n.destino)await db.execute("INSERT INTO argumentos_comando (versao_id,comando_chave,tipo_codigo,parametro,variavel_chave) VALUES (?,?,?,'destino',?)",[id,n.id,n.tipo,n.destino]);
+        if(n.destino)await db.execute("INSERT INTO argumentos_comando (versao_id,comando_chave,tipo_codigo,parametro,variavel_chave,sistema_codigo) VALUES (?,?,?,'destino',?,?)",
+          [id,n.id,n.tipo,typeof n.destino==='string'?n.destino:null,n.destino?.sistema||null]);
         if(n.blocos)await visit(n.blocos,n.id);
       }
     };
@@ -119,11 +129,11 @@ class Biblioteca {
     const key=operation(request.operacao),maze=positive(request.labirinto_id);
     return this.transaction(visitor,async db=>{
       const [old]=await db.execute('SELECT versao_id FROM operacoes_biblioteca WHERE visitante_id=? AND chave=? AND acao=\'criar\'',[visitor,key]);
-      if(old.length)return this.read(db,old[0].versao_id,visitor);
+      if(old.length)return this.cliente(request,await this.read(db,old[0].versao_id,visitor));
       await this.maze(maze,db);
       let family,origin=null,ast={blocos:[],variaveis:[]},title='Meu programa';
       if(request.origem_id) {
-        const source=await this.read(db,request.origem_id,visitor);
+        const source=this.cliente(request,await this.read(db,request.origem_id,visitor));
         if(source.estado!=='publicado'||source.labirinto_id!==maze)fail('Escolha uma publicação deste labirinto.');
         family=source.programa_id;origin=source.id;ast=source;title=source.titulo;
       } else {const [r]=await db.execute('INSERT INTO programas (labirinto_id) VALUES (?)',[maze]);family=r.insertId;}
@@ -135,11 +145,13 @@ class Biblioteca {
     });
   }
   async save(visitor,r) {
-    const id=positive(r.id),key=operation(r.operacao),ast=validaPrograma(r.blocos,r.variaveis);
+    const id=positive(r.id),key=operation(r.operacao),ast=this.cliente(r,validaPrograma(r.blocos,r.variaveis));
     const title=typeof r.titulo==='string'?r.titulo.trim():'';if(!title||title.length>100)fail('Título: de 1 a 100 caracteres.');
     return this.transaction(visitor,async db=>{
       const [rows]=await db.execute('SELECT * FROM versoes_programa WHERE id=? FOR UPDATE',[id]);const v=rows[0];
       if(!v||Number(v.autor_visitante_id)!==visitor||v.estado!=='rascunho')fail('Esta versão não pode ser editada.');
+      // A stale cached editor must not silently erase an operator it cannot display.
+      if(!(r.programa_versao>=2))this.cliente(r,await this.read(db,id,visitor));
       if(v.ultima_operacao===key)return this.read(db,id,visitor);
       if(Number(v.revisao)!==r.revisao)fail('Outra aba alterou este rascunho. Sua edição continua guardada neste navegador.','conflito');
       await this.writeTree(db,id,ast);
@@ -151,8 +163,8 @@ class Biblioteca {
     const id=positive(r.id),key=operation(r.operacao);
     return this.transaction(visitor,async db=>{
       const [old]=await db.execute("SELECT versao_id FROM operacoes_biblioteca WHERE visitante_id=? AND chave=? AND acao='publicar'",[visitor,key]);
-      if(old.length)return this.read(db,old[0].versao_id,visitor);
-      const v=await this.read(db,id,visitor);
+      if(old.length)return this.cliente(r,await this.read(db,old[0].versao_id,visitor));
+      const v=this.cliente(r,await this.read(db,id,visitor));
       if(!v.minha||v.estado!=='rascunho')fail('Escolha seu rascunho para publicar.');
       if(v.revisao!==r.revisao)fail('O rascunho mudou. Grave as alterações antes de publicar.','conflito');
       validaPrograma(v.blocos,v.variaveis);
@@ -171,11 +183,11 @@ class Biblioteca {
       case 'criar':return this.draft(visitor,r);
       case 'salvar':return this.save(visitor,r);
       case 'publicar':return this.publish(visitor,r);
-      case 'ler':return this.snapshot(db=>this.read(db,r.id,visitor));
+      case 'ler':return this.snapshot(async db=>this.cliente(r,await this.read(db,r.id,visitor)));
       case 'atual':{
         return this.snapshot(async db=>{
           const [rows]=await db.execute('SELECT versao_id FROM rascunhos_atuais WHERE visitante_id=? AND labirinto_id=?',[visitor,positive(r.labirinto_id)]);
-          return rows.length?this.read(db,rows[0].versao_id,visitor):null;
+          return rows.length?this.cliente(r,await this.read(db,rows[0].versao_id,visitor)):null;
         });
       }
       case 'listar':{

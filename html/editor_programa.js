@@ -56,7 +56,8 @@ export class EditorPrograma {
     inserir(tipo){
         if(!this.doc||$('painel_programa').inert)return;
         if(this.todos().length>=256){this.avisar('Use no máximo 256 comandos.');return;}
-        if(['definir','incrementar','multiplicar'].includes(tipo)&&!this.doc.variaveis.length){this.avisar('Crie uma variável antes de inserir este comando.');return;}
+        if(['definir','incrementar','multiplicar'].includes(tipo)&&!this.doc.variaveis.length&&
+            !(tipo==='definir'&&Object.values(VARIAVEIS_SISTEMA).some(v=>v.definivel))){this.avisar('Crie uma variável antes de inserir este comando.');return;}
         if(tipo==='sair_laco'){
             let pai=this.cursor.pai;
             while(pai&&!LACOS.includes(this.todos().find(n=>n.id===pai)?.tipo))pai=this.localiza(pai)?.pai;
@@ -67,7 +68,8 @@ export class EditorPrograma {
         if(tipo==='se'){n.esquerda=this.doc.variaveis.length?{variavel:this.doc.variaveis[0].chave}:0;n.direita=0;}
         if(tipo==='se_tocar')n.alvo={tipo:'qualquer'};
         if(BLOCOS.includes(tipo))n.blocos=[];
-        if(['definir','incrementar','multiplicar'].includes(tipo))n.destino=this.doc.variaveis[0].chave;
+        if(['definir','incrementar','multiplicar'].includes(tipo))n.destino=this.doc.variaveis[0]?.chave||
+            {sistema:Object.keys(VARIAVEIS_SISTEMA).find(codigo=>VARIAVEIS_SISTEMA[codigo].definivel)};
         const list=this.lista();if(!list){this.cursor={pai:0,indice:0};return this.inserir(tipo);}
         list.splice(this.cursor.indice,0,n);this.cursor.indice++;this.mudou();this.renderizar();
         $('programa').querySelector('.inserir.atual')?.scrollIntoView({block:'nearest',inline:'nearest'});
@@ -115,10 +117,17 @@ export class EditorPrograma {
             const title=Number.isFinite(value)?String(value):'Aguardando dados do carrinho';if(out.title!==title)out.title=title;
         }
     }
-    dropdownVariavel(selected,label,change){
+    dropdownVariavel(selected,label,change,tipo){
         const select=elemento('select',undefined,{'aria-label':label});
         for(const v of this.doc.variaveis){const option=elemento('option',v.nome,{value:v.chave});option.selected=v.chave===selected;select.append(option);}
-        select.onchange=()=>change(select.value);return select;
+        if(tipo==='definir'){
+            const group=elemento('optgroup',undefined,{label:'Variáveis do carrinho'});
+            for(const [codigo,v] of Object.entries(VARIAVEIS_SISTEMA).filter(([,v])=>v.definivel)){
+                const option=elemento('option',v.nome+' (carrinho)',{value:'sistema:'+codigo,title:v.descricao});option.selected=codigo===selected?.sistema;group.append(option);
+            }
+            if(group.children.length)select.append(group);
+        }
+        select.onchange=()=>change(select.value.startsWith('sistema:')?{sistema:select.value.slice(8)}:select.value);return select;
     }
     dropdownContato(n){
         const select=elemento('select',undefined,{class:'alvo_contato','aria-label':'Alvo de Se tocar',
@@ -144,6 +153,13 @@ export class EditorPrograma {
         }
         select.onchange=()=>{const [tipo,id]=select.value.split(':');n.alvo=id?{tipo,id:Number(id)}:{tipo};this.mudou();};
         return select;
+    }
+    dropdownComparacao(n){
+        const select=elemento('select',undefined,{id:'comparacao_'+n.id,'aria-label':'Tipo de comparação'});
+        for(const [operador,nome] of Object.entries(window.BaboPrograma.COMPARACOES)){
+            const option=elemento('option',operador,{value:operador,title:nome,'aria-label':nome});option.selected=operador===(n.operador||'=');select.append(option);
+        }
+        select.onchange=()=>{if(select.value==='=')delete n.operador;else n.operador=select.value;this.mudou();};return select;
     }
     renderizar(){
         if(!this.doc)return;
@@ -175,11 +191,11 @@ export class EditorPrograma {
                 marker.onclick=()=>this.selecionar(pai,i,true);const slot=elemento('li',undefined,{class:'ponto_insercao'});slot.append(marker);ol.append(slot);
                 if(i===list.length)break;
                 const n=list[i],{bloco:li,corpo,linha:line,nivelFilhos}=criarBloco(n,repeticoes,'comando_'+n.id);
-                if(n.destino)line.append(this.dropdownVariavel(n.destino,'Variável de destino',value=>{n.destino=value;this.mudou();}));
+                if(n.destino)line.append(this.dropdownVariavel(n.destino,'Variável de destino',value=>{n.destino=value;this.mudou();},n.tipo));
                 if(n.tipo==='multiplicar')line.append(elemento('span','por'));
                 if(n.tipo==='se_tocar')line.append(this.dropdownContato(n),elemento('span','então'));
                 for(const parametro of PARAMETROS[n.tipo]){
-                    if(parametro==='direita')line.append(elemento('span','='));
+                    if(parametro==='direita')line.append(this.dropdownComparacao(n));
                     const label=n.tipo==='se'?(parametro==='esquerda'?'Lado esquerdo da condição':'Lado direito da condição'):n.tipo==='multiplicar'?'Multiplicador':`Valor de ${window.BaboPrograma.TIPOS[n.tipo]}`;
                     line.append(campoValor({id:parametro+'_'+n.id,label,valor:n[parametro],variaveis:this.doc.variaveis,mudar:value=>{n[parametro]=value;this.mudou();}}));
                 }

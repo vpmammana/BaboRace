@@ -20,13 +20,13 @@ async function main(){
  let page;const errors=[];
  try{
   const a=await browser.newContext({viewport:{width:1440,height:1000}});page=await open(a);page.on('pageerror',e=>errors.push(e.message));
-  const before=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');assert.equal(before.length,12);
+  const before=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');assert.equal(before.length,14);
   let legacy=await rpc(page,'biblioteca','criar',{labirinto_id:2,operacao:randomUUID()});
   legacy=await rpc(page,'biblioteca','salvar',{...legacy,variaveis:[{chave:'n',nome:'anterior'}],blocos:[{id:1,tipo:'definir',destino:'n',valor:7}],operacao:randomUUID()});
   legacy=await rpc(page,'biblioteca','publicar',{id:legacy.id,revisao:legacy.revisao,operacao:randomUUID()});
   // Recreate 007 before any system references exist in this isolated suite.
-  const down=sql("ALTER TABLE argumentos_comando DROP FOREIGN KEY fk_argumento_sistema, DROP CONSTRAINT ck_argumento_valor, DROP COLUMN sistema_codigo, ADD CONSTRAINT ck_argumento_valor CHECK ((literal IS NOT NULL AND variavel_chave IS NULL AND parametro IN ('valor','esquerda','direita')) OR (literal IS NULL AND variavel_chave IS NOT NULL))");assert.equal(down.erro,undefined);
-  sql('DROP TABLE variaveis_sistema');sql("DELETE FROM schema_migrations WHERE versao IN ('008_variaveis_posicao.sql','011_batidas_parede.sql')");
+  const down=sql("ALTER TABLE argumentos_comando DROP FOREIGN KEY fk_destino_sistema_definivel, DROP COLUMN exige_definivel, DROP FOREIGN KEY fk_argumento_sistema, DROP CONSTRAINT ck_argumento_valor, DROP COLUMN sistema_codigo, ADD CONSTRAINT ck_argumento_valor CHECK ((literal IS NOT NULL AND variavel_chave IS NULL AND parametro IN ('valor','esquerda','direita')) OR (literal IS NULL AND variavel_chave IS NOT NULL))");assert.equal(down.erro,undefined);
+  sql('DROP TABLE variaveis_sistema');sql("DELETE FROM schema_migrations WHERE versao IN ('008_variaveis_posicao.sql','011_batidas_parede.sql','013_variaveis_sistema_definiveis.sql')");
   for(let i=0;i<2;i++)execFileSync('docker',[...compose,'exec','-T','web','php','/var/www/baborace/php/migrar.php']);
   assert.deepEqual(sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao'),before);assert.deepEqual(await rpc(page,'biblioteca','ler',{id:legacy.id}),legacy);
   assert.deepEqual(sql('SELECT codigo FROM variaveis_sistema ORDER BY codigo'),[{codigo:'batidas_parede'},{codigo:'posicao_x'},{codigo:'posicao_y'}]);

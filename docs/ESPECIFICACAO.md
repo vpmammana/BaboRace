@@ -103,12 +103,13 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
   `repete`. Loop vazio precisa ceder tempo e permitir interrupção.
 - Não expandir loop infinito em memória. Comandos depois de loop infinito não
   são alcançados na execução normal.
-- **Se … = … então** é bloco composto com **+** interno, aceitando comandos e
+- **Se … comparação … então** é bloco composto com **+** interno, aceitando comandos e
   blocos aninhados. Os dois operandos aceitam literal ou variável declarada, com
   os mesmos campos editáveis usados no restante do editor. Comparação numérica
   exata, avaliada ao entrar no bloco; verdadeiro executa uma vez, falso pula o
-  conteúdo. Um laço reavalia a condição em cada passagem. Nesta etapa, igualdade
-  sem Senão; outros operadores não foram pedidos.
+  conteúdo. Um laço reavalia a condição em cada passagem. O dropdown entre os
+  campos escolhe **=**, **>** ou **<**; comparações estritas, sem tolerância ou Senão.
+  Programas anteriores sem operador explícito continuam usando igualdade.
 - **Saia do laço** (`sair_laco`, sem argumentos) equivale a break de Repete/Loop
   (Sempre). Sai do ancestral de laço mais próximo, inclusive de dentro de Se,
   e continua depois do laço. Em aninhamento, o externo continua. Quando não há
@@ -203,10 +204,24 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
   Reusar frames já existentes, sem novas mensagens por variável. Não salvar
   coordenadas continuamente nem marcar o programa como alterado ao mover o carro.
 - Migração 008: catálogo normalizado `variaveis_sistema` e FK `sistema_codigo`
-  nos argumentos. Exclusão mútua literal/local/sistema; destino só aceita local.
+  nos argumentos. Exclusão mútua literal/local/sistema; posições não são destinos.
   AST `{sistema:'posicao_x'}` / `{sistema:'posicao_y'}`, separado de `{variavel:...}`.
   Publicações e declarações antigas permanecem intactas. Nomes iguais a uma variável
   do jogador são diferenciados na escolha pela indicação "(carrinho)".
+- **batidas na parede** é uma variável especial permanente. A marcação
+  `definivel` permite escolhê-la como destino de **Defina**, inclusive sem criar
+  variável local. X/Y têm essa marcação falsa e continuam usando Vá para X/Y.
+  Incremente/Multiplique continuam aceitando somente variáveis do jogador.
+- **Defina batidas na parede como 0** zera o contador quando essa instrução é
+  executada. Pode receber literal ou outra variável, inteiro de 0 a 10⁹; valor
+  inválido interrompe o programa sem alterar o contador. Não zera automaticamente
+  ao iniciar. Próximas batidas incrementam o valor escolhido; um contato contínuo
+  com a parede não se torna uma nova batida só porque o contador foi zerado.
+  Somente o contador do próprio carrinho muda. Valores atuais não vão à biblioteca.
+- Migração 013 marca as variáveis definíveis no catálogo e permite referência
+  de sistema no destino de Defina, com FK que exige a permissão. A 014 normaliza
+  operadores e comparação por comando Se, com exclusão em cascata; programas
+  antigos recebem igualdade sem alterar seu conteúdo/versão.
 - Mostrar o valor atual no chip para debug, **somente leitura**. Não editar valor
   clicando no chip nem criar um campo de valor inicial fora do programa.
 - Nova variável deve ficar imediatamente disponível em todos os dropdowns.

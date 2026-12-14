@@ -22,8 +22,20 @@ Integrações `debug_cabecalho pwa` aprovadas em banco/SMTP descartáveis
 (`runtime/chips-decimais-integracao.log`), medindo larguras reais no modal e
 cabeçalho com números inteiros, grandes, negativos e pequenos, precisão original,
 comportamento compartilhado, 320/390 px/paisagem, 32 variáveis, offline e atualização
-de cache preservando outras abas. Publicação pendente; somente frontend, sem
-alterar DDL, motores ou reiniciar serviços.
+de cache preservando outras abas.
+
+Implementação **`723168d`**, publicada em **13/12/2026 às 22h10 (America/Bahia)**
+em `/srv/baborace-biblioteca`, URL `/baborace-fisica/`. Branch e tag enviados ao
+GitHub. Somente frontend: todos os seis containers mantiveram IDs, imagens e
+início, saudáveis, sem reiniciar partidas ou alterar DDL/motores.
+Conferência pública verificou assets, PWA 22 e larguras idênticas no modal e
+cabeçalho ao alternar 9, 9,1, 9,99, 10, negativos, zero arredondado e os limites
+±10⁹, inclusive 320/390/1920 px. Valores completos cabem sem corte. Fixture de
+renderização só no navegador, sem gravar programas, partidas, mapas ou configurações.
+Scripts/logs de publicação na execução: `runtime/chips-decimais-publicacao.py`,
+`chips-decimais-antes.json`, `chips-decimais-publico.cjs` e arquivos `.log`/`.png`
+com o mesmo prefixo. Usar **Atualizar aplicativo** para sair do cache anterior.
+Retorno: tag acima e atualização do aplicativo; não reverter banco ou imagens.
 
 ## Atualização: Defina nas batidas e comparadores de Se
 

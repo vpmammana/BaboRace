@@ -22,7 +22,7 @@ async function main(){
  const browser=await chromium.launch({executablePath:'/opt/google/chrome/chrome',headless:true,args:['--no-sandbox','--disable-dev-shm-usage']}),errors=[];let page;
  try{
   const context=await browser.newContext({viewport:{width:1440,height:1000}});page=await open(context);page.on('pageerror',e=>errors.push(e.message));
-  const before=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');assert.equal(before.length,14);
+  const before=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');assert.equal(before.length,15);
   sql("DELETE FROM variaveis_sistema WHERE codigo='batidas_parede'");sql("DELETE FROM schema_migrations WHERE versao IN ('011_batidas_parede.sql','013_variaveis_sistema_definiveis.sql')");
   for(let i=0;i<2;i++)execFileSync('docker',[...compose,'exec','-T','web','php','/var/www/baborace/php/migrar.php']);
   assert.deepEqual(sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao'),before);
@@ -35,8 +35,8 @@ async function main(){
    $db->query("UPDATE labirintos SET publicado=1 WHERE id=$id");$db->commit();echo json_encode(['id'=>$id]);`));
   await page.reload();await page.locator(`[data-labirinto="${fixture.id}"]`).click();await page.locator('#treinar').click();await page.locator('#dialogo_acoes button').first().click();await ready(page);
   await layout(page);assert.equal(await page.locator('#variaveis').isVisible(),false);assert.equal(await count(page),0);
-  assert.equal(await page.locator('#comandos .template_comando').count(),16);
-  await page.locator('#mostrar_variaveis').focus();await page.keyboard.press('Space');assert.equal(await page.locator('#chips .chip_sistema').count(),3);
+  assert.equal(await page.locator('#comandos .template_comando').count(),17);
+  await page.locator('#mostrar_variaveis').focus();await page.keyboard.press('Space');assert.equal(await page.locator('#chips .chip_sistema').count(),4);
   assert.equal(await page.locator('#chips .chip_sistema input,#chips .chip_sistema button').count(),0);
   await page.locator('#criar_variavel').click();await page.getByLabel('Nome da variável',{exact:true}).fill('1inválida');await page.locator('#dialogo_acoes').getByRole('button',{name:'Criar',exact:true}).click();
   assert.equal(await page.locator('#aviso_variaveis').isVisible(),true);assert.match(await page.locator('#aviso_variaveis').innerText(),/inválido/);
@@ -90,7 +90,7 @@ async function main(){
   assert.equal(await count(pm),0);assert.equal(await pm.locator('#valor_3').inputValue(),'batidas na parede');
   await pm.locator('#executar').tap();await pm.locator('#mostrar_variaveis').tap();await pm.waitForFunction(k=>window.baborace.editor.valores[k]===1,key);await layout(pm);
   await pm.screenshot({path:'runtime/batidas-modal-mobile-offline.png'});await pm.locator('#fechar_variaveis').tap();await pm.screenshot({path:'runtime/batidas-barra-mobile.png'});
-  assert.ok((await pm.evaluate(()=>caches.keys())).includes('baborace-lab-22-publico'));assert.deepEqual(errors,[]);
+  assert.ok((await pm.evaluate(()=>caches.keys())).includes('baborace-lab-23-publico'));assert.deepEqual(errors,[]);
   console.log('PASS: Variables remains visible after palette scrolling at 320/390 px and landscape; touch creation/deletion, offline reload/execution, current PWA, and live modal values.');
  }catch(e){if(page&&!page.isClosed())await page.screenshot({path:'runtime/batidas-falha.png'});throw e;}
  finally{await browser.close();}

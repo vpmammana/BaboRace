@@ -75,6 +75,7 @@ export class EditorPrograma {
         if(PARAMETROS[tipo].includes('valor'))n.valor=['repeticao','delay','incrementar'].includes(tipo)?1:tipo==='definir'?0:tipo==='multiplicar'?2:10;
         if(tipo==='se'){n.esquerda=this.doc.variaveis.length?{variavel:this.doc.variaveis[0].chave}:0;n.direita=0;}
         if(tipo==='se_tocar')n.alvo={tipo:'qualquer'};
+        if(tipo==='mostrar_texto')n.texto='';
         if(BLOCOS.includes(tipo))n.blocos=[];
         if(['definir','incrementar','multiplicar'].includes(tipo))n.destino=this.doc.variaveis[0]?.chave||
             {sistema:Object.keys(VARIAVEIS_SISTEMA).find(codigo=>VARIAVEIS_SISTEMA[codigo].definivel)};
@@ -200,6 +201,13 @@ export class EditorPrograma {
                 if(n.destino)line.append(this.dropdownVariavel(n.destino,'Variável de destino',value=>{n.destino=value;this.mudou();},n.tipo));
                 if(n.tipo==='multiplicar')line.append(elemento('span','por'));
                 if(n.tipo==='se_tocar')line.append(this.dropdownContato(n),elemento('span','então'));
+                if(n.tipo==='mostrar_texto'){
+                    const input=elemento('input',undefined,{type:'text',class:'texto_comando',id:'texto_'+n.id,
+                        maxlength:'120',size:'20','aria-label':'Texto acima do carrinho',placeholder:'Digite a mensagem',
+                        title:'Até 120 caracteres. Deixe vazio para apagar a mensagem.'});
+                    input.value=n.texto;
+                    input.oninput=()=>{n.texto=input.value;this.mudou();};line.append(input);
+                }
                 for(const parametro of PARAMETROS[n.tipo]){
                     if(parametro==='direita')line.append(this.dropdownComparacao(n));
                     const label=n.tipo==='se'?(parametro==='esquerda'?'Lado esquerdo da condição':'Lado direito da condição'):n.tipo==='multiplicar'?'Multiplicador':`Valor de ${window.BaboPrograma.TIPOS[n.tipo]}`;
@@ -248,7 +256,7 @@ export class EditorPrograma {
             if(key==='arrowright'){
                 const n=list[this.cursor.indice];
                 if(n?.blocos)this.cursor={pai:n.id,indice:0};
-                else if(n){$('valor_'+n.id)?.focus();return;}
+                else if(n){($('valor_'+n.id)||$('texto_'+n.id))?.focus();return;}
             }
             if(key==='delete'&&list[this.cursor.indice]){this.apagar(list[this.cursor.indice].id);return;}
             this.selecionar(this.cursor.pai,this.cursor.indice,true);

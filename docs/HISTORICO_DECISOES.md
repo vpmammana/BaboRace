@@ -113,12 +113,18 @@ anteriores. A especificação vigente está em [ESPECIFICACAO.md](ESPECIFICACAO.
 | 105 | Permitir definir batidas na parede por Defina, marcando quais variáveis especiais aceitam atribuição; X/Y conservam Vá para | Marca definivel no catálogo, contador como destino explícito e inteiros não negativos; zerar por comando, sem reset automático; §4 |
 | 106 | No Se, dropdown com =, > ou < | Comparador entre os operandos, preservando igualdade em programas anteriores; execução no servidor/treino e biblioteca normalizada; §3 |
 | 107 | Casas decimais fixas no debug para o chip não tremer conforme seu conteúdo muda de largura | Duas casas em posições/variáveis locais, batidas inteiro, área numérica fixa e precisão completa preservada; §4 |
+| 108 | Comando para mostrar texto destacado acima do carrinho; campo confirmado no bloco da Programação | Mostre texto, literal persistido na biblioteca e balão compartilhado; §4 |
+| 109 | Cronômetro em segundos de simulação com ritmo igual para todos; reset confirmado apenas no próprio carrinho | Variável cronometro definível, base individual sobre ticks comuns, Defina com 0; §4 |
 
 ## Escolhas de implementação desta entrega
 
 Os detalhes abaixo concretizam pontos que estavam em aberto; não são atribuídos
 retroativamente como instruções textuais do usuário:
 
+- Mostre texto usa até 120 caracteres, vazio apaga, e preserva a fala entre
+  execuções. Cronômetro inicia na ocupação e continua mesmo sem programa ativo;
+  Defina também permite outro valor não negativo. Tempo de chegada pode ser
+  guardado numa variável local, sem criar ranking/placar nesta entrega.
 - Leitura de variável declarada e ainda não atribuída retorna zero. Exclusão de
   variável usada é bloqueada, inclusive por integridade relacional.
 - Escape abre confirmação de saída. Inatividade padrão de 15 minutos, ajustável

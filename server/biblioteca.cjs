@@ -3,13 +3,17 @@ const {createHash}=require('node:crypto');
 const {existsSync}=require('node:fs');
 const {join}=require('node:path');
 const shared=existsSync(join(__dirname,'programa-core.js'))?'./programa-core.js':'../html/programa-core.js';
-const {validaPrograma,validaAlvosContato,BLOCOS,PARAMETROS}=require(shared);
+const {validaPrograma,validaAlvosContato,BLOCOS,PARAMETROS,VERSAO_LINGUAGEM}=require(shared);
 const fail=(message,code='invalido')=>{const e=new Error(message);e.code=code;throw e;};
 function positive(value) {const n=Number(value);if(!Number.isSafeInteger(n)||n<1)fail('Identificador inválido.');return n;}
 function operation(value) {if(typeof value!=='string'||!/^[a-f0-9-]{36}$/.test(value))fail('Identificador de operação inválido.');return value;}
 class Biblioteca {
   constructor(pool){this.pool=pool;this.maps=new Map();}
   cliente(request,doc){
+    const recente=nodes=>nodes.some(n=>n.tipo==='mostrar_texto'||n.destino?.sistema==='cronometro'||
+      (PARAMETROS[n.tipo]||[]).some(p=>n[p]?.sistema==='cronometro')||(n.blocos&&recente(n.blocos)));
+    if(!(request.programa_versao>=3)&&recente(doc?.blocos||[]))
+      fail('Use Atualizar aplicativo para abrir este programa com Mostre texto ou cronômetro.','atualizar_aplicativo');
     const novo=nodes=>nodes.some(n=>n.destino?.sistema||(n.tipo==='se'&&n.operador&&n.operador!=='=')||(n.blocos&&novo(n.blocos)));
     if(!(request.programa_versao>=2)&&novo(doc?.blocos||[]))
       fail('Use Atualizar aplicativo para abrir este programa com novas comparações ou Defina nas variáveis do carrinho.','atualizar_aplicativo');
@@ -79,6 +83,7 @@ class Biblioteca {
     const [args]=await db.execute('SELECT comando_chave,parametro,literal,variavel_chave,sistema_codigo FROM argumentos_comando WHERE versao_id=?',[v.id]);
     const [targets]=await db.execute('SELECT comando_chave,filtro,objeto_colocacao_id,carrinho_id FROM alvos_contato_comando WHERE versao_id=?',[v.id]);
     const [comparisons]=await db.execute('SELECT comando_chave,operador FROM comparacoes_comando WHERE versao_id=?',[v.id]);
+    const [texts]=await db.execute('SELECT comando_chave,texto FROM textos_comando WHERE versao_id=?',[v.id]);
     const byId=new Map(commands.map(c=>[Number(c.chave),{id:Number(c.chave),tipo:c.tipo_codigo,...(BLOCOS.includes(c.tipo_codigo)?{blocos:[]}:{} )}]));
     for(const a of args) {
       const n=byId.get(Number(a.comando_chave));
@@ -87,6 +92,7 @@ class Biblioteca {
     }
     for(const t of targets)byId.get(Number(t.comando_chave)).alvo={tipo:t.filtro,...(t.objeto_colocacao_id!==null?{id:Number(t.objeto_colocacao_id)}:t.carrinho_id!==null?{id:Number(t.carrinho_id)}:{})};
     for(const c of comparisons)if(c.operador!=='=')byId.get(Number(c.comando_chave)).operador=c.operador;
+    for(const t of texts)byId.get(Number(t.comando_chave)).texto=t.texto;
     const blocks=[];
     for(const c of commands) (Number(c.pai_chave)===0?blocks:byId.get(Number(c.pai_chave)).blocos).push(byId.get(Number(c.chave)));
     return {id:Number(v.id),programa_id:Number(v.programa_id),labirinto_id:Number(v.labirinto_id),titulo:v.titulo,estado:v.estado,
@@ -113,6 +119,7 @@ class Biblioteca {
         if(n.tipo==='se_tocar')await db.execute('INSERT INTO alvos_contato_comando (versao_id,comando_chave,filtro,objeto_colocacao_id,carrinho_id) VALUES (?,?,?,?,?)',
           [id,n.id,n.alvo.tipo,n.alvo.tipo==='objeto'?n.alvo.id??null:null,n.alvo.tipo==='carrinho'?n.alvo.id??null:null]);
         if(n.tipo==='se')await db.execute('INSERT INTO comparacoes_comando (versao_id,comando_chave,operador) VALUES (?,?,?)',[id,n.id,n.operador||'=']);
+        if(n.tipo==='mostrar_texto')await db.execute('INSERT INTO textos_comando (versao_id,comando_chave,texto) VALUES (?,?,?)',[id,n.id,n.texto]);
         for(const parametro of PARAMETROS[n.tipo]){
           const valor=n[parametro];
           await db.execute('INSERT INTO argumentos_comando (versao_id,comando_chave,tipo_codigo,parametro,literal,variavel_chave,sistema_codigo) VALUES (?,?,?,?,?,?,?)',
@@ -151,7 +158,7 @@ class Biblioteca {
       const [rows]=await db.execute('SELECT * FROM versoes_programa WHERE id=? FOR UPDATE',[id]);const v=rows[0];
       if(!v||Number(v.autor_visitante_id)!==visitor||v.estado!=='rascunho')fail('Esta versão não pode ser editada.');
       // A stale cached editor must not silently erase an operator it cannot display.
-      if(!(r.programa_versao>=2))this.cliente(r,await this.read(db,id,visitor));
+      if(!(r.programa_versao>=VERSAO_LINGUAGEM))this.cliente(r,await this.read(db,id,visitor));
       if(v.ultima_operacao===key)return this.read(db,id,visitor);
       if(Number(v.revisao)!==r.revisao)fail('Outra aba alterou este rascunho. Sua edição continua guardada neste navegador.','conflito');
       await this.writeTree(db,id,ast);

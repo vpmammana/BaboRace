@@ -62,12 +62,27 @@ ao motor comum e ao catálogo SQL, mantendo o mesmo endereço e checkout de exec
    Aceita inteiros de 0 a 10⁹, literais ou lidos de outra variável; próximas batidas
    somam a esse valor. Executar novamente não zera automaticamente. X/Y continuam
    usando Vá para X/Y, e Incremente/Multiplique têm somente destinos locais.
-   No debug, posições e variáveis locais têm duas casas fixas; batidas é inteiro.
+   **cronômetro (s)** conta segundos de simulação desde a entrada no carrinho.
+   Todos usam os mesmos passos de 1/60 s; a velocidade do carro/navegador não
+   altera o ritmo no grupo. **Defina cronômetro como 0** reinicia só o seu relógio.
+   Também aceita outro número não negativo até 10⁹. Continua entre execuções e
+   depois de Pare; para guardar um tempo, use Defina em uma variável local com
+   o cronômetro como valor. Não é um placar oficial nem uma largada sincronizada.
+   Reconexão na reserva conserva a medição; treino novo/nova ocupação inicia zero.
+   Ao perder a conexão, a exibição congela. Continuar sozinho usa o último valor
+   visível; outros carrinhos ficam congelados, inclusive seus textos e relógios.
+   No debug, posições, cronômetro e variáveis locais têm duas casas fixas; batidas é inteiro.
    A área numérica reserva largura constante, com dígitos tabulares e sem separador
    de milhar. O valor completo fica no tooltip; a precisão da execução não muda.
 4. Enter inicia/interrompe. Cada início zera as variáveis criadas pelo jogador e captura o programa:
    edição durante execução só vale na próxima execução. Ler antes de atribuir dá
    zero. `repete` avalia o contador na entrada; `loop` repete até interrupção.
+   **Mostre texto** tem um campo de texto no próprio bloco. Exibe até 120 caracteres
+   acima do carrinho quando executado, inclusive nos navegadores dos outros
+   jogadores. Texto vazio apaga; a mensagem permanece entre execuções e é limpa
+   numa nova ocupação. Balão destacado, texto simples (sem HTML), legível sem
+   acompanhar a rotação/deformação do carro ou o zoom do labirinto. Campos numéricos
+   continuam exclusivamente numéricos; este comando não aceita variável como texto.
    **Se** tem um dropdown **=**, **>** ou **<** entre os campos e executa seu bloco
    uma vez quando a comparação é verdadeira. Os valores são lidos ao entrar; dentro de
    laços a condição é avaliada em cada passagem. Use o **+** interno para inserir
@@ -133,7 +148,7 @@ nova, sem retroceder revisões do servidor nem alterar publicações consolidada
 ## Banco relacional e estado em memória
 
 O banco continua sendo `baboracex`, no volume experimental
-`baborace-fisica_database`. O seed e as migrações 001–014 instalam do zero. A 004
+`baborace-fisica_database`. O seed e as migrações 001–015 instalam do zero. A 004
 cria a biblioteca; a 005 acrescenta o comando de multiplicação e seus parâmetros;
 a 006 acrescenta a configuração visual e a 007 registra Se, Saia do laço e Pare
 o programa. A 007 permite operandos literais ou referências em `esquerda` e
@@ -144,7 +159,7 @@ uma variável do programa ou uma variável do sistema; posições não são dest
 Não grava coordenadas atuais, não acrescenta declarações aos programas
 nem modifica publicações anteriores. Referências de sistema usam namespace
 próprio, preservando nomes/chaves de variáveis antigas. A biblioteca conta as
-duas variáveis automáticas além das declarações do jogador e identifica essa parcela.
+variáveis automáticas além das declarações do jogador e identifica essa parcela.
 A 009 acrescenta a chegada quadriculada e dimensões por colocação. A 010 registra
 Bloco e Se tocar e cria `alvos_contato_comando`: uma categoria por comando,
 com FK composta para o comando correspondente e exclusão em cascata. As três
@@ -153,7 +168,7 @@ numéricos ou variáveis. Filhos continuam em `comandos_programa`, sem transform
 Bloco em repetição com um argumento oculto. Contatos atuais/históricos são memória
 da simulação e não fazem parte do programa salvo.
 A 011 registra batidas na parede e a 012 acrescenta alvos individuais a Se tocar.
-A 013 acrescenta `variaveis_sistema.definivel`: somente batidas na parede aceita
+A 013 acrescentou `variaveis_sistema.definivel` para permitir batidas na parede em
 Defina. A referência de destino usa `sistema_codigo`, sem declaração local;
 CHECK exige Defina e uma FK composta com discriminador gerado exige a permissão
 do catálogo. O valor corrente continua pertencendo à física, não ao banco.
@@ -164,6 +179,18 @@ sua chave string. Comparações diferentes usam `operador:'>'` ou `operador:'<'`
 ausência de operador significa igualdade. PWA 21 anuncia `programa_versao:2`;
 clientes antigos continuam lendo programas antigos, mas recebem pedido de
 atualização ao tentar ler/clonar/alterar/publicar programas com estes recursos.
+A 015 registra `mostrar_texto` e o cronômetro definível. `textos_comando` guarda
+um literal VARCHAR(120) por comando, com FK composta, tipo restrito e cascata;
+não mistura strings com os argumentos numéricos. AST `{tipo:'mostrar_texto',
+texto:'Cheguei!',id:1}` e referências `{sistema:'cronometro'}`. Estado corrente
+de fala/cronômetro continua na física e não altera a publicação. PWA 23 anuncia
+linguagem 3; clientes com linguagem 1/2 precisam atualizar para estes recursos,
+inclusive antes de sobrescrever um rascunho que já os contenha.
+O cronômetro deriva de ticks inteiros e uma base por carrinho, sem somar erros
+de arredondamento. Snapshots incluem o tempo e a revisão de reset. A interpolação
+fica entre tempos já confirmados e não atravessa resets. Partidas paradas enviam
+estado a cada 100 ms para esse debug; movimentos mantêm a cadência de 50 ms,
+com eventos antecipados. Não há uma mensagem separada por relógio ou por texto.
 Migrações anteriores não foram alteradas. `schema_migrations` registra checksums.
 
 | Entidade | Tabelas e responsabilidade |

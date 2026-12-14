@@ -54,8 +54,8 @@ const ready=page=>page.waitForFunction(()=>window.baborace?.modo==='treino'&&!!w
     assert.equal(await page.locator('#volume_som').isVisible(),true);assert.equal(await page.locator('#volume_som').inputValue(),'42');
     assert.deepEqual(await page.evaluate(()=>window.baborace.repo.doc.blocos),saved.blocos);
     await page.screenshot({path:'runtime/pwa-atualizada-mobile.png'});
-    const cachesNow=await page.evaluate(()=>caches.keys());assert.ok(cachesNow.includes('baborace-lab-22-publico'));assert.ok(!cachesNow.includes('baborace-lab-2-publico'));
-    const cached=await page.evaluate(async()=>(await (await caches.open('baborace-lab-22-publico')).keys()).map(r=>new URL(r.url).pathname));
+    const cachesNow=await page.evaluate(()=>caches.keys());assert.ok(cachesNow.includes('baborace-lab-23-publico'));assert.ok(!cachesNow.includes('baborace-lab-2-publico'));
+    const cached=await page.evaluate(async()=>(await (await caches.open('baborace-lab-23-publico')).keys()).map(r=>new URL(r.url).pathname));
     assert.ok(cached.every(p=>!/(?:atualizar\.html|atualizar\.js|versao\.js)$/.test(p)));
     console.log('PASS: explicit update activates the latest PWA, reveals volume and preserves identity, preferences, IndexedDB/programs and another running tab.');
 

@@ -31,7 +31,7 @@ async function layout(p){
   await page.locator('#executar').click();await mode(page,'ambos');await animado(page);await estavel(page);
   await page.waitForFunction(()=>window.baborace.editor.valores.n>=4);await layout(page);
   assert.equal(await page.locator('#chips_execucao input,#chips_execucao button').count(),0);
-  assert.equal(await page.locator('#chips_execucao output[data-sistema]').count(),3);
+  assert.equal(await page.locator('#chips_execucao output[data-sistema]').count(),4);
   assert.ok(await page.evaluate(()=>['comandos','chips_execucao'].every(id=>{const e=document.getElementById(id);return e.scrollWidth<=e.clientWidth+1;})));
   assert.ok(await page.evaluate(()=>[...document.querySelectorAll('#chips_execucao output')].every(out=>{
    const name=out.dataset.sistema?'sistema':'chave';return out.textContent===document.querySelector(`#chips output[data-${name}="${out.dataset[name]}"]`).textContent;
@@ -96,7 +96,7 @@ async function layout(p){
   const vars=Array.from({length:32},(_,i)=>({chave:i?'v'+i:'n',nome:i?'variavel_com_nome_longo_'+i:'contador'}));await program(pm,loop,vars);
   await pm.locator('#executar').tap();await mode(pm,'variaveis');
   assert.equal(await pm.evaluate(()=>document.getElementById('conteudo_barra').getAnimations({subtree:true}).length),0);
-  assert.equal(await pm.locator('#chips_execucao output').count(),35);assert.ok(await pm.locator('#chips_execucao').evaluate(e=>e.scrollWidth>e.clientWidth));
+  assert.equal(await pm.locator('#chips_execucao output').count(),36);assert.ok(await pm.locator('#chips_execucao').evaluate(e=>e.scrollWidth>e.clientWidth));
   await pm.locator('#chips_execucao output').last().scrollIntoViewIfNeeded();assert.ok(await pm.locator('#chips_execucao').evaluate(e=>e.scrollLeft>0));await layout(pm);
   for(const viewport of [{width:390,height:844},{width:844,height:390}]){await pm.setViewportSize(viewport);await layout(pm);}
   await pm.locator('#mostrar_variaveis').tap();assert.equal(await pm.locator('#variaveis').isVisible(),true);
@@ -105,7 +105,7 @@ async function layout(p){
   await pm.waitForFunction(()=>document.getElementById('status_offline').textContent.includes('pronto para treino offline'));
   await pm.waitForFunction(()=>!!navigator.serviceWorker.controller);await mobile.setOffline(true);await pm.reload();await ready(pm);
   assert.equal(await $modo(pm),'comandos');await pm.locator('#executar').tap();await mode(pm,'variaveis');await pm.waitForFunction(()=>window.baborace.editor.valores.n>=4);
-  assert.ok((await pm.evaluate(()=>caches.keys())).includes('baborace-lab-22-publico'));
+  assert.ok((await pm.evaluate(()=>caches.keys())).includes('baborace-lab-23-publico'));
   await pm.locator('#executar').tap();await mode(pm,'comandos');assert.equal(await pm.locator('#comandos').isVisible(),true);assert.deepEqual(errors,[]);
   console.log('PASS: 32 variables plus system values remain scrollable on mobile/landscape; controls stay visible; reduced motion, variable modal and offline PWA execution work.');
  }catch(e){if(page&&!page.isClosed())await page.screenshot({path:'runtime/debug-cabecalho-falha.png'});throw e;}

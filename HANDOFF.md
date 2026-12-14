@@ -1,5 +1,57 @@
 # Handoff — biblioteca, labirintos e objetos do BaboRace, 13/12/2026
 
+## Atualização: Mostre texto e cronômetro individual
+
+Dev `/srv/baborace-miniaturas`, branch `codex/texto-cronometro`, base `ecaaa53`.
+Retorno `rollback/antes-texto-cronometro-20261213`. PWA **23**, linguagem **3**.
+Usuário confirmou campo de texto no bloco da Programação e reset somente no
+próprio carrinho, mantendo o mesmo ritmo de simulação para todos.
+
+**Mostre texto** (`mostrar_texto`, literal `texto`) aceita uma linha de até
+120 caracteres; vazio apaga. Executa na sequência normal, persiste até outro
+comando ou nova ocupação, aparece nos outros clientes. Biblioteca usa a mesma
+apresentação e salva texto literal, sem interpretar HTML. Balão destacado em
+camada de tela, acima do corpo rotacionado, limitado à área visível. Não encolhe
+com zoom nem gira/deforma com a imagem; carrinhos fora da viewport não deixam
+balões soltos. Templates continuam sem campos; entrada apenas na Programação.
+
+**cronômetro (s)** (`cronometro`) é permanente/definível, aceita Defina com zero
+ou outro número finito não negativo até 10⁹. X/Y continuam de leitura; Incrementar
+e Multiplicar continuam locais. Relógio começa ao ocupar um carro/novo treino,
+continua entre execuções e após Pare. Guardar tempo de chegada: Defina uma variável
+local com o cronômetro como origem. Não há ranking/largada sincronizada.
+Cada carro tem base e tick de início; leitura = base + diferença de ticks × 1/60,
+sem somar deltas de relógio civil nem acumular arredondamento. Atribuição afeta
+só o carro dono do programa. Parada da física local pausa a medição local.
+
+Reserva de reconexão conserva texto/base; nova ocupação limpa texto e zera tempo.
+Perda de conexão congela o último estado visível. A opção solo parte desse tempo
+e conserva outros carros/textos/tempos congelados. Reconexão usa o estado do
+servidor, sem enviar de volta o relógio do treino. Snapshots trazem `texto`,
+`cronometro` e `cronometro_revisao`; interpolação usa só tempos confirmados,
+não extrapola a falta de rede nem atravessa reset. Cenas sem movimento enviam
+snapshots a cada 100 ms para atualizar o relógio; movimento continua com 50 ms,
+eventos podem antecipar. Sem mensagem específica por carro/variável.
+Chips usam duas casas fixas, 13ch para o tempo, tooltip com precisão completa.
+
+DDL **015_texto_cronometro.sql** registra comando/variável e `textos_comando`:
+literal VARCHAR(120), PK por versão/comando, FK composta para comando do tipo
+mostrar_texto e cascata. Não altera argumentos numéricos nem persiste valores
+em execução. Migrações 001–014 intactas. Linguagem 3 bloqueia cache 1/2 ao ler,
+clonar, gravar ou publicar recursos novos, inclusive sobrescrever rascunho
+existente com AST que já perdeu os campos. Programas antigos seguem acessíveis.
+
+68 testes unitários passaram (`runtime/texto-cronometro-unit.log`). Instalação,
+upgrades e administração em DB/SMTP descartáveis passaram
+(`runtime/texto-cronometro-ddl.log`). Integrações `texto_cronometro debug_cabecalho
+pwa` passaram (`runtime/texto-cronometro-integracao.log`): upgrade 014→015,
+checksums/publicação antiga intactos, FK/tipo/cascata, Unicode e texto sem HTML,
+cache antigo, programas publicados/cópias, dois clientes reais, resets individuais,
+congelamento/reconexão/solo, mobile 320/390 px, rotação/zoom, PWA offline, chips
+fixos, animações e update preservando outras abas. Publicação ainda pendente.
+Não fazer downgrade do motor após salvar programas com recursos novos; retorno
+precisa preservar suporte à linguagem 3 e DDL 015 ou uma correção compatível.
+
 ## Atualização: casas decimais e largura estável dos chips
 
 Dev `/srv/baborace-miniaturas`, branch `codex/chips-decimais-fixos`, base `bf19c93`.

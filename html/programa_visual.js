@@ -1,4 +1,4 @@
-export const cores={Fx:'#f99a9a',Fy:'#f99a9a',va_para_x:'#9addb0',va_para_y:'#9addb0',freio:'#8ccce4',delay:'#e8edf5',repeticao:'#f0d572',loop:'#f0d572',definir:'#d3b4ee',incrementar:'#d3b4ee',multiplicar:'#d3b4ee',se:'#ffbd82',sair_laco:'#f0d572',parar:'#f99a9a',bloco:'#f0d572',se_tocar:'#ffbd82'};
+export const cores={Fx:'#f99a9a',Fy:'#f99a9a',va_para_x:'#9addb0',va_para_y:'#9addb0',freio:'#8ccce4',delay:'#e8edf5',repeticao:'#f0d572',loop:'#f0d572',definir:'#d3b4ee',incrementar:'#d3b4ee',multiplicar:'#d3b4ee',se:'#ffbd82',sair_laco:'#f0d572',parar:'#f99a9a',bloco:'#f0d572',se_tocar:'#ffbd82',mostrar_texto:'#9ce2dd'};
 export function elemento(tag,text,attrs={}){
     const e=document.createElement(tag);if(text!==undefined)e.textContent=text;
     for(const [key,value] of Object.entries(attrs))e.setAttribute(key,value);return e;
@@ -36,6 +36,7 @@ export function mostrarPrograma(doc,container,catalogoAlvos=[]){
             }
             if(n.tipo==='multiplicar')linha.append(elemento('span','por'));
             if(n.tipo==='se_tocar')linha.append(argumento(window.BaboPrograma.nomeAlvoContato(n.alvo,catalogoAlvos)),elemento('span','então'));
+            if(n.tipo==='mostrar_texto')linha.append(argumento(n.texto||'Apagar mensagem'));
             for(const parametro of window.BaboPrograma.PARAMETROS[n.tipo]){
                 if(parametro==='direita')linha.append(elemento('span',n.operador||'='));
                 const valor=n[parametro];

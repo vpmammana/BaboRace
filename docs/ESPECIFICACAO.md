@@ -222,9 +222,23 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
   de sistema no destino de Defina, com FK que exige a permissão. A 014 normaliza
   operadores e comparação por comando Se, com exclusão em cascata; programas
   antigos recebem igualdade sem alterar seu conteúdo/versão.
+- **cronômetro (s)** é uma variável do sistema definível, individual, com base
+  no mesmo tick de simulação de 1/60 s para todos os carrinhos. Começa na ocupação
+  e continua entre execuções; Defina com 0 zera apenas o próprio relógio. Também
+  aceita número não negativo até 10⁹. Para registrar uma chegada, copiar o valor
+  para variável local. Não implementa largada coletiva nem ranking oficial.
+  Reconexão reservada mantém a base; modo solo parte do último tempo mostrado
+  e congela os demais. Nenhuma contagem pelo relógio civil do cliente.
+- **Mostre texto** recebe literal em campo de edição no bloco da Programação
+  (local confirmado pelo usuário), até 120 caracteres. Ao executar, mostra balão
+  destacado acima do carrinho para todos; vazio apaga. Mantém orientação e tamanho
+  legíveis com rotação/zoom, contém apenas texto e permanece até outra mensagem
+  ou nova ocupação. DDL 015 normaliza `textos_comando` com tipo/FK/cascata e
+  registra cronômetro definível. Biblioteca salva instruções, não estado atual.
+  Linguagem 3/PWA 23 protege programas novos contra edição por cache antigo.
 - Mostrar o valor atual no chip para debug, **somente leitura**. Não editar valor
   clicando no chip nem criar um campo de valor inicial fora do programa.
-- Posições e variáveis locais usam sempre duas casas decimais; batidas permanece
+- Posições, cronômetro e variáveis locais usam sempre duas casas decimais; batidas permanece
   inteiro. Dígitos tabulares e largura numérica fixa evitam oscilação dos chips,
   inclusive na troca de sinal ou quantidade de dígitos inteiros. Exibição sem
   separador de milhar, com vírgula decimal; tooltip guarda o valor completo.

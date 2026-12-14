@@ -4,21 +4,28 @@
     else root.BaboPrograma = factory();
 })(typeof globalThis === 'object' ? globalThis : this, function () {
     'use strict';
-    const VERSAO_LINGUAGEM=2;
+    const VERSAO_LINGUAGEM=3;
     const TIPOS = Object.freeze({Fx:'Força X', Fy:'Força Y', va_para_x:'Vá para X', va_para_y:'Vá para Y',
         freio:'Freio', delay:'Espera', repeticao:'Repete', loop:'Loop', definir:'Defina', incrementar:'Incremente', multiplicar:'Multiplique',
-        se:'Se', sair_laco:'Saia do laço', parar:'Pare o programa', bloco:'Bloco', se_tocar:'Se tocar'});
+        se:'Se', sair_laco:'Saia do laço', parar:'Pare o programa', bloco:'Bloco', se_tocar:'Se tocar', mostrar_texto:'Mostre texto'});
     const LACOS=Object.freeze(['repeticao','loop']), BLOCOS=Object.freeze([...LACOS,'se','bloco','se_tocar']);
     const PARAMETROS=Object.freeze(Object.fromEntries(Object.keys(TIPOS).map(tipo=>[tipo,Object.freeze(
-        tipo==='se'?['esquerda','direita']:['loop','sair_laco','parar','bloco','se_tocar'].includes(tipo)?[]:['valor'])])));
+        tipo==='se'?['esquerda','direita']:['loop','sair_laco','parar','bloco','se_tocar','mostrar_texto'].includes(tipo)?[]:['valor'])])));
     const VARIAVEIS_SISTEMA=Object.freeze({
         posicao_x:Object.freeze({nome:'posição X',eixo:'x',campo:'x',definivel:false,descricao:'Coordenada do centro do seu carrinho · altere com Vá para X'}),
         posicao_y:Object.freeze({nome:'posição Y',eixo:'y',campo:'y',definivel:false,descricao:'Coordenada do centro do seu carrinho · altere com Vá para Y'}),
         batidas_parede:Object.freeze({nome:'batidas na parede',campo:'batidas_parede',definivel:true,inteira:true,minimo:0,
-            descricao:'Contador de batidas do seu carrinho · use Defina para zerar ou escolher outro inteiro não negativo; executar novamente não zera'})
+            descricao:'Contador de batidas do seu carrinho · use Defina para zerar ou escolher outro inteiro não negativo; executar novamente não zera'}),
+        cronometro:Object.freeze({nome:'cronômetro (s)',campo:'cronometro',definivel:true,minimo:0,
+            descricao:'Segundos de simulação do seu carrinho · começa ao entrar e continua entre execuções; use Defina com 0 para zerar só o seu cronômetro'})
     });
     const ALVOS_CONTATO=Object.freeze({objeto:'Qualquer objeto',carrinho:'Qualquer carrinho',qualquer:'Qualquer um'});
     const COMPARACOES=Object.freeze({'=':'igual a','>':'maior que','<':'menor que'});
+    function validaTexto(texto){
+        if(typeof texto!=='string'||[...texto].length>120||/[\u0000-\u001f\u007f-\u009f]/u.test(texto))
+            throw new Error('Mostre texto: use uma linha de até 120 caracteres. Deixe vazia para apagar.');
+        return texto;
+    }
     function validaAlvoContato(alvo) {
         if(!alvo||typeof alvo!=='object'||Array.isArray(alvo)||!Object.hasOwn(ALVOS_CONTATO,alvo.tipo))throw new Error('Escolha o alvo de Se tocar.');
         if(Object.hasOwn(alvo,'id')){
@@ -66,6 +73,7 @@
                 if (!n || !Number.isSafeInteger(n.id) || n.id < 1 || n.id > 2147483647 || ids.has(n.id) || ids.size >= 256 || !Object.hasOwn(TIPOS,n.tipo)) throw new Error('Comando inválido ou duplicado.');
                 ids.add(n.id);
                 const out = {id:n.id,tipo:n.tipo};
+                if(n.tipo==='mostrar_texto')out.texto=validaTexto(n.texto);
                 if(n.tipo==='se'){
                     const operador=Object.hasOwn(n,'operador')?n.operador:'=';
                     if(typeof operador!=='string'||!Object.hasOwn(COMPARACOES,operador))throw new Error('Escolha a comparação: =, > ou <.');
@@ -112,7 +120,7 @@
         if(!sistema?.definivel)throw new Error('Esta variável do carrinho não aceita Defina.');
         limite('definir',value);
         if((sistema.inteira&&!Number.isSafeInteger(value))||(sistema.minimo!==undefined&&value<sistema.minimo))
-            throw new Error(`Defina ${sistema.nome} com um inteiro de ${sistema.minimo} a 1000000000.`);
+            throw new Error(`Defina ${sistema.nome} com um ${sistema.inteira?'inteiro':'número'} de ${sistema.minimo} a 1000000000.`);
         return value;
     }
     class ProgramaVM {
@@ -139,6 +147,7 @@
                 const n=f.nodes[f.index++];
                 const avaliar=valor=>limite(n.tipo,typeof valor==='number'?valor:valor.sistema?this.lerSistema(valor.sistema):this.valores[valor.variavel]);
                 if(n.tipo==='parar') {this.stack=[];this.espera=0;this.passos++;return {tipo:n.tipo,id:n.id};}
+                if(n.tipo==='mostrar_texto'){this.passos++;return {...n};}
                 if(n.tipo==='sair_laco') {
                     // Discard the nearest loop and any conditional frames inside it.
                     const index=this.stack.findLastIndex(frame=>LACOS.includes(frame.tipo));
@@ -178,5 +187,5 @@
             return {tipo:'delay',valor:1,id:this.stack.at(-1)?.id??null};
         }
     }
-    return {VERSAO_LINGUAGEM,TIPOS,LACOS,BLOCOS,PARAMETROS,VARIAVEIS_SISTEMA,ALVOS_CONTATO,COMPARACOES,validaAlvoContato,catalogoAlvosContato,nomeAlvoContato,validaAlvosContato,validaPrograma,validaEscritaSistema,ProgramaVM};
+    return {VERSAO_LINGUAGEM,TIPOS,LACOS,BLOCOS,PARAMETROS,VARIAVEIS_SISTEMA,ALVOS_CONTATO,COMPARACOES,validaTexto,validaAlvoContato,catalogoAlvosContato,nomeAlvoContato,validaAlvosContato,validaPrograma,validaEscritaSistema,ProgramaVM};
 });

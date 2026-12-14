@@ -20,21 +20,21 @@ async function main(){
  let page;const errors=[];
  try{
   const a=await browser.newContext({viewport:{width:1440,height:1000}});page=await open(a);page.on('pageerror',e=>errors.push(e.message));
-  const before=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');assert.equal(before.length,14);
+  const before=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');assert.equal(before.length,15);
   let legacy=await rpc(page,'biblioteca','criar',{labirinto_id:2,operacao:randomUUID()});
   legacy=await rpc(page,'biblioteca','salvar',{...legacy,variaveis:[{chave:'n',nome:'anterior'}],blocos:[{id:1,tipo:'definir',destino:'n',valor:7}],operacao:randomUUID()});
   legacy=await rpc(page,'biblioteca','publicar',{id:legacy.id,revisao:legacy.revisao,operacao:randomUUID()});
   // Recreate 007 before any system references exist in this isolated suite.
   const down=sql("ALTER TABLE argumentos_comando DROP FOREIGN KEY fk_destino_sistema_definivel, DROP COLUMN exige_definivel, DROP FOREIGN KEY fk_argumento_sistema, DROP CONSTRAINT ck_argumento_valor, DROP COLUMN sistema_codigo, ADD CONSTRAINT ck_argumento_valor CHECK ((literal IS NOT NULL AND variavel_chave IS NULL AND parametro IN ('valor','esquerda','direita')) OR (literal IS NULL AND variavel_chave IS NOT NULL))");assert.equal(down.erro,undefined);
-  sql('DROP TABLE variaveis_sistema');sql("DELETE FROM schema_migrations WHERE versao IN ('008_variaveis_posicao.sql','011_batidas_parede.sql','013_variaveis_sistema_definiveis.sql')");
+  sql('DROP TABLE variaveis_sistema');sql("DELETE FROM schema_migrations WHERE versao IN ('008_variaveis_posicao.sql','011_batidas_parede.sql','013_variaveis_sistema_definiveis.sql','015_texto_cronometro.sql')");
   for(let i=0;i<2;i++)execFileSync('docker',[...compose,'exec','-T','web','php','/var/www/baborace/php/migrar.php']);
   assert.deepEqual(sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao'),before);assert.deepEqual(await rpc(page,'biblioteca','ler',{id:legacy.id}),legacy);
-  assert.deepEqual(sql('SELECT codigo FROM variaveis_sistema ORDER BY codigo'),[{codigo:'batidas_parede'},{codigo:'posicao_x'},{codigo:'posicao_y'}]);
+  assert.deepEqual(sql('SELECT codigo FROM variaveis_sistema ORDER BY codigo'),[{codigo:'batidas_parede'},{codigo:'cronometro'},{codigo:'posicao_x'},{codigo:'posicao_y'}]);
   console.log('PASS: fresh DDL 008 and 007→008 upgrade preserve existing publications and prior migration checksums; catalog has the position variables and wall counter.');
 
   await page.locator('[data-labirinto="3"]').click();await page.locator('#treinar').click();await page.locator('#dialogo_acoes button').first().click();await ready(page);await settled(page);
-  assert.equal(await page.locator('#chips .chip_sistema').count(),3);assert.equal(await page.locator('#chips .chip_sistema button,#chips .chip_sistema input').count(),0);
-  assert.deepEqual(await page.locator('#chips .chip_sistema output').evaluateAll(xs=>xs.map(e=>e.getAttribute('aria-live'))),['off','off','off']);
+  assert.equal(await page.locator('#chips .chip_sistema').count(),4);assert.equal(await page.locator('#chips .chip_sistema button,#chips .chip_sistema input').count(),0);
+  assert.deepEqual(await page.locator('#chips .chip_sistema output').evaluateAll(xs=>xs.map(e=>e.getAttribute('aria-live'))),['off','off','off','off']);
   assert.deepEqual(await page.evaluate(()=>window.baborace.repo.doc.variaveis),[]);
   const initial=await pos(page);assert.ok(initial.x>0&&initial.y>0);await page.locator('#zoom_mais').click();assert.deepEqual(await pos(page),initial);
   await page.locator('#comandos [data-tipo=se]').click();await choose(page,'#esquerda_1','posição X');await choose(page,'#direita_1','posição X');
@@ -81,10 +81,10 @@ async function main(){
   await pm.locator('#comandos [data-tipo=Fx]').tap();await choose(pm,'#valor_1','posição Y');await settled(pm);
   await pm.locator('#mostrar_variaveis').click();await pm.locator('#criar_variavel').click();await pm.getByLabel('Nome da variável',{exact:true}).fill('minha variável');await pm.locator('#dialogo_acoes').getByRole('button',{name:'Criar',exact:true}).click();await pm.locator('#fechar_variaveis').click();
   await pm.locator('#comandos [data-tipo=definir]').tap();
-  assert.deepEqual(await pm.locator('#comando_2 select option').allTextContents(),['minha variável']);await settled(pm);
+  assert.deepEqual(await pm.locator('#comando_2 select option').allTextContents(),['minha variável','batidas na parede (carrinho)','cronômetro (s) (carrinho)']);await settled(pm);
   await pm.evaluate(()=>navigator.serviceWorker.ready);await pm.waitForFunction(()=>!!navigator.serviceWorker.controller);
   await mobile.setOffline(true);await pm.reload();await ready(pm);
-  assert.equal(await pm.locator('#chips .chip_sistema').count(),3);assert.equal(await pm.locator('#valor_1').inputValue(),'posição Y');
+  assert.equal(await pm.locator('#chips .chip_sistema').count(),4);assert.equal(await pm.locator('#valor_1').inputValue(),'posição Y');
   const offline=await pos(pm);await pm.locator('#executar').tap();await pm.waitForFunction(p=>window.baborace.editor.posicao.x!==p.x,offline);
   await pm.locator('#mostrar_variaveis').tap();await pm.getByRole('button',{name:'Excluir variável minha variável',exact:true}).tap();assert.match(await pm.locator('#aviso').innerText(),/variável está em uso/);
   await pm.setViewportSize({width:320,height:700});assert.equal(await pm.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);

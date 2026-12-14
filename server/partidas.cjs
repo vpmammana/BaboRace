@@ -70,7 +70,7 @@ class Partidas {
     if(old?.ws && old.ws!==ws){old.ws.room=null;this.send(old.ws,{tipo:'sala_encerrada',motivo:'Este carrinho foi retomado em outra conexão.'});}
     room.world.stop(id,true);
     // A reserved seat resumes its counter; a newly occupied car starts at zero.
-    if(!old)room.world.actors.get(id).batidas_parede=0;
+    if(!old){const actor=room.world.actors.get(id);actor.batidas_parede=0;actor.texto='';room.world.definirSistema(actor,'cronometro',0);}
     room.seats.set(id,{visitor,session,ws,until:0});room.activity=Date.now();room.hadPlayer=true;
     ws.room=room;ws.car=id;
     return {instancia:room.id,carrinho_id:id,objetos:room.world.descriptors(),estado:this.packet(room,false)};
@@ -112,8 +112,10 @@ class Partidas {
     for(const room of this.rooms.values()) {
       if([...room.world.actors.values()].some(a=>a.program))room.activity=Date.now();
       if(now-room.lastSend<50&&!room.world.contactChanged)continue;
-      const state=JSON.stringify(room.world.states());
-      if(state!==room.lastState||room.impacts.length||room.events.length||now-room.lastSend>=1000) {
+      // The timer must not turn a stationary room into a 20 Hz motion stream.
+      // Publish idle simulation time at 10 Hz; moving bodies keep their cadence.
+      const state=JSON.stringify(room.world.states().map(({cronometro,...s})=>s));
+      if(state!==room.lastState||room.impacts.length||room.events.length||now-room.lastSend>=100) {
         this.broadcast(room,this.packet(room));room.lastSend=now;room.lastState=state;room.world.contactChanged=false;
       }
     }

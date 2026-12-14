@@ -162,6 +162,7 @@ class PhysicsWorld {
     }
     const entry = { id: Number(actor.id), profile, body, jump: 0, run: 0, program: null, brakeTicks: 0,
       kind:actor.kind||'carrinho',behavior:actor.comportamento||'solido',corpo:fixed?'estatico':'dinamico',batidas_parede:0,wallHitTick:-1,contactsById:new Map(),touchesById:new Map(),
+      texto:'',cronometroBase:0,cronometroTick:this.tick,cronometroRevisao:0,
       imagem:actor.imagem||null,aparencia:actor.aparencia||'padrao',nome:actor.nome||'',deformacao:actor.deformacao??.12,ativo:true,acionado:false,valores:{},contacts:{objeto:0,carrinho:0},touches:{objeto:0,carrinho:0} };
     body.setUserData(entry.id); this.actors.set(entry.id, entry);
     if (!(sensor || fixed || this.place(entry, Number(actor.x), Number(actor.y)))) {
@@ -212,19 +213,31 @@ class PhysicsWorld {
     return target.tipo==='qualquer'?matches('objeto')||matches('carrinho'):matches(target.tipo);
   }
 
+  lerSistema(a,codigo){
+    if(codigo==='cronometro')return a.cronometroBase+(this.tick-a.cronometroTick)*STEP;
+    const meta=VARIAVEIS_SISTEMA[codigo];
+    return meta.eixo?a.body.getPosition()[meta.eixo]:a[meta.campo];
+  }
+  definirSistema(a,codigo,value){
+    value=validaEscritaSistema(codigo,value);
+    if(codigo==='cronometro'){
+      // Derive from integer world ticks: no accumulated rounding or browser clock.
+      a.cronometroBase=value;a.cronometroTick=this.tick;a.cronometroRevisao++;
+    }else a[VARIAVEIS_SISTEMA[codigo].campo]=value;
+    this.contactChanged=true;
+  }
   start(id, nodes, variables) {
     const a = this.actors.get(id); if (!a) throw new Error('Objeto não encontrado.');
     if(a.kind!=='carrinho')throw new Error('Somente carrinhos executam programas.');
     if(variables!==undefined) {
       const since=this.contactSequence,checked=new Map();
-      const vm=new ProgramaVM(nodes,variables,codigo=>codigo==='batidas_parede'?a.batidas_parede:a.body.getPosition()[VARIAVEIS_SISTEMA[codigo].eixo],(target,command)=>{
+      const vm=new ProgramaVM(nodes,variables,codigo=>this.lerSistema(a,codigo),(target,command)=>{
         const previous=checked.get(command)??since;checked.set(command,this.contactSequence);
         return this.touched(a,target,previous);
       },this.options.labirinto,(codigo,value)=>{
         // A program can only write the explicitly permitted state of its own car.
         // Keep contact bookkeeping intact: resetting a resting contact is not a new hit.
-        a[VARIAVEIS_SISTEMA[codigo].campo]=validaEscritaSistema(codigo,value);
-        this.contactChanged=true;
+        this.definirSistema(a,codigo,value);
       });
       a.valores=vm.valores; a.run++;a.program={vm,steps:[],pc:0,continuous:vm.continuo,next:this.tick+COMMAND_TICKS};
       this.report(a,'iniciado'); return;
@@ -266,7 +279,8 @@ class PhysicsWorld {
         if (cmd.tipo === 'Fx' || cmd.tipo === 'Fy') {
           // Preserve approximately the existing impulse at 60 display FPS.
           a.body.applyLinearImpulse(pl.Vec2(cmd.tipo === 'Fx' ? cmd.valor*.006 : 0,cmd.tipo === 'Fy' ? cmd.valor*.006 : 0),a.body.getWorldCenter(),true);
-        } else if (cmd.tipo === 'freio') { a.brakeTicks = COMMAND_TICKS; a.brake = cmd.valor; }
+        } else if(cmd.tipo==='mostrar_texto'){a.texto=cmd.texto;this.contactChanged=true;}
+        else if (cmd.tipo === 'freio') { a.brakeTicks = COMMAND_TICKS; a.brake = cmd.valor; }
         else if (cmd.tipo === 'va_para_x' || cmd.tipo === 'va_para_y') {
           if (!this.place(a,cmd.tipo === 'va_para_x' ? cmd.valor : p.x,cmd.tipo === 'va_para_y' ? cmd.valor : p.y)) {
             a.program = null; this.report(a,'destino_ocupado',cmd.id); continue;
@@ -310,7 +324,8 @@ class PhysicsWorld {
       const p = a.body.getPosition(), v = a.body.getLinearVelocity();
       return { id: a.id, x: round(p.x), y: round(p.y), vx: round(v.x), vy: round(v.y),
         angulo: round(a.body.getAngle()), salto: a.jump,ativo:a.ativo,acionado:a.acionado,
-        ...(a.kind==='carrinho'?{batidas_parede:a.batidas_parede}:{}) };
+        ...(a.kind==='carrinho'?{batidas_parede:a.batidas_parede,texto:a.texto,
+          cronometro:this.lerSistema(a,'cronometro'),cronometro_revisao:a.cronometroRevisao}:{}) };
     });
   }
   descriptors() { return [...this.actors.values()].map(a => ({id:a.id,perfil:a.profile,kind:a.kind,corpo:a.corpo,

@@ -28,6 +28,7 @@ export class MundoVisual {
         this.posicao?.(null);
         this.pkg=pkg;this.carId=carId;this.world=null;this.frozen=[];this.frames=[];this.offsets=[];this.sequence=0;this.room=null;
         this.lastStates.clear();this.effects.clear();this.events=[];this.impactSeen.clear();this.eventSeen.clear();this.views.clear();$('cena').replaceChildren();
+        $('falas_carrinhos')?.remove();this.falas=elemento('div',undefined,{id:'falas_carrinhos'});$('area_jogo').append(this.falas);
         for(const wall of pkg.mapa.pontos){const e=elemento('div',undefined,{class:'parede'});
             Object.assign(e.style,{left:wall.left_percentual*10+'px',top:(100-wall.bottom_percentual)*10+'px',
                 width:(wall.right_percentual-wall.left_percentual)*10+'px',height:(wall.bottom_percentual-wall.top_percentual)*10+'px'});$('cena').append(e);}
@@ -41,7 +42,12 @@ export class MundoVisual {
             if(d.aparencia==='chegada')v.append(desenhoChegada(p.largura,p.altura));
             else if(d.imagem){const img=elemento('img',undefined,{src:d.imagem,alt:d.nome||'Carrinho',draggable:'false'});img.onerror=()=>{img.remove();v.classList.add('sem-imagem');v.textContent='●';};v.append(img);}
             else if(d.comportamento==='coleta')v.textContent='◆';else if(d.comportamento==='objetivo')v.textContent='✓';
-            body.append(v);$('cena').append(body);this.views.set(d.id,{body,visual:v,descriptor:d});
+            let fala;
+            if(d.kind==='carrinho'){
+                fala=elemento('div',undefined,{class:'fala_carrinho','data-fala':d.id,'aria-label':'Mensagem de '+(d.nome||'carrinho')});
+                fala.hidden=true;this.falas.append(fala);
+            }
+            body.append(v);$('cena').append(body);this.views.set(d.id,{body,visual:v,descriptor:d,fala});
         }
         this.manual=0;
     }
@@ -56,10 +62,14 @@ export class MundoVisual {
         if(solo)for(const a of this.world.actors.values()){
             const s=previous.get(a.id);if(!s)continue;
             a.body.setTransform(window.planck.Vec2(s.x,s.y),s.angulo);a.ativo=s.ativo!==false;a.acionado=!!s.acionado;a.body.setActive(a.ativo);
-            if(a.kind==='carrinho')a.batidas_parede=Number.isSafeInteger(s.batidas_parede)&&s.batidas_parede>=0?s.batidas_parede:0;
+            if(a.kind==='carrinho'){
+                a.batidas_parede=Number.isSafeInteger(s.batidas_parede)&&s.batidas_parede>=0?s.batidas_parede:0;
+                a.texto=typeof s.texto==='string'?s.texto:'';
+                this.world.definirSistema(a,'cronometro',Number.isFinite(s.cronometro)&&s.cronometro>=0?s.cronometro:0);
+            }
         }
         this.frozen=solo?[...previous.values()].filter(s=>s.id>0&&s.id!==this.carId):[];
-        for(const [id,v] of this.views)if(id>0&&id!==this.carId){v.body.hidden=!solo;v.body.style.opacity=solo?'.6':'';}
+        for(const [id,v] of this.views)if(id>0&&id!==this.carId){v.body.hidden=!solo;v.body.style.opacity=solo?'.6':'';if(v.fala)v.fala.hidden=true;}
         this.frames=[];this.offsets=[];this.room=null;this.acc=0;this.last=performance.now();
         this.pintar([...this.world.states(),...this.frozen],performance.now());this.camera(true);
     }
@@ -86,7 +96,11 @@ export class MundoVisual {
             const old=new Map(a.objetos.map(s=>[s.id,s]));
             const states=b.objetos.map(n=>{const s=old.get(n.id)||n,f=n.salto===s.salto?t:t>=1?1:0;
                 const angle=Math.atan2(Math.sin(n.angulo-s.angulo),Math.cos(n.angulo-s.angulo));
-                return {...(f<1?s:n),x:s.x+(n.x-s.x)*f,y:s.y+(n.y-s.y)*f,angulo:s.angulo+angle*f};});
+                // Interpolate only confirmed simulation time, never across a reset
+                // or past the latest snapshot (network loss must freeze the clock).
+                const cronometro=n.cronometro_revisao===s.cronometro_revisao&&Number.isFinite(s.cronometro)&&Number.isFinite(n.cronometro)?
+                    s.cronometro+(n.cronometro-s.cronometro)*t:(t<1?s:n).cronometro;
+                return {...(f<1?s:n),cronometro,x:s.x+(n.x-s.x)*f,y:s.y+(n.y-s.y)*f,angulo:s.angulo+angle*f};});
             for(const e of this.events.filter(e=>e.tempo<=target)){if(e.tipo==='impacto')this.impacto(e,now);else this.evento(e);}
             this.events=this.events.filter(e=>e.tempo>target);this.pintar(states,now);
         }else this.pintar([...this.lastStates.values()],now);
@@ -96,6 +110,7 @@ export class MundoVisual {
         for(const s of states){
             if(s.id===this.carId)this.posicao?.(s);
             this.lastStates.set(s.id,s);const v=this.views.get(s.id);if(!v)continue;
+            if(v.fala&&v.fala.textContent!==(s.texto||''))v.fala.textContent=s.texto||'';
             v.body.hidden=s.ativo===false;v.body.style.left=s.x*10+'px';v.body.style.top=(100-s.y)*10+'px';
             v.body.style.transform=`translate(-50%,-50%) rotate(${-s.angulo}rad)`;
             const effect=this.effects.get(s.id),t=effect?(now-effect.time)/300:2;
@@ -145,6 +160,18 @@ export class MundoVisual {
                 if(py+this.y<my)this.y=my-py;else if(py+this.y>h-my)this.y=h-my-py;}
         }
         this.x=limit(this.x,w);this.y=limit(this.y,h);$('cena').style.transform=`translate(${this.x}px,${this.y}px) scale(${size/1000})`;
+        for(const [id,v] of this.views){
+            if(!v.fala)continue;
+            const state=this.lastStates.get(id),cx=state?this.x+state.x*size/100:0,cy=state?this.y+(100-state.y)*size/100:0;
+            v.fala.hidden=!state||v.body.hidden||!state.texto||cx<0||cx>w||cy<0||cy>h;
+            if(v.fala.hidden)continue;
+            // Screen-space labels stay upright and legible at every maze zoom.
+            v.fala.style.maxWidth=Math.max(1,Math.min(240,w-16))+'px';
+            const fw=v.fala.offsetWidth,fh=v.fala.offsetHeight,p=v.descriptor.perfil;
+            const halfHeight=(Math.abs(Math.cos(state.angulo))*p.altura+Math.abs(Math.sin(state.angulo))*p.largura)*size/200;
+            v.fala.style.left=Math.max(8,Math.min(w-fw-8,cx-fw/2))+'px';
+            v.fala.style.top=Math.max(8,Math.min(h-fh-8,cy-halfHeight-fh-8))+'px';
+        }
         $('nivel_zoom').textContent=Math.round(this.zoom*100)+'%';
     }
 }

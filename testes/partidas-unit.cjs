@@ -13,7 +13,9 @@ test('concurrent creation cannot bypass free seats; a full room allows exactly o
     const first=await Promise.allSettled([rooms.handle(ws(),1,{acao:'criar',labirinto_id:1}),rooms.handle(ws(),2,{acao:'criar',labirinto_id:1})]);
     assert.equal(first.filter(r=>r.status==='fulfilled').length,1);assert.equal(rooms.rooms.size,1);
     const id=first.find(r=>r.status==='fulfilled').value.id,client=ws();
+    const world=rooms.rooms.get(id).world,actor=world.actors.get(1);actor.texto='Ocupação anterior';world.definirSistema(actor,'cronometro',42);
     await rooms.handle(client,1,{acao:'entrar',instancia:id,carrinho_id:1,sessao:randomUUID()});
+    assert.equal(actor.texto,'');assert.equal(world.lerSistema(actor,'cronometro'),0);
     const next=await Promise.allSettled([rooms.handle(ws(),2,{acao:'criar',labirinto_id:1}),rooms.handle(ws(),3,{acao:'criar',labirinto_id:1})]);
     assert.equal(next.filter(r=>r.status==='fulfilled').length,1);assert.equal(rooms.rooms.size,2);
   }finally{clearInterval(rooms.timer);}
@@ -28,8 +30,10 @@ test('reservation protects a disconnected car for ten seconds, then releases and
     await assert.rejects(()=>rooms.handle(ws(),2,{acao:'entrar',instancia:r.id,carrinho_id:1,sessao:randomUUID()}),/reservado/);
     // A reload has a new page session but the same anonymous visitor can reclaim its reservation.
     room.world.actors.get(1).batidas_parede=3;
+    const actor=room.world.actors.get(1);actor.texto='Continuo aqui';room.world.definirSistema(actor,'cronometro',42);const baseline=actor.cronometroTick;
     const resumed=ws();await rooms.handle(resumed,1,{acao:'entrar',instancia:r.id,carrinho_id:1,sessao:randomUUID()});
     assert.equal(room.world.actors.get(1).batidas_parede,3,'Reconnection must preserve the counter.');
+    assert.equal(actor.texto,'Continuo aqui');assert.equal(actor.cronometroBase,42);assert.equal(actor.cronometroTick,baseline);
     assert.equal(room.seats.get(1).ws,resumed);await rooms.leave(resumed,false);
     room.seats.get(1).until=Date.now()-1;await rooms.expire();assert.equal(rooms.rooms.size,0);
     assert.ok(queries.every(q=>!q.includes('versoes_programa')&&!q.includes('programas ')));

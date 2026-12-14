@@ -47,11 +47,35 @@ expôs a gravação local ainda pendente na recarga offline, corrigida com await
 Regressões de administração/instalação, biblioteca (incluindo concorrência e
 confirmação perdida), exclusão, criação de variáveis, Limpar eventos e atualização
 PWA passaram (`runtime/publicacao-programa-regressao.log`). Sintaxe dos módulos
-alterados e diff conferidos. Publicação será registrada após validar o endereço
-público.
+alterados e diff conferidos.
 
-Execução pública segue `/srv/baborace-biblioteca` na implementação `e5747ff`
-(HEAD de documentação `a96664f`), PWA 25/DDL 016 até a publicação desta entrega.
+Implementação **`05ac463`**, publicada em **14/12/2026 às 10h48 (America/Bahia)**
+em `/srv/baborace-biblioteca`, URL `https://host.simserv.com.br/baborace-fisica/`.
+Branch e tag enviados ao GitHub. Web/WS usam as imagens testadas
+`baborace-fisica-web:publicacao-programa` e
+`baborace-fisica-websocket:publicacao-programa`, também apontadas por `:latest`.
+DDL 017 aplicado antes do novo servidor; frontend atualizado depois de o servidor
+estar saudável. Nas duas conferências anteriores, os quatro labirintos tinham
+zero partidas, jogadores e reservas. Somente web/WS experimentais reiniciados;
+banco experimental e três containers do original conservaram IDs/início.
+
+Conferência pública passou: assets/API/motores correspondem ao commit, checksum
+017 exato, PWA 26, modal preenchido, título obrigatório, comentário multilinha,
+cancelamento e card em 320/390/1440 px. Fixture só em memória, RPC público restrito
+a leitura, sem gravar rascunhos/publicações/partidas. As seis publicações anteriores
+conservaram título, AST, revisão e número, com comentário inicialmente vazio;
+os quatro pacotes de labirinto permaneceram idênticos. Usar Atualizar aplicativo.
+
+Backup protegido:
+`/srv/backups/baborace-fisica/antes-publicacao-programa-20261214-104719.sql` (0600).
+Imagens anteriores em `:antes-publicacao-programa-20261214`. Na execução,
+`runtime/publicacao-programa-*` guarda manifesto, scripts, logs e screenshots,
+incluindo `publicacao.log`, `publico.log` e `publicacoes-conferidas.log` com esse
+prefixo. Retorno deve preservar a coluna e os comentários já gravados; não apagar
+metadados/publicações como parte de um downgrade.
+
+Execução pública em `/srv/baborace-biblioteca`, implementação `05ac463`,
+PWA 26/DDL 017/linguagem 4.
 Preparar backup e conferir partidas ativas/reservas antes de reiniciar somente
 web/WS experimentais. Aplicar DDL e servidor novo **antes** de disponibilizar a
 interface nova, pois servidor antigo desconhece o comentário enviado pelo modal.

@@ -15,7 +15,7 @@ async function main(){
  let page;
  try{
   const context=await browser.newContext({viewport:{width:1440,height:1000}});page=await open(context);page.on('pageerror',e=>errors.push(e.message));
-  const before=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');assert.equal(before.length,18);
+  const before=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');assert.equal(before.length,19);
   let legacy=await rpc(page,'biblioteca','criar',{labirinto_id:1,operacao:randomUUID()});
   legacy=await rpc(page,'biblioteca','salvar',{...legacy,variaveis:[{chave:'a',nome:'antiga'}],blocos:[{id:1,tipo:'definir',destino:'a',valor:7}],operacao:randomUUID()});
   sql('DROP TABLE alvos_contato_comando');sql("DELETE FROM tipos_comando WHERE codigo IN ('bloco','se_tocar')");sql("DELETE FROM schema_migrations WHERE versao IN ('010_se_tocar_bloco.sql','012_alvos_contato_individuais.sql')");migrate();migrate();

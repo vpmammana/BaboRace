@@ -49,6 +49,18 @@ a corrida a atravessar os dois quadrantes inferiores. A importação guarda as
 posições por labirinto, sem mudar os carrinhos globais ou os mapas publicados.
 Veja a [prévia e as instruções do mapa bi-axial](docs/MAPA_BI_AXIAL.md).
 
+A instalação inicial já inclui cinco labirintos publicados:
+
+- Labirinto gigante (Em elaboração)
+- Labirinto Aristeu (Em elaboração)
+- Oficina: caixas, chave e porta (Em elaboração)
+- Labirinto simples (pronto para jogar)
+- Biaxial Isonômico (pronto para jogar)
+
+O Simples é a antiga cópia do Gigante com chegada. O Biaxial Isonômico inclui
+as largadas por labirinto e a chegada quadriculada. Em instalações existentes,
+a atualização conserva os IDs, os programas vinculados e os objetos publicados.
+
 Clique na miniatura, no título ou no botão para selecionar: a borda amarela muda
 imediatamente. No celular, a página rola até as opções de corrida e treino,
 respeitando a preferência de movimento reduzido. Trocas rápidas preservam os dados
@@ -413,7 +425,9 @@ Requisitos: Docker com Compose, Python 3 e um servidor SMTP. Os testes usam
 `!override` no Compose, validado aqui na versão 2.29.7. O jogo usa o caminho
 `/baborace/`.
 
-1. Clone o repositório e entre no diretório. Execute `bash deploy/prepare.sh` uma
+1. Clone o repositório e entre no diretório. Para reproduzir esta entrega, use
+   o branch `codex/catalogo-instalacao` ou um commit posterior que inclua a migração
+   019. Execute `bash deploy/prepare.sh` uma
    primeira vez para gerar senhas aleatórias em `.env`; o script para com uma
    orientação se o SMTP ainda não estiver configurado.
 2. Use [deploy/msmtprc.example](deploy/msmtprc.example) como modelo para
@@ -456,7 +470,13 @@ permanecem na simulação; programas/publicações anteriores não são reescrit
 A migração 018 cria `largadas_labirinto`, com posições opcionais por mapa e
 deleção em cascata. Prévia e publicação aplicam essas posições; mapas anteriores
 sem largadas próprias preservam seu comportamento. Instalações novas e upgrades
-executam a mesma sequência até 018.
+executam a mesma sequência até 019. A migração 019 atualiza os nomes do catálogo
+e cria Simples/Biaxial Isonômico caso ainda não existam, com geometria, carrinhos,
+perfis, chegadas e evento do Biaxial. Ambos já ficam publicados numa instalação
+vazia; não é necessário montá-los manualmente na administração. A migração
+adota as versões existentes pelos nomes/arquivos conhecidos e preserva seus IDs
+e dados; o rascunho separado chamado Biaxial continua rascunho. Reexecutar o
+migrador não duplica os mapas nem repõe nomes alterados posteriormente.
 `schema_migrations` registra a versão e o SHA-256 de cada arquivo aplicado. Não
 altere migrações já aplicadas: acrescente um novo arquivo numerado. O DDL é
 reexecutável e não apaga configurações nem dados dos jogadores.
@@ -529,6 +549,13 @@ Para verificar toda a entrega em um banco descartável, com SMTP de captura:
 ```bash
 NODE_PATH="$PWD/runtime/browser/node_modules" bash testes/administracao.sh
 ```
+
+Para conferir especificamente instalação do catálogo, upgrade e seleção dos
+labirintos: `bash testes/administracao.sh catalogo_inicial biblioteca selecao_labirinto`.
+O teste usa volume vazio, aplica a DDL até 019, verifica os dois mapas prontos no
+motor físico e abre treino/partida compartilhada. Também reconstrói os nomes
+anteriores, reaplica a migração e confere IDs, programas, snapshots e ausência de
+duplicatas. Nenhum teste exige dados ou envio de e-mails de produção.
 
 O script cria um projeto exclusivo `baborace-admin-test-*` nas portas locais
 18106/18107, executa os testes do motor, administração, câmera, editor, física

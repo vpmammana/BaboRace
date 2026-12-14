@@ -22,7 +22,7 @@ async function main(){
  const browser=await chromium.launch({executablePath:'/opt/google/chrome/chrome',headless:true,args:['--no-sandbox','--disable-dev-shm-usage']}),errors=[];let page;
  try{
   const context=await browser.newContext({viewport:{width:1440,height:1000}});page=await open(context);page.on('pageerror',e=>errors.push(e.message));
-  const before=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');assert.equal(before.length,18);
+  const before=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');assert.equal(before.length,19);
   sql("DELETE FROM variaveis_sistema WHERE codigo='batidas_parede'");sql("DELETE FROM schema_migrations WHERE versao IN ('011_batidas_parede.sql','013_variaveis_sistema_definiveis.sql')");
   for(let i=0;i<2;i++)execFileSync('docker',[...compose,'exec','-T','web','php','/var/www/baborace/php/migrar.php']);
   assert.deepEqual(sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao'),before);

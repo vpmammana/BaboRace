@@ -31,7 +31,7 @@ async function main(){
         const context=await browser.newContext({viewport:{width:1440,height:1000}}),page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
         const catalog=await context.newPage();catalog.on('pageerror',e=>errors.push(e.message));await catalog.goto(base+'/html/laboratorio.html');await catalog.waitForFunction(()=>window.baborace?.rpc.aberto);
         const pacote=id=>catalog.evaluate(id=>window.baborace.rpc.pedir('biblioteca','labirinto',{labirinto_id:id}),id);
-        const frozen=await pacote(3),before=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');assert.equal(before.length,18);
+        const frozen=await pacote(3),before=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');assert.equal(before.length,19);
         assert.equal(frozen.objetos.find(o=>o.nome==='Chegada').profile.forma,'circulo');
         const arrival=Number(sql("SELECT id FROM objetos WHERE aparencia='chegada'")[0].id);
         sql(`UPDATE objetos SET perfil_fisico_id=(SELECT id FROM perfis_fisicos WHERE nome='Oficina: objetivo'),aparencia='padrao' WHERE id=${arrival}`);

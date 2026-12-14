@@ -356,6 +356,15 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
 
 ## 6. Labirintos e instâncias
 
+- Catálogo inicial reproduzível pela DDL 019: Gigante, Aristeu e Oficina recebem
+  `(Em elaboração)`; a cópia do Gigante com chegada vira **Labirinto simples
+  (pronto para jogar)**; **Biaxial Isonômico (pronto para jogar)** é a versão
+  publicada com largadas equilibradas. Renomear os já existentes nesta entrega
+  altera somente o título: IDs, programas vinculados, geometrias e objetos são
+  preservados. Numa instalação vazia, criar/publicar também as duas versões
+  prontas com seus snapshots, sem depender de passos manuais no painel.
+  O rascunho Biaxial do administrador não é promovido nem confundido com a versão
+  Isonômico publicada. Nomes são apresentação; IDs continuam sendo as referências.
 - Mapa bi-axial disponível como `html/mapa_bi_axial.json`, no diretório dos demais
   mapas e na seleção administrativa. Ruas repetidas e espelhadas nos quatro
   quadrantes, com ultrapassagem para oito participantes. A passagem superior

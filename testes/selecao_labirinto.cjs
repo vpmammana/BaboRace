@@ -8,7 +8,7 @@ const card=(page,id)=>page.locator('#labirintos>.cartao').filter({has:button(pag
 async function open(context,errors){
     const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
     await page.goto(base+'/html/laboratorio.html');
-    await page.waitForFunction(()=>window.baborace?.rpc.aberto&&document.querySelectorAll('.miniatura_labirinto svg').length===3&&window.baborace.rpc.pendentes.size===0);
+    await page.waitForFunction(()=>window.baborace?.rpc.aberto&&document.querySelectorAll('.miniatura_labirinto > svg').length===5&&window.baborace.rpc.pendentes.size===0);
     return page;
 }
 async function selected(page,id){

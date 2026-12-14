@@ -8,7 +8,9 @@ function migrate(){execFileSync('docker',[...compose,'exec','-T','web','php','/v
 const oldState=()=>['labirintos','paredes_labirinto','perfis_labirinto','carrinhos_labirinto','modelos_objetos_labirinto','labirinto_objetos','eventos_labirinto'].map(t=>sql(`SELECT * FROM ${t} WHERE ${t==='labirintos'?'id':'labirinto_id'}<=3 ORDER BY 1,2`));
 async function main(){
     const before=oldState(),models=sql('SELECT * FROM moveis ORDER BY id_chave_movel'),versions=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');
-    assert.equal(versions.length,18);sql('DROP TABLE largadas_labirinto');sql("DELETE FROM schema_migrations WHERE versao='018_largadas_labirinto.sql'");migrate();
+    const savedStarts=sql('SELECT * FROM largadas_labirinto ORDER BY labirinto_id,ordem');
+    assert.equal(versions.length,19);sql('DROP TABLE largadas_labirinto');sql("DELETE FROM schema_migrations WHERE versao='018_largadas_labirinto.sql'");migrate();
+    for(const s of savedStarts)sql(`INSERT INTO largadas_labirinto (labirinto_id,ordem,x,y) VALUES (${s.labirinto_id},${s.ordem},${s.x},${s.y})`);
     assert.deepEqual(oldState(),before);assert.deepEqual(sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao'),versions);
     sql("DELETE FROM schema_migrations WHERE versao='018_largadas_labirinto.sql'");migrate();
     assert.deepEqual(sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao'),versions);

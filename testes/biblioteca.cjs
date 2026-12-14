@@ -12,8 +12,8 @@ const rpc=(page,area,acao,data={})=>page.evaluate(({area,acao,data})=>window.bab
 const settled=page=>page.waitForFunction(()=>window.baborace.repo.doc?.id&&!window.baborace.repo.doc.dirty&&!window.baborace.repo.doc.pending&&!window.baborace.repo.busy);
 async function open(context){const p=await context.newPage();await p.goto(base+'/html/laboratorio.html');await p.waitForFunction(()=>window.baborace?.rpc.aberto);await p.locator('[data-labirinto="3"]').waitFor();return p;}
 async function main(){
-  assert.equal(Number(sql('SELECT COUNT(*) n FROM schema_migrations')[0].n),18);
-  assert.equal(Number(sql('SELECT COUNT(*) n FROM labirintos WHERE publicado=1')[0].n),3);
+  assert.equal(Number(sql('SELECT COUNT(*) n FROM schema_migrations')[0].n),19);
+  assert.equal(Number(sql('SELECT COUNT(*) n FROM labirintos WHERE publicado=1')[0].n),5);
   const before=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');
   execFileSync('docker',[...compose,'exec','-T','web','php','/var/www/baborace/php/migrar.php']);
   assert.deepEqual(sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao'),before);
@@ -23,9 +23,9 @@ async function main(){
     const a=await browser.newContext({viewport:{width:1440,height:900}}),b=await browser.newContext({viewport:{width:1280,height:900}});
     const pa=await open(a),pb=await open(b),errors=[];
     for(const p of [pa,pb])p.on('pageerror',e=>errors.push(e.message));
-    await pa.waitForFunction(()=>document.querySelectorAll('.miniatura_labirinto svg').length===3);
-    const thumbnails=await pa.locator('.miniatura_labirinto svg').evaluateAll(xs=>xs.map(s=>({name:s.getAttribute('aria-label'),walls:s.querySelectorAll('.miniatura_parede').length,drawing:s.innerHTML})));
-    assert.ok(thumbnails.every(t=>t.name.startsWith('Miniatura de ')&&t.walls>0));assert.equal(new Set(thumbnails.map(t=>t.drawing)).size,3);
+    await pa.waitForFunction(()=>document.querySelectorAll('.miniatura_labirinto > svg').length===5);
+    const thumbnails=await pa.locator('.miniatura_labirinto > svg').evaluateAll(xs=>xs.map(s=>({name:s.getAttribute('aria-label'),walls:s.querySelectorAll('.miniatura_parede').length,drawing:s.innerHTML})));
+    assert.ok(thumbnails.every(t=>t.name.startsWith('Miniatura de ')&&t.walls>0));assert.equal(new Set(thumbnails.map(t=>t.drawing)).size,5);
     await pa.screenshot({path:'runtime/miniaturas-desktop.png',fullPage:true});
     console.log('PASS: each published maze has a distinct accessible thumbnail built from its walls and objects.');
     // Reconstruct catalog 004 in the disposable database, with a real saved program, then upgrade.
@@ -187,12 +187,12 @@ async function main(){
     assert.equal(await pa.evaluate(()=>window.baborace.repo.doc.labirinto_id),1);
     await pa.locator('#comandos [data-tipo="Fx"]').click();await pa.waitForTimeout(800);
     await pa.reload();await pa.waitForFunction(()=>window.baborace?.modo==='treino'&&window.baborace.repo.doc.blocos.length===1,{timeout:15000});
-    await pa.waitForFunction(()=>document.querySelectorAll('.miniatura_labirinto svg').length===3);
+    await pa.waitForFunction(()=>document.querySelectorAll('.miniatura_labirinto > svg').length===5);
     await a.setOffline(false);await settled(pa);
     await pa.screenshot({path:'runtime/biblioteca-offline-desktop.png'});
     console.log('PASS: voluntary exit releases immediately; different maze starts empty; PWA reloads offline and resumes local draft saving.');
     const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const pm=await open(mobile);
-    await pm.waitForFunction(()=>document.querySelectorAll('.miniatura_labirinto svg').length===3);await pm.screenshot({path:'runtime/miniaturas-mobile.png',fullPage:true});
+    await pm.waitForFunction(()=>document.querySelectorAll('.miniatura_labirinto > svg').length===5);await pm.screenshot({path:'runtime/miniaturas-mobile.png',fullPage:true});
     await pm.locator('[data-labirinto="3"]').click();await pm.locator('#treinar').click();await pm.locator('#dialogo_acoes').getByRole('button',{name:'carrinho_amarelo',exact:true}).click();
     await pm.waitForFunction(()=>window.baborace.modo==='treino'&&!!window.baborace.visual.world);
     await pm.locator('#comandos [data-tipo="multiplicar"]').click();

@@ -1,5 +1,64 @@
 # Handoff — biblioteca, labirintos e objetos do BaboRace, 14/12/2026
 
+## Nomes do catálogo e instalação do zero — 14/12/2026
+
+Dev `/srv/baborace-miniaturas`, branch `codex/catalogo-instalacao`, base `4d629ef`;
+retorno `rollback/antes-catalogo-instalacao-20261214`. DDL **019**, PWA **27**,
+linguagem **4**. Não alterar o original em `/srv/baborace`.
+
+Pedido: Gigante, Aristeu e Oficina recebem `(Em elaboração)`; Simples e Biaxial
+Isonômico recebem `(pronto para jogar)`; garantir instalação do zero. Usuário
+confirmou expressamente que **Simples é a cópia com chegada**, enquanto o Gigante
+original fica Em elaboração. Mapeamento de produção:
+
+| ID | Nome final |
+| --- | --- |
+| 1 | Labirinto gigante (Em elaboração) |
+| 2 | Labirinto Aristeu (Em elaboração) |
+| 3 | Oficina: caixas, chave e porta (Em elaboração) |
+| 4 | Labirinto simples (pronto para jogar) |
+| 6 | Biaxial Isonômico (pronto para jogar) |
+
+O usuário criou/publicou **ID 6, Biaxial isonômico**, após a entrega anterior.
+Ele tem os slots/chegada corrigidos e seus snapshots publicados. O **ID 5,
+Biaxial**, continua rascunho separado e não deve ser renomeado nem publicado.
+
+`019_catalogo_inicial.sql` é uma migração de dados transacional; preserva as
+migrações 001–018. Adota os publicados conhecidos por nome/arquivo e troca só
+os títulos, mantendo IDs, vínculos, mapas, carros, perfis, chegadas e programas.
+Se Simples/Isonômico estiverem ausentes, cria snapshots completos e os publica:
+Simples usa a geometria do Gigante com chegada X7.7/Y9.8, 3.75 × 7.5; Isonômico
+usa as 18 paredes do JSON, oito largadas, chegada X57/Y94, 12 × 2 e evento concluir.
+Ambos usam os seis carros existentes. Não cria usuários fictícios nem replica
+programas/identidades privadas como dados iniciais. Dados fixos do mapa estão
+versionados no SQL, sem depender de arquivos modificáveis no momento da migração.
+
+Instalação vazia passa a trazer cinco mapas públicos, inclusive os dois prontos;
+seus IDs novos podem diferir dos IDs de produção. Os testes de seleção/biblioteca
+acompanham cinco miniaturas. Contagem das migrações atualizada para 19; o teste
+de reconstrução da 018 preserva os slots de mapas instalados posteriormente.
+README documenta checkout da entrega, credenciais/SMTP, `deploy/prepare.sh`, DDL
+e testes. Renomeação não requer alteração de motor, frontend ou cache PWA.
+
+Validações em ambiente descartável: instalação limpa e upgrade anteriores,
+administração/login/CSRF/WebSocket passaram. O teste novo confere catálogo,
+snapshots, validação física real, nomes no lobby/cards e telas de 320/390 pixels,
+treinos e partidas compartilhadas; preserva programa publicado, rascunho separado
+e IDs na atualização, e reaplica 019 sem duplicatas. Falha inicial da asserção de
+geometria: o JSON antigo também tem coordenadas absolutas; corrigido o teste para
+comparar as quatro coordenadas percentuais usadas pelo motor. Logs em
+`runtime/catalogo-instalacao-testes.log` (admin passou) e
+`runtime/catalogo-integracao.log` (catálogo passou). A regressão antiga aguardava
+cinco SVGs mas contava também os dois SVGs internos das chegadas; o seletor de
+teste passou a contar somente `.miniatura_labirinto > svg`. Log da execução
+corrigida de biblioteca/seleção: `runtime/catalogo-regressao.log`.
+
+Imagem preparada `baborace-fisica-web:catalogo-inicial` (`b26502775858`). Backup
+protegido em `/srv/backups/baborace-fisica/antes-catalogo-inicial-20261214-142710.sql`.
+Manifesto inicial de produção em `runtime/catalogo-antes.json`, com seis containers
+e hashes de mapas/perfis/objetos/slots. Aplicar a migração por container temporário,
+sem reiniciar partidas; depois registrar abaixo os resultados efetivos.
+
 ## Largadas equilibradas e chegada no bi-axial — 14/12/2026
 
 Dev `/srv/baborace-miniaturas`, branch `codex/largadas-bi-axial`, base `74bd0a2`;

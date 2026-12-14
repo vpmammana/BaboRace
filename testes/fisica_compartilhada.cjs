@@ -12,7 +12,7 @@ function sql(statement) {
     `<?php require '/var/www/baborace/php/admin.php'; $db=baborace_db(); $r=$db->query(base64_decode('${encoded}')); echo json_encode($r instanceof mysqli_result ? $r->fetch_all(MYSQLI_ASSOC) : ['ok'=>true]);`}));
 }
 async function main() {
-  assert.equal(Number(sql('SELECT COUNT(*) n FROM schema_migrations')[0].n),18);
+  assert.equal(Number(sql('SELECT COUNT(*) n FROM schema_migrations')[0].n),19);
   assert.equal(sql('SELECT modo FROM configuracoes_fisica')[0].modo,'local');
   sql("DELETE FROM admin_limites");
   sql("UPDATE admin_usuarios SET ativo=1,papel='admin' WHERE email='admin@example.test'");

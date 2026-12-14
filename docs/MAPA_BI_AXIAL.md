@@ -49,6 +49,12 @@ probabilidade de vitória. Programa, velocidade e colisões continuam afetando a
 
 ## Importação e persistência
 
+A partir da DDL **019**, instalações novas já trazem **Biaxial Isonômico
+(pronto para jogar)** publicado, incluindo oito largadas, os seis carrinhos do
+catálogo e a chegada com seu evento. A importação abaixo serve para criar outra
+versão editável. Na instalação atual, o publicado tem ID 6; o rascunho Biaxial,
+ID 5, permanece separado. IDs podem ser diferentes em outras instalações.
+
 Em **Administração → Labirintos e objetos → Novo labirinto a partir de arquivo**,
 informe o nome, selecione **mapa_bi_axial.json** e crie o rascunho. A prévia já mostra
 os carrinhos nas novas posições e a chegada colocada. Confira e use **Publicar

@@ -52,10 +52,38 @@ A verificação pública usa só RPC de catálogo e documento em memória no nav
 sem gravar programas nem criar/ocupar corridas. Confirmar jogadores/reservas antes
 do reinício; autorização de uma publicação anterior não se aplica a uma corrida nova.
 
-**Estado da publicação:** todas as suítes selecionadas passaram: administracao,
-incremento_distancia, biblioteca, inteiro e repita_ate. Entrega pronta para
-commit/push e publicação após backup e verificação de jogadores.
-Produção ainda em `ffe25af`, DDL 021, PWA 29. Não aplicadas mudanças ao banco live.
+**Publicação concluída em 14/12/2026, 17:44 (Bahia).** Implementação `7370684`
+enviada ao GitHub no branch `codex/incremento-distancia`; tag de retorno também
+enviada. Todas as suítes selecionadas passaram: administracao, incremento_distancia,
+biblioteca, inteiro e repita_ate. DDL 022 aplicada antes de reiniciar. Zero jogadores
+e zero reservas confirmados imediatamente antes do deploy, sem corrida encerrada.
+Live `/srv/baborace-biblioteca` em checkout destacado com esta entrega;
+https://host.simserv.com.br/baborace-fisica/ serve linguagem 7/PWA 30.
+
+Imagens web `bdd129f8b7ad`, WebSocket `2cdde7252ffd` (tags `incremento-distancia`
+e `latest`). Os seis containers ficaram saudáveis; somente web/WS experimentais
+reiniciaram. Banco experimental, containers originais e arquivos sujos do original
+permanecem preservados. Backup imediatamente anterior ao reinício:
+`/srv/backups/baborace-fisica/publicacao-incremento-distancia-20261214-174313.sql`;
+backup anterior à migração:
+`/srv/backups/baborace-fisica/antes-incremento-distancia-20261214-174238.sql`.
+Ambos protegidos com permissão 600. Imagens anteriores retidas com tag
+`antes-incremento-distancia-20261214`.
+
+Auditoria confirmou 15 assets públicos idênticos ao commit, módulos do servidor
+com hashes corretos e checksum da migração 022. Teste pela URL pública confirmou
+os quatro sensores, subtração de variável negativa, PWA 30 e layout em
+1440/390/320 px sem erro JavaScript. Apenas documento em memória: nenhum programa
+salvo nem corrida real criada/ocupada. As 12 tabelas de programas, versões,
+variáveis, argumentos, sinais/direções e opiniões ficaram idênticas ao backup.
+Evidências no live: `runtime/incremento-distancia-{publicacao.log,publico.log,
+programas-preservados.json,publicacao-estado.json,partidas-reinicio.log,deploy.log,
+migracao.log}` e screenshots `incremento-distancia-publico-{1440,390,320}.png`.
+
+Retorno não envolve restaurar banco nem remover tabelas. Depois que programas
+com sensor/sinal explícito forem criados, motores anteriores não os interpretam
+corretamente (podem ignorar o sinal de subtração). Preferir manter linguagem 7
+com correção progressiva, sem expor esses programas ao motor anterior.
 
 ## Repita até — 14/12/2026
 

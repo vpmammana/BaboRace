@@ -41,8 +41,21 @@ A verificação encontrou uma prioridade CSS que ainda animava com movimento
 reduzido; foi corrigida e o cenário passou na suíte completa. As primeiras
 fixtures de espera foram corrigidas para usar ciclos inteiros aceitos pelo jogo.
 
-Entrega testada; publicação e conferência pública pendentes. Retorno do frontend:
-usar a tag acima e **Atualizar aplicativo**; não reverter banco ou imagens.
+Implementação `d4e297a`, publicada em **13/12/2026 às 21h33 (America/Bahia)**
+em `/srv/baborace-biblioteca`, URL `/baborace-fisica/`. Branch e tag enviados
+ao GitHub. Publicação apenas por troca do checkout, sem reiniciar serviços.
+Conferência dos assets públicos e dos seis containers confirmou os mesmos IDs,
+imagens e horários de início, todos saudáveis. `/baborace/` e main preservados.
+
+Fixture pública somente no navegador confirmou valores em execução, comandos
+ao lado em 1920 px, recolhimento animado em 320 px, retorno ao parar, modal e
+cache PWA 20 com o módulo novo. Não gravou programa, partida, mapa ou configuração
+pública. Scripts/manifesto e logs na execução: `runtime/debug-publico.cjs`,
+`debug-publicacao.py`, `debug-antes.json`, `debug-publico.log` e
+`debug-publicacao.log`. Usar **Atualizar aplicativo** para sair do cache anterior.
+
+Retorno do frontend: usar a tag acima e **Atualizar aplicativo**; não reverter
+banco ou imagens. Os programas e as partidas não dependem deste ajuste visual.
 
 ## Atualização: alvos individuais em Se tocar
 

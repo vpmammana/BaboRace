@@ -33,7 +33,21 @@ de `pwa` passou (`runtime/cadastro-variaveis-pwa.log`), incluindo atualização
 preservando identidade, programas, preferências e outra aba, retry e offline.
 O teste agora registra estado dos workers em falhas para diagnóstico. Nenhuma
 alteração no mecanismo de atualização, nos motores, DDL ou backend.
-Publicação pendente; somente assets da interface, sem reinício de partidas.
+Implementação **`e793b84`**, publicada em **13/12/2026 às 23h16 (America/Bahia)**
+em `/srv/baborace-biblioteca`, URL `/baborace-fisica/`. Commit/branch e tag enviados
+ao GitHub. Somente assets: os seis containers conservaram IDs, imagens e início,
+todos saudáveis, sem reiniciar partidas. Conferência pública PWA 24 em
+320/390/1440 px passou: criar com comando incompleto, escolher imediatamente a
+nova variável e executar Mostre texto vazio para apagar o balão. Fixture apenas
+no navegador, sem gravar programas, partidas, mapas ou configurações públicas.
+
+Scripts e evidências na execução: `runtime/cadastro-variaveis-publicacao.py`,
+`cadastro-variaveis-antes.json`, `cadastro-variaveis-publicacao.log`,
+`cadastro-variaveis-publico.cjs`, `cadastro-variaveis-publico-conferido.log` e PNGs.
+Na conferência automatizada, rolar o comando para a área visível e aguardar esse
+scroll antes de abrir o dropdown: o popup fecha intencionalmente ao rolar seu
+container. Usar **Atualizar aplicativo** para trocar o cache pelo PWA 24.
+Retorno: tag acima + atualização de cache; nenhum downgrade de banco ou imagens.
 
 ## Atualização: Mostre texto e cronômetro individual
 

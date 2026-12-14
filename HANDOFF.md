@@ -48,7 +48,32 @@ pwa` passaram (`runtime/texto-cronometro-integracao.log`): upgrade 014→015,
 checksums/publicação antiga intactos, FK/tipo/cascata, Unicode e texto sem HTML,
 cache antigo, programas publicados/cópias, dois clientes reais, resets individuais,
 congelamento/reconexão/solo, mobile 320/390 px, rotação/zoom, PWA offline, chips
-fixos, animações e update preservando outras abas. Publicação ainda pendente.
+fixos, animações e update preservando outras abas. A suíte `batidas_comparacoes`
+também passou; `biblioteca` passou em banco descartável separado
+(`runtime/texto-cronometro-biblioteca.log`), incluindo versões concorrentes,
+conflitos, reconexão de 10 s, consentimento para retornar ao grupo e mobile.
+Não executar a reconstrução do catálogo de multiplicação da suíte biblioteca
+depois de fixtures que já gravaram Multiplique: a FK impede apagar esse catálogo.
+Essa combinação interrompeu o log `texto-cronometro-regressao-final.log` depois
+de todos os PASS de batidas/comparações; a execução isolada da biblioteca passou.
+
+Implementação **`298e3bd`**, publicada em **13/12/2026 às 22h31 (America/Bahia)**
+em `/srv/baborace-biblioteca`, URL `/baborace-fisica/`. Branch e tag enviados ao
+GitHub. Antes de cada reinício, os quatro labirintos tinham zero partidas,
+jogadores e reservas. Web/WS experimentais usam as imagens testadas
+`baborace-fisica-web:texto-cronometro` e `baborace-fisica-websocket:texto-cronometro`;
+checksums dos arquivos embutidos conferidos com o commit. Demais containers
+mantiveram IDs/início, todos os seis saudáveis. Migração 015 registrada com o
+checksum exato, publicações (inclusive comparações) e mapas publicados intactos.
+Conferência pública PWA 23 executou texto, reset/leitura/condição com cronômetro,
+chips de duas casas e layout 320/390/1440 px, sem erros JS. Fixture só no navegador,
+sem gravar programas, partidas, mapas ou configurações públicas.
+
+Backup protegido: `/srv/backups/baborace-fisica/antes-texto-cronometro-20261213-222852.sql`.
+Imagens anteriores preservadas em `:antes-texto-cronometro-20261213`. Scripts,
+manifesto, fingerprints e logs de publicação em `runtime/texto-cronometro-*`
+na execução, incluindo `publicacao.log`, `publico.log` e screenshots. Usar
+**Atualizar aplicativo** para trocar o cache antigo pelo PWA 23.
 Não fazer downgrade do motor após salvar programas com recursos novos; retorno
 precisa preservar suporte à linguagem 3 e DDL 015 ou uma correção compatível.
 

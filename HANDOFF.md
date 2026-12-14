@@ -33,8 +33,17 @@ publicação e PWA passaram: `runtime/rolagem-execucao-integracao-conferida.log`
 Sintaxe dos módulos/teste/shell e diff conferidos; screenshots mobile/desktop
 inspecionados. Nenhuma alteração de física, interpretador, API ou banco.
 
-Pronto para publicação. É somente frontend: fixar
-`/srv/baborace-biblioteca` no commit testado, sem reiniciar containers ou partidas.
+Implementação **`3e67c24`**, publicada em **14/12/2026 às 11h00 (America/Bahia)**
+em `/srv/baborace-biblioteca`, URL `https://host.simserv.com.br/baborace-fisica/`.
+Branch e tag enviados ao GitHub. Só o frontend foi atualizado: os seis containers
+do original/experimental conservaram IDs, imagens e início, todos saudáveis.
+Nenhuma partida reiniciada. Usar **Atualizar aplicativo** para carregar PWA 27.
+
+Conferência pública passou: assets exatos do commit, PWA 27, execução real local
+com ida/retorno suave em 320/390/1440 px, foco/cursor/tabuleiro estáveis e modal de
+título/comentário da entrega anterior disponível. Não gravou programas, partidas,
+mapas ou configurações. Logs `runtime/rolagem-execucao-publicacao.log` e
+`runtime/rolagem-execucao-publico.log`, além de screenshots com o mesmo prefixo.
 Manifesto anterior em `runtime/rolagem-execucao-antes.json` no checkout público;
 scripts `rolagem-execucao-publicacao.py` e `rolagem-execucao-publico.cjs` conferem
 assets, estabilidade dos seis containers e interação usando fixture só na memória

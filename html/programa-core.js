@@ -4,9 +4,9 @@
     else root.BaboPrograma = factory();
 })(typeof globalThis === 'object' ? globalThis : this, function () {
     'use strict';
-    const VERSAO_LINGUAGEM=4;
+    const VERSAO_LINGUAGEM=5;
     const TIPOS = Object.freeze({Fx:'Força X', Fy:'Força Y', va_para_x:'Vá para X', va_para_y:'Vá para Y',
-        freio:'Freio', delay:'Espera', repeticao:'Repete', loop:'Loop', definir:'Defina', incrementar:'Incremente', multiplicar:'Multiplique',
+        freio:'Freio', delay:'Espera', repeticao:'Repete', loop:'Loop', definir:'Defina', incrementar:'Incremente', multiplicar:'Multiplique', inteiro:'Inteiro',
         se:'Se', sair_laco:'Saia do laço', parar:'Pare o programa', bloco:'Bloco', se_tocar:'Se tocar', mostrar_texto:'Mostre texto', limpar_eventos:'Limpar eventos'});
     const LACOS=Object.freeze(['repeticao','loop']), BLOCOS=Object.freeze([...LACOS,'se','bloco','se_tocar']);
     const PARAMETROS=Object.freeze(Object.fromEntries(Object.keys(TIPOS).map(tipo=>[tipo,Object.freeze(
@@ -91,7 +91,7 @@
                         out[parametro]={sistema:valor.sistema};
                     } else throw new Error('Escolha um número válido ou uma variável declarada.');
                 }
-                if (['definir','incrementar','multiplicar'].includes(n.tipo)) {
+                if (['definir','incrementar','multiplicar','inteiro'].includes(n.tipo)) {
                     if(typeof n.destino==='string'&&keys.has(n.destino))out.destino=n.destino;
                     else if(n.tipo==='definir'&&n.destino&&typeof n.destino==='object'&&!Array.isArray(n.destino)&&
                         Object.keys(n.destino).length===1&&Object.hasOwn(VARIAVEIS_SISTEMA,n.destino.sistema)&&VARIAVEIS_SISTEMA[n.destino.sistema].definivel){
@@ -111,7 +111,7 @@
         if (!Number.isFinite(value) || Math.abs(value)>1e9) throw new Error('Valor de variável fora do limite numérico.');
         if (['Fx','Fy'].includes(tipo) && Math.abs(value)>10000) throw new Error('Força: de -10000 a 10000.');
         if (['va_para_x','va_para_y','freio'].includes(tipo) && (value<0 || value>100)) throw new Error('Posição e freio: de 0 a 100.');
-        if (tipo==='repeticao' && (!Number.isInteger(value) || value<0 || value>100)) throw new Error('Repetições: de 0 a 100.');
+        if (tipo==='repeticao' && (!Number.isInteger(value) || value<0 || value>100)) throw new Error('Repetições: use um número inteiro de 0 a 100.');
         if (tipo==='delay' && (!Number.isInteger(value) || value<0 || value>1000)) throw new Error('Espera: de 0 a 1000 ciclos.');
         return value;
     }
@@ -180,6 +180,7 @@
                 }
                 if(n.tipo==='incrementar')this.valores[n.destino]=limite('incrementar',this.valores[n.destino]+value);
                 if(n.tipo==='multiplicar')this.valores[n.destino]=limite('multiplicar',this.valores[n.destino]*value);
+                if(n.tipo==='inteiro')this.valores[n.destino]=Math.trunc(value)||0;
                 if(n.tipo==='delay'){this.espera=value-1;this.esperaId=n.id;}
                 this.passos++;
                 return {...n,valor:value};

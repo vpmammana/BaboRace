@@ -7,7 +7,7 @@ export BABORACE_TEST_ENV_FILE="runtime/${BABORACE_TEST_PROJECT}.env"
 export NODE_PATH="${NODE_PATH:-$PWD/runtime/browser/node_modules}"
 node -e "require('playwright')"
 npm ci --prefix server --ignore-scripts --no-audit --no-fund
-if (( $# == 0 )); then node --test testes/physics-unit.cjs testes/biblioteca-unit.cjs testes/partidas-unit.cjs testes/controle-fluxo-unit.cjs testes/posicao-unit.cjs testes/chegada-unit.cjs testes/se-tocar-unit.cjs testes/batidas-unit.cjs testes/texto-cronometro-unit.cjs testes/limpar-eventos-unit.cjs testes/mapa-bi-axial-unit.cjs; fi
+if (( $# == 0 )); then node --test testes/physics-unit.cjs testes/biblioteca-unit.cjs testes/partidas-unit.cjs testes/controle-fluxo-unit.cjs testes/posicao-unit.cjs testes/chegada-unit.cjs testes/se-tocar-unit.cjs testes/batidas-unit.cjs testes/texto-cronometro-unit.cjs testes/limpar-eventos-unit.cjs testes/inteiro-unit.cjs testes/mapa-bi-axial-unit.cjs; fi
 umask 077
 mkdir -p runtime
 python3 - <<'PY'
@@ -49,7 +49,7 @@ export BABORACE_TEST_PLAYER=babolina4
 if (( $# )); then
     for suite in "$@"; do
         case "$suite" in
-            administracao|faixa_comandos|editor|camera|zoom|smoke|enquadramento|carregamento|fisica_compartilhada|conectividade|biblioteca|labirintos-admin|audio|pwa|cores_comandos|selecao_labirinto|blocos_biblioteca|confirmacao_exclusao|controle_fluxo|variaveis_posicao|chegada_admin|se_tocar|batidas_variaveis|alvos_contato|debug_cabecalho|batidas_comparacoes|texto_cronometro|cadastro_variaveis|limpar_eventos|publicacao_programa|rolagem_execucao|mapa_bi_axial|catalogo_inicial) ;;
+            administracao|faixa_comandos|editor|camera|zoom|smoke|enquadramento|carregamento|fisica_compartilhada|conectividade|biblioteca|labirintos-admin|audio|pwa|cores_comandos|selecao_labirinto|blocos_biblioteca|confirmacao_exclusao|controle_fluxo|variaveis_posicao|chegada_admin|se_tocar|batidas_variaveis|alvos_contato|debug_cabecalho|batidas_comparacoes|texto_cronometro|cadastro_variaveis|limpar_eventos|publicacao_programa|rolagem_execucao|mapa_bi_axial|catalogo_inicial|inteiro) ;;
             *) echo "Suíte desconhecida: $suite" >&2; exit 2 ;;
         esac
         node "testes/$suite.cjs"
@@ -76,6 +76,7 @@ node testes/batidas_comparacoes.cjs
 node testes/texto_cronometro.cjs
 node testes/cadastro_variaveis.cjs
 node testes/limpar_eventos.cjs
+node testes/inteiro.cjs
 node testes/publicacao_programa.cjs
 node testes/rolagem_execucao.cjs
 node testes/chegada_admin.cjs

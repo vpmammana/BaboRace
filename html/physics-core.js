@@ -55,7 +55,7 @@ function compileProgram(nodes) {
         if (!part.length) part.push({tipo:'delay',valor:1,id:node.id});
         part.push({tipo:'volta_loop',salto:part.length,id:node.id});
       } else if (node.tipo === 'repeticao') {
-        if (!Number.isInteger(n) || n < 0 || n > 100) throw new Error('Repetições: de 0 a 100.');
+        if (!Number.isInteger(n) || n < 0 || n > 100) throw new Error('Repetições: use um número inteiro de 0 a 100.');
         part = compile(node.blocos, depth + 1); repeat = n;
       } else {
         if (!['Fx','Fy','va_para_x','va_para_y','freio','delay'].includes(node.tipo)) throw new Error('Comando não suportado.');

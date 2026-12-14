@@ -68,7 +68,7 @@ export class EditorPrograma {
     inserir(tipo){
         if(!this.doc||$('painel_programa').inert)return;
         if(this.todos().length>=256){this.avisar('Use no máximo 256 comandos.');return;}
-        if(['definir','incrementar','multiplicar'].includes(tipo)&&!this.doc.variaveis.length&&
+        if(['definir','incrementar','multiplicar','inteiro'].includes(tipo)&&!this.doc.variaveis.length&&
             !(tipo==='definir'&&Object.values(VARIAVEIS_SISTEMA).some(v=>v.definivel))){this.avisar('Crie uma variável antes de inserir este comando.');return;}
         if(tipo==='sair_laco'){
             let pai=this.cursor.pai;
@@ -76,12 +76,12 @@ export class EditorPrograma {
             if(!pai){this.avisar('Insira Saia do laço dentro de Repete ou Loop (Sempre), inclusive dentro de outros blocos desse laço.');return;}
         }
         const n={id:Math.max(0,...this.todos().map(x=>x.id))+1,tipo};
-        if(PARAMETROS[tipo].includes('valor'))n.valor=['repeticao','delay','incrementar'].includes(tipo)?1:tipo==='definir'?0:tipo==='multiplicar'?2:10;
+        if(PARAMETROS[tipo].includes('valor'))n.valor=['repeticao','delay','incrementar'].includes(tipo)?1:['definir','inteiro'].includes(tipo)?0:tipo==='multiplicar'?2:10;
         if(tipo==='se'){n.esquerda=this.doc.variaveis.length?{variavel:this.doc.variaveis[0].chave}:0;n.direita=0;}
         if(tipo==='se_tocar')n.alvo={tipo:'qualquer'};
         if(tipo==='mostrar_texto')n.texto='';
         if(BLOCOS.includes(tipo))n.blocos=[];
-        if(['definir','incrementar','multiplicar'].includes(tipo))n.destino=this.doc.variaveis[0]?.chave||
+        if(['definir','incrementar','multiplicar','inteiro'].includes(tipo))n.destino=this.doc.variaveis[0]?.chave||
             {sistema:Object.keys(VARIAVEIS_SISTEMA).find(codigo=>VARIAVEIS_SISTEMA[codigo].definivel)};
         const list=this.lista();if(!list){this.cursor={pai:0,indice:0};return this.inserir(tipo);}
         list.splice(this.cursor.indice,0,n);this.cursor.indice++;this.mudou();this.renderizar();
@@ -230,6 +230,7 @@ export class EditorPrograma {
                 const n=list[i],{bloco:li,corpo,linha:line,nivelFilhos}=criarBloco(n,repeticoes,'comando_'+n.id);
                 if(n.destino)line.append(this.dropdownVariavel(n.destino,'Variável de destino',value=>{n.destino=value;this.mudou();},n.tipo));
                 if(n.tipo==='multiplicar')line.append(elemento('span','por'));
+                if(n.tipo==='inteiro')line.append(elemento('span','de'));
                 if(n.tipo==='se_tocar')line.append(this.dropdownContato(n),elemento('span','então'));
                 if(n.tipo==='mostrar_texto'){
                     const input=elemento('input',undefined,{type:'text',class:'texto_comando',id:'texto_'+n.id,

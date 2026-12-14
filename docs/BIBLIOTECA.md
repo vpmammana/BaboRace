@@ -45,7 +45,7 @@ ao motor comum e ao catálogo SQL, mantendo o mesmo endereço e checkout de exec
    Edições incompletas ficam guardadas neste navegador. A criação de uma variável
    em programa publicado segue a regra de novo rascunho, preservando a publicação.
    O valor exibido é debug somente
-   leitura; **Defina**, **Incremente** e **Multiplique** alteram o valor. Incremento
+   leitura; **Defina**, **Incremente**, **Multiplique** e **Inteiro** alteram o valor. Incremento
    negativo decrementa. Multiplique seleciona a variável de destino e um fator;
    por exemplo, `5 × 3` deixa `15` na variável. O fator inicial do bloco é `2`;
    aceita zero, negativos e decimais. Todos os operandos numéricos podem usar o
@@ -53,12 +53,20 @@ ao motor comum e ao catálogo SQL, mantendo o mesmo endereço e checkout de exec
    Digitar muda para literal; aceita ponto ou vírgula decimal. Alt+↓ abre a lista,
    setas/Enter escolhem e Escape fecha. O dropdown de destino não recebe o rótulo
    visual redundante "Variável". Repete mostra "vezes" depois do campo.
+   **Inteiro** guarda a parte inteira de um número ou variável no destino escolhido:
+   `2,8 → 2`, `−2,8 → −2` e `−0,8 → 0`, sem arredondar. Pode ler as variáveis do
+   carrinho ou usar a mesma variável do jogador como origem e destino; escreve
+   somente nas variáveis criadas pelo jogador. **Repete exige inteiro de 0 a 100**,
+   mesmo quando vem de variável. Use Inteiro antes para converter; zero pula o bloco.
+   O comando está no catálogo da DDL 020, na execução compartilhada/treino e no
+   cache offline PWA 28. Clientes anteriores à linguagem 5 precisam atualizar
+   para abrir ou alterar programas que o contenham; publicações antigas permanecem iguais.
    Valores e resultados devem permanecer entre −10⁹ e 10⁹;
    exceder o limite interrompe somente o programa daquele carrinho.
    **posição X** e **posição Y** são permanentes e de leitura, inclusive com zero
    declarações. Mostram o centro do seu carrinho na escala do labirinto (0–100),
    X para a direita e Y para cima. Aparecem nos campos de valor/condição, mas não
-   nos destinos de Defina/Incremente/Multiplique nem têm botão de exclusão.
+   nos destinos de Defina/Incremente/Multiplique/Inteiro nem têm botão de exclusão.
    Os chips acompanham a posição exibida, com duas casas decimais fixas e valor
    completo no tooltip, sem alterar o rascunho. O interpretador consulta a posição
    física de seu próprio carrinho no instante da instrução, também após novo
@@ -68,7 +76,7 @@ ao motor comum e ao catálogo SQL, mantendo o mesmo endereço e checkout de exec
    Use `Defina batidas na parede como 0` no começo para reiniciar a contagem.
    Aceita inteiros de 0 a 10⁹, literais ou lidos de outra variável; próximas batidas
    somam a esse valor. Executar novamente não zera automaticamente. X/Y continuam
-   usando Vá para X/Y, e Incremente/Multiplique têm somente destinos locais.
+   usando Vá para X/Y, e Incremente/Multiplique/Inteiro têm somente destinos locais.
    **cronômetro (s)** conta segundos de simulação desde a entrada no carrinho.
    Todos usam os mesmos passos de 1/60 s; a velocidade do carro/navegador não
    altera o ritmo no grupo. **Defina cronômetro como 0** reinicia só o seu relógio.
@@ -230,6 +238,11 @@ existente; string vazia explícita limpa o comentário do rascunho. Leitura/list
 cópia, salvamento e recuperação local preservam o campo. PWA 26 mostra o modal;
 a linguagem dos comandos permanece 4. Publicações anteriores recebem apenas o
 novo atributo vazio, sem alterar título, conteúdo, revisão ou número da versão.
+A 020 acrescenta `inteiro` e seus parâmetros `destino`/`valor` ao catálogo, sem
+nova tabela nem alteração de dados anteriores. AST `{id:1,tipo:"inteiro",
+destino:"minha_chave",valor:2.8}`; `valor` também pode ser `{variavel:"chave"}`
+ou `{sistema:"posicao_x"}`. PWA 28 anuncia linguagem 5; clientes 1–4 recebem
+orientação de atualizar para programas com Inteiro, inclusive em blocos internos.
 Migrações anteriores não foram alteradas. `schema_migrations` registra checksums.
 
 | Entidade | Tabelas e responsabilidade |

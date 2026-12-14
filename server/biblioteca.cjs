@@ -10,6 +10,9 @@ function operation(value) {if(typeof value!=='string'||!/^[a-f0-9-]{36}$/.test(v
 class Biblioteca {
   constructor(pool){this.pool=pool;this.maps=new Map();}
   cliente(request,doc){
+    const inteiro=nodes=>nodes.some(n=>n.tipo==='inteiro'||(n.blocos&&inteiro(n.blocos)));
+    if(!(request.programa_versao>=5)&&inteiro(doc?.blocos||[]))
+      fail('Use Atualizar aplicativo para abrir este programa com Inteiro.','atualizar_aplicativo');
     const limpeza=nodes=>nodes.some(n=>n.tipo==='limpar_eventos'||(n.blocos&&limpeza(n.blocos)));
     if(!(request.programa_versao>=4)&&limpeza(doc?.blocos||[]))
       fail('Use Atualizar aplicativo para abrir este programa com Limpar eventos.','atualizar_aplicativo');

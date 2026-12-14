@@ -208,7 +208,7 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
   carrinho na escala 0–100 do labirinto; X cresce à direita, Y para cima, sem
   depender do zoom/pan do navegador ou da câmera.
 - As duas posições são automáticas e de leitura: sem botão de excluir e fora
-  dos destinos de Defina/Incremente/Multiplique. Estão disponíveis nos valores
+  dos destinos de Defina/Incremente/Multiplique/Inteiro. Estão disponíveis nos valores
   numéricos e em ambos os lados de Se. Não ocupam o limite de 32 variáveis do jogador.
 - Ler posição usa o corpo físico atual daquele carrinho na simulação que executa
   o programa: servidor no compartilhado, navegador no treino/solo. Atualização
@@ -226,7 +226,7 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
 - **batidas na parede** é uma variável especial permanente. A marcação
   `definivel` permite escolhê-la como destino de **Defina**, inclusive sem criar
   variável local. X/Y têm essa marcação falsa e continuam usando Vá para X/Y.
-  Incremente/Multiplique continuam aceitando somente variáveis do jogador.
+  Incremente/Multiplique/Inteiro continuam aceitando somente variáveis do jogador.
 - **Defina batidas na parede como 0** zera o contador quando essa instrução é
   executada. Pode receber literal ou outra variável, inteiro de 0 a 10⁹; valor
   inválido interrompe o programa sem alterar o contador. Não zera automaticamente
@@ -270,6 +270,22 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
   seguir o padrão dos operandos, permitindo também referência a variável.
 - Multiplicação aceita zero, negativos e decimais. Resultado fora do limite
   numérico interrompe somente esse programa, conservando o valor anterior.
+- **Inteiro** (`inteiro`) atribui à variável de destino a parte inteira de um
+  literal ou variável, descartando a fração em direção a zero: `2,8 → 2`,
+  `−2,8 → −2`, `−0,8 → 0`. Não arredonda nem aplica piso. Origem consultada na
+  execução, inclusive variáveis do carrinho; destino somente variável declarada
+  pelo jogador, como em Incremente/Multiplique. A mesma variável pode ser origem
+  e destino. Mantém limites numéricos e cadência dos demais comandos de atribuição.
+  Editor e prévia mostram `Inteiro [destino] de [valor ou variável]`, em roxo.
+- **Repete** exige número inteiro entre 0 e 100, inclusive ao ler uma variável.
+  Zero pula o bloco; um fracionário é rejeitado, sem conversão implícita. Mensagem
+  de erro, ajuda e descrição do bloco explicam a exigência. Para converter,
+  o jogador deve colocar Inteiro antes do Repete. O resultado convertido ainda
+  precisa estar no intervalo permitido.
+- DDL 020 registra Inteiro e os operandos `destino`/`valor`; sem valores de debug
+  persistidos. Linguagem 5 protege programas novos contra clientes antigos,
+  inclusive comandos aninhados e tentativa de salvar uma árvore vazia sobre eles.
+  PWA 28 inclui a mesma semântica no treino offline.
 - A definição/declaracão de variável pertence ao programa e deve ser persistida.
 - Ao iniciar a execução com Enter, valores das variáveis do jogador são zerados. Comandos do próprio
   programa realizam o setup dos valores desejados.

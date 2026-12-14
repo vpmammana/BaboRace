@@ -1,5 +1,58 @@
 # Handoff — biblioteca, labirintos e objetos do BaboRace, 14/12/2026
 
+## Inteiro e validação de Repete — 14/12/2026
+
+Dev `/srv/baborace-miniaturas`, branch `codex/comando-inteiro`, base `29b4502`;
+retorno `rollback/antes-comando-inteiro-20261214`. DDL **020**, PWA **28**,
+linguagem **5**. Original `/srv/baborace` preservado.
+
+Pedido: explicar a exigência de inteiro em Repete e criar atribuição da parte
+inteira de número/variável. Implementação anunciada ao usuário: truncar em direção
+a zero, sem arredondar (`2,8 → 2`, `−2,8 → −2`, frações entre −1 e 1 viram 0).
+
+Novo tipo `inteiro`, título **Inteiro**, cor roxa, visual `Inteiro [destino] de
+[origem]`. Origem aceita literal (ponto/vírgula no editor), variável declarada ou
+do carrinho. Destino somente variável declarada, seguindo Incremente/Multiplique;
+a mesma variável pode ser origem e destino. Valor lido no momento da execução;
+normaliza −0 para 0. Sem mudanças no relógio, física, colisões ou setup do programa.
+Repete continua exigindo inteiro de 0 a 100: mensagem explícita nos dois motores,
+descrição de bloco/template e ajuda. Não converte nem arredonda automaticamente.
+
+DDL 020 insere tipo e parâmetros `destino`/`valor`, usando a estrutura relacional
+existente. Migrações 001–019 intactas. Editor, prévia da biblioteca e VM comum
+suportam Inteiro. Linguagem 5 impede leitura/cópia/publicação/edição de programas
+com o novo tipo por clientes antigos, inclusive apagar silenciosamente o comando
+com uma árvore vazia. Clientes antigos continuam usando seus programas anteriores.
+PWA 28 distribui a mesma implementação para treino offline.
+
+Testes novos: `testes/inteiro-unit.cjs` (truncamento, limites, referências vivas,
+autoatribuição, Repete, dois carrinhos e compatibilidade) e `testes/inteiro.cjs`
+(DDL limpa/upgrade/idempotência, editor real, MySQL, cache antigo, execução
+navegador/servidor, biblioteca imutável, 320/390 px, offline e cascata).
+37 testes de unidade passaram. Administração/instalação limpa/upgrade passaram
+em `runtime/inteiro-integracao.log`. O primeiro teste novo precisou restringir
+o seletor do dropdown de Repete à linha do próprio bloco, sem incluir os filhos.
+Após essa correção de teste, Inteiro e toda a regressão da biblioteca passaram
+em `runtime/inteiro-regressao.log`: servidor/treino, persistência, versões
+imutáveis, concorrência, mobile, PWA offline e reconexão. Prévia mobile inspecionada.
+
+Imagens preparadas `baborace-fisica-web:inteiro` (`82bc1c2a6c82`) e
+`baborace-fisica-websocket:inteiro` (`91888edb8554`). Backup protegido em
+`/srv/backups/baborace-fisica/antes-inteiro-20261214-151146.sql`, manifesto
+`/srv/baborace-biblioteca/runtime/inteiro-antes.json`. Imagens anteriores
+preservadas com tag `antes-inteiro-20261214`. Publicação pendente nesta etapa;
+a consulta inicial encontrou uma corrida ativa no Biaxial Isonômico.
+
+Para publicar, preparar backup/imagens e verificar partidas ativas imediatamente
+antes de reiniciar o WebSocket. Se houver jogadores/reservas, aguardar autorização
+específica. Aplicar DDL e servidor antes de servir o editor com Inteiro.
+
+Retorno: usar a tag/imagens anteriores para os arquivos; manter DDL 020 e programas
+com Inteiro no banco. Clientes antigos não executam esse comando: se já houver
+programas novos, preferir correção progressiva ou manter a VM compatível. Não
+restaurar todo o banco sobre programas criados depois da atualização.
+
+
 ## Nomes do catálogo e instalação do zero — 14/12/2026
 
 Dev `/srv/baborace-miniaturas`, branch `codex/catalogo-instalacao`, base `4d629ef`;

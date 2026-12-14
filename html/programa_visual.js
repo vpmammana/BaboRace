@@ -1,4 +1,9 @@
-export const cores={Fx:'#f99a9a',Fy:'#f99a9a',va_para_x:'#9addb0',va_para_y:'#9addb0',freio:'#8ccce4',delay:'#e8edf5',repeticao:'#f0d572',loop:'#f0d572',definir:'#d3b4ee',incrementar:'#d3b4ee',multiplicar:'#d3b4ee',se:'#ffbd82',sair_laco:'#f0d572',parar:'#f99a9a',bloco:'#f0d572',se_tocar:'#ffbd82',mostrar_texto:'#9ce2dd',limpar_eventos:'#ffbd82'};
+export const cores={Fx:'#f99a9a',Fy:'#f99a9a',va_para_x:'#9addb0',va_para_y:'#9addb0',freio:'#8ccce4',delay:'#e8edf5',repeticao:'#f0d572',loop:'#f0d572',definir:'#d3b4ee',incrementar:'#d3b4ee',multiplicar:'#d3b4ee',inteiro:'#d3b4ee',se:'#ffbd82',sair_laco:'#f0d572',parar:'#f99a9a',bloco:'#f0d572',se_tocar:'#ffbd82',mostrar_texto:'#9ce2dd',limpar_eventos:'#ffbd82'};
+const descricoes={
+    limpar_eventos:'Descarta os toques anteriores do seu carrinho. Contatos que ainda estão acontecendo continuam valendo. Use depois de reposicionar.',
+    repeticao:'Use um número inteiro de 0 a 100, digitado ou vindo de uma variável. Zero pula os comandos internos.',
+    inteiro:'Guarda na variável escolhida a parte inteira de um número ou variável, sem arredondar: 2,8 vira 2; −2,8 vira −2.'
+};
 export function elemento(tag,text,attrs={}){
     const e=document.createElement(tag);if(text!==undefined)e.textContent=text;
     for(const [key,value] of Object.entries(attrs))e.setAttribute(key,value);return e;
@@ -8,7 +13,7 @@ export function criarBloco(comando,nivel=0,id=null){
     let cor=cores[comando.tipo];
     if(laco)cor='#'+cor.slice(1).match(/../g).map(c=>Math.round(parseInt(c,16)*(.96**nivel)).toString(16).padStart(2,'0')).join('');
     const bloco=elemento('li',undefined,{class:'bloco','data-tipo':comando.tipo});
-    if(comando.tipo==='limpar_eventos')bloco.title='Descarta os toques anteriores do seu carrinho. Contatos que ainda estão acontecendo continuam valendo. Use depois de reposicionar.';
+    if(descricoes[comando.tipo])bloco.title=descricoes[comando.tipo];
     if(id)bloco.id=id;bloco.style.setProperty('--cor-do-comando',cor);
     const aba=elemento('span',window.BaboPrograma.TIPOS[comando.tipo],{class:'nome_bloco'});
     const corpo=elemento('div',undefined,{class:'corpo_bloco'}),linha=elemento('div',undefined,{class:'linha_bloco'});
@@ -16,7 +21,7 @@ export function criarBloco(comando,nivel=0,id=null){
 }
 export function criarTemplate(tipo){
     const button=elemento('button',undefined,{class:'bloco template_comando','data-tipo':tipo,'aria-pressed':'false',type:'button'});
-    if(tipo==='limpar_eventos')button.title='Descarta os toques anteriores do seu carrinho. Contatos que ainda estão acontecendo continuam valendo. Use depois de reposicionar.';
+    if(descricoes[tipo])button.title=descricoes[tipo];
     button.style.setProperty('--cor-do-comando',cores[tipo]);
     button.append(elemento('span',window.BaboPrograma.TIPOS[tipo],{class:'nome_bloco'}),
         elemento('span',undefined,{class:'corpo_bloco','aria-hidden':'true'}));
@@ -37,6 +42,7 @@ export function mostrarPrograma(doc,container,catalogoAlvos=[]){
                 linha.append(argumento(sistema?sistema.nome+' (carrinho)':nomes.get(n.destino)||'Variável indisponível',true));
             }
             if(n.tipo==='multiplicar')linha.append(elemento('span','por'));
+            if(n.tipo==='inteiro')linha.append(elemento('span','de'));
             if(n.tipo==='se_tocar')linha.append(argumento(window.BaboPrograma.nomeAlvoContato(n.alvo,catalogoAlvos)),elemento('span','então'));
             if(n.tipo==='mostrar_texto')linha.append(argumento(n.texto||'Apagar mensagem'));
             for(const parametro of window.BaboPrograma.PARAMETROS[n.tipo]){

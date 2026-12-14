@@ -46,14 +46,39 @@ em `runtime/largadas-*`; PHP e diff conferidos. Falhas iniciais foram asserçõe
 teste: treino cria só o carro escolhido; coordenadas compartilhadas vêm do estado,
 não dos descritores. Ambas corrigidas, execução final integral passou.
 
-Publicação prevista sem reinício: imagem web `baborace-fisica-web:largadas-bi-axial`
-preparada com DDL 018; migrador em container temporário antes de atualizar PHP/JSON
-bind-mounted no checkout `/srv/baborace-biblioteca`. Rascunho existente **Biaxial,
-ID 5**, ainda não publicado e sem objetos/eventos, deve receber o mapa corrigido
-por transação protegida contra alterações concorrentes. Guardar backup antes;
-validar fisicamente com snapshot temporário e manter o status rascunho. Não
-reimportar nem alterar mapas publicados ou posições globais. Registrar abaixo
-o resultado efetivo da publicação e o backup antes de encerrar esta entrega.
+Implementação **`6864ec5`**, enviada ao GitHub junto de branch/tag. Disponibilizada
+em **14/12/2026 às 14h09 (America/Bahia)** no checkout `/srv/baborace-biblioteca`.
+DDL 018 aplicada por container temporário, antes de atualizar o PHP/JSON montado.
+Imagem web `baborace-fisica-web:largadas-bi-axial` (`1fe8836a40cf`) preparada e
+também marcada `:latest` para futuras recriações. O web atual continua com a
+imagem anterior `:publicacao-programa`, recebendo PHP/JSON pelos bind mounts;
+seu SQL embarcado ainda termina em 017, mas o banco já tem 018. Nenhum reinício
+necessário. Instalação nova/build usa todos os arquivos até 018.
+
+Rascunho existente **Biaxial, ID 5**, atualizado em transação: conferidos status,
+hash e geometria anteriores e ausência de objetos/eventos/slots/snapshots;
+substituídas paredes, importados oito slots e chegada com evento concluir.
+Snapshot temporário validou fisicamente os perfis reais via servidor e foi
+removido antes do commit. Nome e status **rascunho** preservados; ainda precisa
+da ação **Publicar labirinto** no painel para aparecer no lobby. O JSON público
+confere byte a byte. Hashes dos mapas publicados 1–4 e dos modelos globais
+continuam idênticos. Os seis containers preservam IDs, imagens, início e saúde.
+
+Backup protegido (0600):
+`/srv/backups/baborace-fisica/antes-largadas-bi-axial-20261214-140749.sql`.
+No checkout de produção, `runtime/largadas-antes.json` registra manifesto/hashes;
+`largadas-migracao.log`, `largadas-atualizacao.log` e `largadas-publicacao.log`
+registram a conferência. Script usado: `runtime/largadas-atualizar-rascunho.php`,
+com guardas contra repetição/edição concorrente, auditado em `admin_eventos` sem
+atribuir a operação a uma sessão humana. `largadas-previa-publica.json` é leitura
+do rascunho após atualização.
+
+Retorno: código anterior na tag indicada, manter DDL 018 aditiva. Desfazer só
+o arquivo JSON não reverte a geometria persistida. Para voltar também o rascunho
+5, conferir primeiro se continua não publicado e sem edições posteriores, e
+restaurar somente os dados desse rascunho em transação a partir da geometria
+anterior/backup. Se já publicado, criar uma cópia; não modificar a versão
+publicada nem restaurar o banco inteiro sobre programas/edições posteriores.
 
 ## Mapa bi-axial — 14/12/2026
 

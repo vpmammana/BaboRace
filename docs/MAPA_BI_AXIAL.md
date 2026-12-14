@@ -37,8 +37,8 @@ A escala é de 0 a 100; X cresce para a direita e Y para cima.
 | 8 | 27,5 | 97,5 | 19 |
 
 Como **Y − X = 70** em todas as largadas, a primeira reta horizontal compensa a
-distância vertical adicional. O percurso ilustrado mede **416,5 unidades até o
-contato com a chegada**, igualmente para todos. A busca independente em uma grade
+distância vertical adicional. O percurso ilustrado mede **416,5 unidades até
+X57/Y92,5, já em contato com a chegada**, igualmente para todos. A busca em uma grade
 de 0,5 unidade, considerando o tamanho do carro e movimentos horizontais/verticais,
 encontrou o mesmo mínimo: **354 unidades e 19 curvas**, para todas as oito posições.
 
@@ -81,8 +81,9 @@ Mapas sem `largadas` mantêm o comportamento anterior. As coordenadas globais do
 carrinhos e os labirintos já publicados não são alterados.
 
 Trocar o arquivo não reimporta automaticamente versões salvas no banco. Nesta
-correção, o rascunho existente **Biaxial (ID 5)** pode ser atualizado explicitamente
-após conferir que continua sem publicação nem objetos adicionados pelo usuário.
+correção, o rascunho existente **Biaxial (ID 5)** foi atualizado explicitamente
+após conferir que continuava sem publicação nem objetos adicionados pelo usuário.
+O nome foi preservado e ele continua rascunho, aguardando publicação pelo painel.
 Labirintos publicados exigem uma nova versão, com biblioteca própria.
 
 ## Repete e Se

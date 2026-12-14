@@ -4,7 +4,7 @@
 
 Dev `/srv/baborace-miniaturas`, branch `codex/repita-ate`, base `1b27da9`;
 retorno `rollback/antes-repita-ate-20261214`. DDL **021**, PWA **29**, linguagem **6**.
-Original `/srv/baborace` preservado. Produção ainda em Inteiro nesta etapa.
+Original `/srv/baborace` preservado. Produção atualizada às 17h18, conforme abaixo.
 
 Pedido: Repita até com condição variável <, > ou = número/variável. Foi anunciada
 explicitamente a semântica de testar **depois** do corpo, executando ao menos uma
@@ -50,8 +50,31 @@ anteriores com tag `antes-repita-ate-20261214`. Manifesto no live:
 `runtime/repita-ate-antes.json`. Deploy preparado em
 `runtime/repita-ate-imagens.yaml`; auditorias preparadas em
 `runtime/repita-ate-publicacao.py` e `runtime/repita-ate-publico.cjs`.
-Consulta inicial encontrou uma nova corrida ativa no Biaxial; verificar novamente
-antes de reiniciar. Publicação pendente nesta etapa.
+Implementação **077f51b**, branch e tag enviados ao GitHub. A consulta inicial
+encontrou nova corrida ativa no Biaxial; o usuário autorizou explicitamente
+**“Publicar agora; pode encerrar a corrida”**. A consulta imediatamente anterior
+ao reinício já encontrou zero jogadores e reservas. Publicado em **14/12/2026
+às 17h18 (America/Bahia)**, checkout `/srv/baborace-biblioteca`.
+
+DDL 021 aplicada antes do servidor; 21 checksums conferidos. WebSocket/web
+recriados com as imagens acima, também marcadas `:latest`. Os três serviços do
+BaboRace original e o banco experimental mantêm containers e início; os seis
+serviços estão saudáveis. Auditoria conferiu arquivos públicos, motor ativo e
+migração contra o commit. Verificação pública confirmou linguagem 6/PWA 29,
+semântica de pós-teste, saída após condição verdadeira e telas 1440/390/320 px sem
+erros JavaScript. Usou somente catálogo e fixture em memória no navegador, sem
+criar programas nem ocupar corridas. Usar **Atualizar aplicativo** para renovar
+uma instalação PWA ainda no cache anterior.
+
+Backup adicional imediatamente antes do reinício:
+`/srv/backups/baborace-fisica/publicacao-repita-ate-20261214-171733.sql`.
+As dez tabelas de programas, versões, variáveis, comandos/argumentos, alvos,
+comparações, textos, rascunhos atuais e opiniões foram comparadas após o reinício;
+dados idênticos ao backup. Evidências no live: `runtime/repita-ate-autorizacao.json`,
+`repita-ate-partidas-reinicio.log`, `repita-ate-deploy.log`,
+`repita-ate-migracao.log`, `repita-ate-programas-preservados.json`,
+`repita-ate-publicacao.log`, `repita-ate-publico.log` e screenshots
+`repita-ate-publico-{1440,390,320}.png`.
 
 Retorno: tag anterior e imagens anteriores, mantendo DDL e dados. Depois de haver
 programas com Repita até, clientes/motores antigos não os entendem; preferir manter

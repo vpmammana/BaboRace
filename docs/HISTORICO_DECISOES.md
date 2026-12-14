@@ -121,6 +121,7 @@ anteriores. A especificação vigente está em [ESPECIFICACAO.md](ESPECIFICACAO.
 | 113 | Investigar chegada prematura na segunda execução do programa do Labirinto gigante — cópia, sem alterar antes de explicar | Identificados labirinto 4 e publicação 33/v4; Vá para X recria contato com a chegada na altura anterior, antes de Vá para Y. Se tocar lembra esse contato novo até sua verificação; não é fila antiga nem atraso de rede |
 | 114 | Propor zerar eventos, discutir e depois autorizar a implementação | Limpar eventos, sem parâmetros, descarta toques anteriores do próprio carrinho, preserva contatos ativos, outros jogadores, variáveis e efeitos já aplicados; inserir após os dois reposicionamentos; migração 016/linguagem 4/PWA 25 |
 | 115 | Incluir comentário e título no registro da biblioteca ao publicar o rascunho, podendo pedir em modal | Publicar programa solicita título obrigatório e comentário opcional; campos por versão, cards, cópias/edições preservam a publicação anterior; DDL 017 e PWA 26, sem mudança na linguagem |
+| 116 | Durante a execução, rolar o código para manter o comando visível, com animação e somente ao sair da tela | Acompanhamento suave no painel de Programação, deslocamento mínimo, campos próprios dos blocos, retorno nos laços, servidor/treino/offline; foco e cursor preservados, movimento reduzido e cancelamento por interação manual; PWA 27 |
 
 ## Escolhas de implementação desta entrega
 

@@ -98,7 +98,7 @@ async function preview(p,id,title,comment,button='#biblioteca_jogo'){
   await dialog(pm).getByRole('button',{name:'Cancelar',exact:true}).tap();await mobile.setOffline(false);await pm.waitForFunction(()=>window.baborace.rpc.aberto);await saved(pm);
   await metadata(pm,'Publicação sem comentário','');await confirm(pm);const empty=await published(pm);
   assert.equal(empty.comentario,'');await preview(pm,empty.id,'Publicação sem comentário','');
-  assert.ok((await pm.evaluate(()=>caches.keys())).includes('baborace-lab-26-publico'));
+  assert.ok((await pm.evaluate(()=>caches.keys())).includes('baborace-lab-27-publico'));
   assert.deepEqual(await rpc(page,'biblioteca','ler',{id:first.id}),publication);assert.deepEqual(errors,[]);
   console.log('PASS: 320/390 px and short viewport scrolling, cloned prefill, offline metadata recovery, publication after reconnect and hidden empty comment on the card.');
  }catch(e){for(const [p,name] of [[page,'desktop'],[pm,'mobile']])if(p&&!p.isClosed())await p.screenshot({path:`runtime/publicacao-programa-falha-${name}.png`}).catch(()=>{});throw e;}

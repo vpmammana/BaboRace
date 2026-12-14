@@ -18,7 +18,7 @@ O Baborace está sempre em tempo de execução e é projetado para que a crianç
 
 ## Labirintos, biblioteca, variáveis e objetos — ambiente experimental
 
-O branch atual, `codex/variaveis-posicao`, acrescenta as variáveis permanentes
+O ambiente experimental inclui as variáveis permanentes
 **posição X** e **posição Y** do próprio carrinho. Mantém **Se**, **Saia do laço**,
 **Pare o programa**, confirmação de exclusão, biblioteca em cards com
 prévias e os comandos como blocos
@@ -28,6 +28,10 @@ programas salvos no MySQL, variáveis, publicação e opiniões, objetos interat
 treino offline em PWA. O checkout é `/srv/baborace-biblioteca`, publicado na rota
 experimental `https://host.simserv.com.br/baborace-fisica/`. O jogo original continua
 em `/srv/baborace`, porta 18096, com seu próprio banco. O `main` não foi alterado.
+
+Durante a execução, o painel de Programação acompanha o comando atual com
+rolagem suave, somente quando ele sai da área visível. O labirinto e o ponto de
+inserção permanecem no lugar, inclusive no celular e no treino offline.
 
 Na entrada, escolha **Oficina: caixas, chave e porta** para experimentar caixas, chave, porta
 e objetivo, ou um dos mapas anteriores. Escolha uma partida e um carrinho livre;

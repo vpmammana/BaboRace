@@ -1,5 +1,46 @@
 # Handoff — biblioteca, labirintos e objetos do BaboRace, 14/12/2026
 
+## Rolagem para acompanhar a execução — 14/12/2026
+
+Dev `/srv/baborace-miniaturas`, branch `codex/rolagem-execucao`, base `29dfec1`.
+Retorno `rollback/antes-rolagem-execucao-20261214`. PWA **27**, linguagem **4**,
+DDL **017**. Original em `/srv/baborace` preservado.
+
+Pedido: revelar o comando em execução por rolagem animada, somente quando sair
+da área visível. O status que já destaca o comando chama o acompanhamento no
+editor, tanto no servidor quanto em treino/solo. Só `painel_programa.scrollTop`
+é alterado: aba e linha de campos próprios, deslocamento mínimo com margem de
+8 px, sem enquadrar a altura inteira de laços/condições. Animação ease-out de
+220 ms para terminar antes do próximo ciclo normal de 300 ms. Se os campos forem
+mais altos que o painel, prioriza o início do comando. Movimento reduzido aplica
+a posição sem animação. Campo visível permanece no lugar; nenhum foco, cursor de
+inserção, AST, estado físico ou mensagem de rede extra é produzido.
+
+Novos comandos substituem a animação anterior. Interação manual no painel
+(roda, toque, ponteiro ou teclado), re-renderização e fim/interrupção cancelam
+movimento pendente. O comando Pare ainda pode ser revelado no status final.
+Troca de documento, remoção do elemento ou saída da tela também interrompem
+a animação. O próximo status de comando retoma o acompanhamento normalmente.
+
+Suíte específica `testes/rolagem_execucao.cjs`: execução real local e servidor,
+ida/retorno em programa comprido, campos parcialmente cortados, laços maiores
+que a tela, foco/cursor/AST/tabuleiro estáveis, cancelamento, Pare, 320/390 px,
+viewport baixa, movimento reduzido e execução PWA offline. As primeiras tentativas
+ajustaram dois cenários do teste: usar um comando distante para simular corte
+inferior sem exigir scroll negativo, e emitir KeyboardEvent com tecla real para
+testar cancelamento por teclado. A suíte específica e regressões de cabeçalho,
+publicação e PWA passaram: `runtime/rolagem-execucao-integracao-conferida.log`.
+Sintaxe dos módulos/teste/shell e diff conferidos; screenshots mobile/desktop
+inspecionados. Nenhuma alteração de física, interpretador, API ou banco.
+
+Pronto para publicação. É somente frontend: fixar
+`/srv/baborace-biblioteca` no commit testado, sem reiniciar containers ou partidas.
+Manifesto anterior em `runtime/rolagem-execucao-antes.json` no checkout público;
+scripts `rolagem-execucao-publicacao.py` e `rolagem-execucao-publico.cjs` conferem
+assets, estabilidade dos seis containers e interação usando fixture só na memória
+do navegador, com RPC público restrito a leitura. Para retornar, fixar o checkout
+público na tag acima e atualizar o aplicativo; sem restauração de banco/imagens.
+
 ## Publicação com título e comentário — 14/12/2026
 
 Dev `/srv/baborace-miniaturas`, branch `codex/publicacao-titulo-comentario`, base

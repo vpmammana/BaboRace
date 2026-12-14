@@ -77,7 +77,7 @@ function definirExecucao(ativo){
 function atualizaExecucao(m){
     definirExecucao(m.ativo);
     if(m.variaveis)editor.atualizarValores(m.variaveis);
-    if(m.bloco!==null){const el=$('comando_'+m.bloco);el?.classList.add('executando');setTimeout(()=>el?.classList.remove('executando'),250);}
+    if(m.bloco!==null){const el=$('comando_'+m.bloco);el?.classList.add('executando');setTimeout(()=>el?.classList.remove('executando'),250);editor.acompanharExecucao(m.bloco);}
     if(!['iniciado','passo','interrompido','concluido'].includes(m.motivo||''))avisar(m.motivo==='destino_ocupado'?'Destino ocupado. Programa interrompido.':m.motivo);
 }
 function evento(e){

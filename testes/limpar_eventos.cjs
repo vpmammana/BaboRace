@@ -74,7 +74,7 @@ async function run(p,text='Chegou!',y=7){
   await pm.screenshot({path:'runtime/limpar-eventos-mobile.png'});
   await pm.waitForFunction(()=>document.getElementById('status_offline').textContent.includes('pronto para treino offline'));await pm.waitForFunction(()=>!!navigator.serviceWorker.controller);
   await mobile.setOffline(true);await pm.reload();await ready(pm);await run(pm);await run(pm);
-  assert.ok((await pm.evaluate(()=>caches.keys())).includes('baborace-lab-26-publico'));await mobile.setOffline(false);await pm.waitForFunction(()=>window.baborace.rpc.aberto);
+  assert.ok((await pm.evaluate(()=>caches.keys())).includes('baborace-lab-27-publico'));await mobile.setOffline(false);await pm.waitForFunction(()=>window.baborace.rpc.aberto);
   await pm.getByRole('button',{name:'Apagar Limpar eventos',exact:true}).tap();await pm.getByRole('dialog',{name:'Quer mesmo apagar?',exact:true}).getByRole('button',{name:'Apagar',exact:true}).tap();await saved(pm);
   assert.equal(sql(`SELECT COUNT(*) n FROM comandos_programa WHERE versao_id=${copy.id} AND tipo_codigo='limpar_eventos'`)[0].n,'0');
   assert.deepEqual(await rpc(page,'biblioteca','ler',{id:doc.id}),publication);assert.deepEqual(errors,[]);

@@ -375,6 +375,17 @@ O slider aceita toque e teclado e não altera o volume de outras abas/aplicativo
 
 ## Aparência da Programação
 
+O comando em execução é acompanhado por rolagem suave do painel, somente quando
+sua aba ou seus próprios campos deixam a área visível. O movimento termina em
+220 ms, antes do próximo ciclo normal de instrução de 300 ms, e desloca apenas
+o necessário, com uma pequena margem. Laços e condições acompanham o cabeçalho
+e os campos próprios, sem tentar enquadrar todos os filhos. O labirinto, o foco
+e o ponto de inserção não são deslocados. Funciona com os estados enviados pelo
+servidor e com a execução local/offline. Interação manual cancela a animação atual;
+o próximo comando retoma o acompanhamento. Atualizar/trocar o programa ou parar
+a execução também cancela uma animação pendente. Movimento reduzido dispensa
+a animação. A entrega usa PWA **27**, sem alteração de DDL ou linguagem.
+
 `html/admin_editor.php`, acessível pela administração, controla a opção booleana
 `cor_da_instancia_do_comando`. O padrão é `true`: cada instância recebe no corpo
 inteiro a mesma cor do tipo na faixa de comandos. Blocos aninhados conservam sua

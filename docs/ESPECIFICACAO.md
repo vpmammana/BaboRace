@@ -45,11 +45,11 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
 
 ### Trabalho atual
 
-- Branch `codex/variaveis-posicao`, checkout de execução `/srv/baborace-biblioteca`;
+- Branch `codex/rolagem-execucao`, checkout de execução `/srv/baborace-biblioteca`;
   desenvolvimento/verificação desta atualização em `/srv/baborace-miniaturas`.
 - O branch fica no desenvolvimento; publicação fixa o checkout de execução no
   commit testado, permitindo novas edições no dev sem alterar o site.
-- Base `3aae655`, retorno `rollback/antes-variaveis-posicao-20261213`. A expansão anterior
+- Base `29dfec1`, retorno `rollback/antes-rolagem-execucao-20261214`. A expansão anterior
   permanece no branch `codex/biblioteca-objetos`; seu retorno inicial é `d8319d9`.
 - Desenvolver e testar fora dos bind mounts da aplicação pública.
 - Não incluir credenciais, arquivos `.env`, tokens ou runtime nos commits.
@@ -91,6 +91,12 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
   não deslocam o container por scroll nativo.
 - Corrigir faixa superior: comandos e seta não podem sobrepor a borda ou sumir.
 - Delete solicita confirmação para apagar o próximo comando; Enter inicia/interrompe a execução.
+- Durante a execução, Programação rola suavemente apenas quando a aba ou os
+  campos do comando atual ultrapassam a área visível do painel. O deslocamento
+  é o necessário para revelá-los, inclusive ao voltar num laço; o conteúdo
+  inteiro de um bloco composto não precisa caber. Labirinto, foco e ponto de
+  inserção permanecem no lugar. Vale para servidor, treino e treino offline;
+  respeita movimento reduzido e permite interromper a animação por interação manual.
 - **×** em comando ou variável abre **Quer mesmo apagar?**, com Cancelar como
   foco inicial, Escape para cancelar e Apagar para confirmar. Remover um laço
   avisa que seus comandos internos também serão apagados. Cancelar preserva

@@ -34,6 +34,8 @@ export class EditorPrograma {
         $('titulo_programa').oninput=()=>{if(this.doc){this.doc.titulo=$('titulo_programa').value;this.mudou();}};
         $('comandos').onfocus=()=>{this.foco='comandos';this.focoVisual();};
         $('programa').onfocus=()=>{this.foco='programa';this.focoVisual();};
+        for(const type of ['wheel','touchstart','pointerdown','keydown'])
+            $('painel_programa').addEventListener(type,()=>this.cancelarRolagem(),{passive:true});
         document.addEventListener('keydown',e=>this.tecla(e));
     }
     configurar(config){
@@ -112,7 +114,32 @@ export class EditorPrograma {
         if(emUso()){avisarUso();return;}
         doc.variaveis=doc.variaveis.filter(x=>x!==v);this.mudou();this.renderizar();$('criar_variavel').focus({preventScroll:true});
     }
-    atualizarExecucao(ativo){this.barra.executar(ativo);}
+    atualizarExecucao(ativo){if(!ativo)this.cancelarRolagem();this.barra.executar(ativo);}
+    cancelarRolagem(){cancelAnimationFrame(this.rolagemQuadro);this.rolagemQuadro=null;}
+    acompanharExecucao(id){
+        const comando=$('comando_'+id),painel=$('painel_programa');
+        if(!comando||$('tela_jogo').hidden)return;
+        this.cancelarRolagem();
+        // Follow the tab and its own fields, never the entire contents of a loop.
+        const area=painel.getBoundingClientRect(),linha=comando.querySelector(':scope > .corpo_bloco > .linha_bloco');
+        const topo=Math.max(0,area.top+painel.clientTop),baixo=Math.min(innerHeight,area.top+painel.clientTop+painel.clientHeight);
+        const inicio=comando.getBoundingClientRect().top,margem=8;
+        const fim=Math.min((linha||comando).getBoundingClientRect().bottom+8,inicio+Math.max(1,baixo-topo-2*margem));
+        const delta=inicio<topo?inicio-topo-margem:fim>baixo?fim-baixo+margem:0;
+        if(!delta)return;
+        const de=painel.scrollTop,para=Math.max(0,Math.min(painel.scrollHeight-painel.clientHeight,de+delta));
+        if(Math.abs(para-de)<1)return;
+        if(matchMedia('(prefers-reduced-motion: reduce)').matches){painel.scrollTop=para;return;}
+        // Finish before the next 300 ms instruction, including long loop returns.
+        const inicioAnimacao=performance.now(),doc=this.doc;
+        const animar=agora=>{
+            if(this.doc!==doc||!comando.isConnected||$('tela_jogo').hidden){this.rolagemQuadro=null;return;}
+            const t=Math.max(0,Math.min(1,(agora-inicioAnimacao)/220));
+            painel.scrollTop=de+(para-de)*(1-(1-t)**3);
+            this.rolagemQuadro=t<1?requestAnimationFrame(animar):null;
+        };
+        this.rolagemQuadro=requestAnimationFrame(animar);
+    }
     atualizarValores(values){
         this.valores=values||{};
         for(const out of document.querySelectorAll('#chips output[data-chave],#chips_execucao output[data-chave]')){
@@ -171,6 +198,7 @@ export class EditorPrograma {
         select.onchange=()=>{if(select.value==='=')delete n.operador;else n.operador=select.value;this.mudou();};return select;
     }
     renderizar(){
+        this.cancelarRolagem();
         if(!this.doc)return;
         fecharOpcoes();
         const active=document.activeElement?.id;

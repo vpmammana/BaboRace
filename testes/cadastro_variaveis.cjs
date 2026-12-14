@@ -72,7 +72,7 @@ async function program(p,blocos,variaveis){
   await pm.waitForFunction(()=>document.getElementById('status_offline').textContent.includes('pronto para treino offline'));await pm.waitForFunction(()=>!!navigator.serviceWorker.controller);
   await mobile.setOffline(true);await pm.locator('#valor_1').fill('');await pm.locator('#mostrar_variaveis').tap();await create(pm,'offline');assert.equal(await count(pm),2);
   await pm.locator('#fechar_variaveis').tap();await pm.reload();await ready(pm);assert.equal(await count(pm),2);assert.equal(await pm.locator('#valor_1').inputValue(),'');
-  assert.ok((await pm.evaluate(()=>caches.keys())).includes('baborace-lab-26-publico'));assert.deepEqual(errors,[]);
+  assert.ok((await pm.evaluate(()=>caches.keys())).includes('baborace-lab-27-publico'));assert.deepEqual(errors,[]);
   console.log('PASS: touch creation, immediate selection and offline recovery preserve new declarations even while the program is incomplete.');
  }catch(e){if(page&&!page.isClosed())await page.screenshot({path:'runtime/cadastro-variaveis-falha.png'}).catch(()=>{});throw e;}
  finally{await browser.close();}

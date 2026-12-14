@@ -58,9 +58,31 @@ concorrência, imutabilidade, reconexão/solo, gravação offline e layout mobil
 A primeira execução foi encerrada com código 143 antes de concluir; apenas seu
 projeto descartável foi limpo antes da repetição bem-sucedida.
 
-Publicação pendente. Requer imagens web (DDL) e WebSocket (motores/biblioteca)
-novas; conferir partidas/reservas antes dos reinícios. Scripts de preparação e
-checagem na execução têm prefixo `runtime/batidas-comparacoes-`.
+Implementação **`4bc1bfe`**, publicada em **13/12/2026 às 21h58 (America/Bahia)**
+no checkout `/srv/baborace-biblioteca`, URL `/baborace-fisica/`. Branch e tag de
+retorno enviados ao GitHub. Imagens `baborace-fisica-{web,websocket}:batidas-comparacoes`
+são as do projeto descartável da regressão final, verificadas contra fontes
+commitadas (14 SQLs, motores, módulos Node e lockfile).
+
+Backup protegido em
+`/srv/backups/baborace-fisica/antes-batidas-comparacoes-20261213-215658.sql` (600),
+imagens anteriores `:antes-batidas-comparacoes-20261213`. Duas consultas públicas,
+antes de reiniciar web e antes de reiniciar WebSocket, confirmaram zero
+partidas/jogadores/reservas nos quatro labirintos. Web aplicou 013/014 antes do
+servidor novo e depois houve troca do checkout. Todos os seis serviços saudáveis;
+DB experimental e serviços de `/baborace/` original mantiveram IDs e início.
+Main e alterações locais do original preservados.
+
+Conferência pública confirmou assets, hashes dos motores/servidor e checksums
+013/014. Fingerprints provaram preservação dos quatro mapas publicados e de
+todas as publicações preexistentes, comandos, argumentos, variáveis e alvos.
+Fixture apenas no navegador confirmou atribuição/zero/reatribuição do contador,
+os três comparadores, layout 320/390/1440 px e PWA 21 sem gravar programa/partida
+na produção. Usar **Atualizar aplicativo** para sair do cache anterior.
+Scripts, manifestos, logs de deploy e verificações na execução usam prefixo
+`runtime/batidas-comparacoes-` (`preparar`, `congelados`, `publicacoes`, `partidas`,
+`publicacao`, `publico`, `deploy-web` e `deploy-websocket`).
+
 Retorno depois de salvar os novos recursos deve preservar DDL e interpretação
 compatível. Servidor anterior ignora `>`/`<` e não entende destino especial;
 não rebaixar seu motor/biblioteca após gravar esses programas.

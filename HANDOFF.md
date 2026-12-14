@@ -56,8 +56,32 @@ corrigida de biblioteca/seleção: `runtime/catalogo-regressao.log`.
 Imagem preparada `baborace-fisica-web:catalogo-inicial` (`b26502775858`). Backup
 protegido em `/srv/backups/baborace-fisica/antes-catalogo-inicial-20261214-142710.sql`.
 Manifesto inicial de produção em `runtime/catalogo-antes.json`, com seis containers
-e hashes de mapas/perfis/objetos/slots. Aplicar a migração por container temporário,
-sem reiniciar partidas; depois registrar abaixo os resultados efetivos.
+e hashes de mapas/perfis/objetos/slots.
+
+Implementação **`9da752a`**, branch e tag enviados ao GitHub. Aplicada em produção
+em **14/12/2026 às 14h30 (America/Bahia)**, checkout `/srv/baborace-biblioteca`.
+Migração por container temporário, com guarda conferindo que o catálogo não
+mudou desde o backup. Atualizados exatamente os títulos dos IDs 1,2,3,4,6; ID 5
+inalterado, seis registros totais. Os hashes das paredes, largadas, carros,
+perfis, modelos de objetos, colocações e eventos continuam iguais. SHA-256 da
+migração 019 conferido. Nenhum container reiniciado; os seis mantêm IDs, imagens,
+início e saúde. A imagem preparada também está marcada `baborace-fisica-web:latest`
+para futuras recriações; o web atual segue com a imagem anterior e banco atualizado.
+
+Administração, catálogo, biblioteca e seleção passaram nas execuções descritas
+acima. A regressão completa da biblioteca/seleção incluiu programa relacional,
+publicação imutável, concorrência, servidor/treino, reconexão, PWA offline e mobile.
+Auditoria pública abriu a URL raiz, conferiu os cinco nomes nos cards e pacotes,
+miniaturas e tela de 390 px, sem erro JavaScript e sem criar/ocupar partidas.
+Logs de produção: `runtime/catalogo-migracao.log`, `catalogo-publicacao.log`,
+`catalogo-publico.log`; screenshots `catalogo-publico-{desktop,mobile}.png`.
+
+Retorno: a tag anterior reverte os arquivos, mas não os títulos já gravados no
+MySQL. Se solicitado, restaurar somente os cinco títulos por ID, verificando que
+ainda correspondem aos valores desta entrega. Manter a migração registrada e
+os mapas já existentes; não apagar labirintos/programas nem restaurar o banco
+inteiro sobre trabalho posterior. Em instalação nova, os mapas prontos são
+dados iniciais versionados, e não cópias de identidades ou programas privados.
 
 ## Largadas equilibradas e chegada no bi-axial — 14/12/2026
 

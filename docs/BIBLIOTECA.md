@@ -52,7 +52,7 @@ ao motor comum e ao catálogo SQL, mantendo o mesmo endereço e checkout de exec
    declarações. Mostram o centro do seu carrinho na escala do labirinto (0–100),
    X para a direita e Y para cima. Aparecem nos campos de valor/condição, mas não
    nos destinos de Defina/Incremente/Multiplique nem têm botão de exclusão.
-   Os chips acompanham a posição exibida, com até duas casas decimais e valor
+   Os chips acompanham a posição exibida, com duas casas decimais fixas e valor
    completo no tooltip, sem alterar o rascunho. O interpretador consulta a posição
    física de seu próprio carrinho no instante da instrução, também após novo
    programa, troca de carrinho, reconexão e treino offline. Usa mensagens de estado
@@ -62,6 +62,9 @@ ao motor comum e ao catálogo SQL, mantendo o mesmo endereço e checkout de exec
    Aceita inteiros de 0 a 10⁹, literais ou lidos de outra variável; próximas batidas
    somam a esse valor. Executar novamente não zera automaticamente. X/Y continuam
    usando Vá para X/Y, e Incremente/Multiplique têm somente destinos locais.
+   No debug, posições e variáveis locais têm duas casas fixas; batidas é inteiro.
+   A área numérica reserva largura constante, com dígitos tabulares e sem separador
+   de milhar. O valor completo fica no tooltip; a precisão da execução não muda.
 4. Enter inicia/interrompe. Cada início zera as variáveis criadas pelo jogador e captura o programa:
    edição durante execução só vale na próxima execução. Ler antes de atribuir dá
    zero. `repete` avalia o contador na entrada; `loop` repete até interrupção.

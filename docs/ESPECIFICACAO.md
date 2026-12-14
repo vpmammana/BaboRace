@@ -198,7 +198,7 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
 - Ler posição usa o corpo físico atual daquele carrinho na simulação que executa
   o programa: servidor no compartilhado, navegador no treino/solo. Atualização
   não depende de executar programa nem de um valor informado pelo cliente.
-- Chips acompanham a posição visível, com até duas casas e precisão completa no
+- Chips acompanham a posição visível, com duas casas fixas e precisão completa no
   tooltip. A execução usa precisão física completa; durante interpolação, o chip
   pode estar visualmente atrasado em relação ao servidor, como o próprio carrinho.
   Reusar frames já existentes, sem novas mensagens por variável. Não salvar
@@ -224,6 +224,11 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
   antigos recebem igualdade sem alterar seu conteúdo/versão.
 - Mostrar o valor atual no chip para debug, **somente leitura**. Não editar valor
   clicando no chip nem criar um campo de valor inicial fora do programa.
+- Posições e variáveis locais usam sempre duas casas decimais; batidas permanece
+  inteiro. Dígitos tabulares e largura numérica fixa evitam oscilação dos chips,
+  inclusive na troca de sinal ou quantidade de dígitos inteiros. Exibição sem
+  separador de milhar, com vírgula decimal; tooltip guarda o valor completo.
+  Arredondamento visual não altera valores, condições ou cálculos do programa.
 - Nova variável deve ficar imediatamente disponível em todos os dropdowns.
 - Um único campo editável permite escolher referência a variável na lista ou
   digitar um número literal. Digitar abandona a referência anterior. Novas variáveis

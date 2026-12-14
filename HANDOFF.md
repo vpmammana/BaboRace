@@ -1,5 +1,30 @@
 # Handoff — biblioteca, labirintos e objetos do BaboRace, 13/12/2026
 
+## Atualização: casas decimais e largura estável dos chips
+
+Dev `/srv/baborace-miniaturas`, branch `codex/chips-decimais-fixos`, base `bf19c93`.
+Retorno `rollback/antes-chips-decimais-20261213`. PWA **22**.
+
+Debug no cabeçalho e modal usa duas casas fixas para posições e variáveis locais,
+com vírgula e sem separadores de milhar; batidas na parede continua inteiro.
+Dois Intl.NumberFormat reutilizados evitam recriar formatadores a cada frame.
+Valor completo permanece no tooltip de todos os chips, inclusive variáveis locais.
+Zero negativo arredondado aparece como 0,00. Valores da VM, condições, precisão
+física e programas persistidos permanecem intactos.
+
+Área numérica tem largura fixa com dígitos tabulares: 14ch para locais (sinal,
+até 10 dígitos inteiros, vírgula e duas casas), 7ch para posições e 10ch para
+batidas. Não depende do número atual: alternar sinal, casas significativas ou
+quantidade de dígitos não desloca os chips nem recolhe a paleta por esse motivo.
+Cabeçalho conserva rolagem, altura fixa e animações; modal conserva nomes completos.
+
+Integrações `debug_cabecalho pwa` aprovadas em banco/SMTP descartáveis
+(`runtime/chips-decimais-integracao.log`), medindo larguras reais no modal e
+cabeçalho com números inteiros, grandes, negativos e pequenos, precisão original,
+comportamento compartilhado, 320/390 px/paisagem, 32 variáveis, offline e atualização
+de cache preservando outras abas. Publicação pendente; somente frontend, sem
+alterar DDL, motores ou reiniciar serviços.
+
 ## Atualização: Defina nas batidas e comparadores de Se
 
 Dev `/srv/baborace-miniaturas`, branch `codex/batidas-comparacoes`, base `0d30cf7`.

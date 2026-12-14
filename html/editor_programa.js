@@ -4,6 +4,14 @@ import {DebugCabecalho} from './debug_cabecalho.js';
 export {cores,elemento} from './programa_visual.js';
 const $=id=>document.getElementById(id);
 const {BLOCOS,LACOS,PARAMETROS,VARIAVEIS_SISTEMA,ALVOS_CONTATO,catalogoAlvosContato,nomeAlvoContato}=window.BaboPrograma;
+const decimaisDebug=new Intl.NumberFormat('pt-BR',{useGrouping:false,minimumFractionDigits:2,maximumFractionDigits:2});
+const inteiroDebug=new Intl.NumberFormat('pt-BR',{useGrouping:false,maximumFractionDigits:0});
+function mostrarValorDebug(out,value,inteiro=false){
+    let text=Number.isFinite(value)?(inteiro?inteiroDebug:decimaisDebug).format(value):'—';
+    if(text==='-0,00')text='0,00';
+    if(out.textContent!==text)out.textContent=text;
+    const title=Number.isFinite(value)?String(value):'Aguardando dados do carrinho';if(out.title!==title)out.title=title;
+}
 export class EditorPrograma {
     constructor({mudou,executar,perguntar,avisar}) {
         this.mudou=mudou;this.executar=executar;this.perguntar=perguntar;this.avisar=avisar;
@@ -105,16 +113,14 @@ export class EditorPrograma {
     atualizarValores(values){
         this.valores=values||{};
         for(const out of document.querySelectorAll('#chips output[data-chave],#chips_execucao output[data-chave]')){
-            const text=String(this.valores[out.dataset.chave]??0);if(out.textContent!==text)out.textContent=text;
+            mostrarValorDebug(out,this.valores[out.dataset.chave]??0);
         }
     }
     atualizarPosicao(posicao){
         this.posicao=posicao;
         for(const out of document.querySelectorAll('#chips output[data-sistema],#chips_execucao output[data-sistema]')){
             const sistema=VARIAVEIS_SISTEMA[out.dataset.sistema],value=posicao?.[sistema.campo];
-            const text=Number.isFinite(value)?value.toLocaleString('pt-BR',{maximumFractionDigits:sistema.eixo?2:0}):'—';
-            if(out.textContent!==text)out.textContent=text;
-            const title=Number.isFinite(value)?String(value):'Aguardando dados do carrinho';if(out.title!==title)out.title=title;
+            mostrarValorDebug(out,value,!!sistema.inteira);
         }
     }
     dropdownVariavel(selected,label,change,tipo){
@@ -173,7 +179,7 @@ export class EditorPrograma {
             }
             for(const v of this.doc.variaveis){
                 const chip=elemento('span',undefined,{class:'chip'});chip.append(elemento('span',v.nome));
-                chip.append(elemento('output',String(this.valores[v.chave]??0),{'data-chave':v.chave,'aria-label':`Valor de ${v.nome}`,'aria-live':'off'}));
+                chip.append(elemento('output','—',{'data-chave':v.chave,'aria-label':`Valor de ${v.nome}`,'aria-live':'off'}));
                 if(id==='chips'){
                     const del=elemento('button','×',{'aria-label':`Excluir variável ${v.nome}`});
                     del.onclick=()=>this.apagarVariavel(v.chave);chip.append(del);
@@ -181,7 +187,7 @@ export class EditorPrograma {
                 root.append(chip);
             }
         }
-        this.atualizarPosicao(this.posicao);this.barra.observarChips();
+        this.atualizarValores(this.valores);this.atualizarPosicao(this.posicao);this.barra.observarChips();
         const visit=(list,pai,repeticoes=0)=>{
             const ol=elemento('ol',undefined,{class:'sequencia_programa'});
             for(let i=0;i<=list.length;i++){

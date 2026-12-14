@@ -53,21 +53,34 @@ async function layout(p){
 
   // Isolate numeric growth from position widths changing as the car coasts.
   await page.evaluate(()=>window.baborace.visual.world.stop(window.baborace.carro,true));
-  // A wider number must trigger the same fallback without resizing the viewport.
-  await program(page,[{id:1,tipo:'definir',destino:'n',valor:1},{id:2,tipo:'delay',valor:12},{id:3,tipo:'definir',destino:'n',valor:1000000000},{id:4,tipo:'delay',valor:1},{id:5,tipo:'definir',destino:'n',valor:1},{id:6,tipo:'loop',blocos:[{id:7,tipo:'delay',valor:1}]}]);
+  // The reserved numeric width keeps both strips steady as value length changes.
+  await program(page,[{id:1,tipo:'definir',destino:'n',valor:1},{id:2,tipo:'delay',valor:12},{id:3,tipo:'definir',destino:'n',valor:1000000000},{id:4,tipo:'delay',valor:1},
+   {id:5,tipo:'definir',destino:'n',valor:-1.5},{id:6,tipo:'delay',valor:1},{id:7,tipo:'definir',destino:'n',valor:.0049},{id:8,tipo:'delay',valor:1},
+   {id:9,tipo:'definir',destino:'n',valor:1},{id:10,tipo:'loop',blocos:[{id:11,tipo:'delay',valor:1}]}]);
   await page.locator('#executar').click();await mode(page,'ambos');await estavel(page);
   const width=await page.evaluate(()=>{
    const comandos=document.getElementById('faixa_comandos').getBoundingClientRect().width,grid=document.getElementById('chips_execucao'),r=grid.getBoundingClientRect();
    return Math.ceil(comandos+Math.max(...[...grid.children].map(e=>e.getBoundingClientRect().right-r.left))+10+160+4);
   });await page.setViewportSize({width,height:1000});await estavel(page);assert.equal(await $modo(page),'ambos');
-  await page.waitForFunction(()=>window.baborace.editor.valores.n===1000000000);await mode(page,'variaveis');
-  await page.waitForFunction(()=>window.baborace.editor.valores.n===1);assert.equal(await $modo(page),'variaveis');
+  await page.waitForFunction(()=>window.baborace.editor.valores.n===1);await page.locator('#mostrar_variaveis').click();
+  const measure=()=>page.evaluate(()=>[...document.querySelectorAll('#chips .chip,#chips_execucao .chip,#chips output,#chips_execucao output')].map(e=>e.getBoundingClientRect().width));
+  const widths=await measure();
+  for(const [value,text] of [[1000000000,'1000000000,00'],[-1.5,'-1,50'],[.0049,'0,00'],[1,'1,00']]){
+   await page.waitForFunction(value=>window.baborace.editor.valores.n===value,value);
+   for(const id of ['chips','chips_execucao']){
+    assert.equal(await page.locator(`#${id} [data-chave=n]`).textContent(),text);
+    assert.equal(await page.locator(`#${id} [data-chave=n]`).getAttribute('title'),String(value));
+    assert.ok((await page.locator(`#${id} output[data-sistema^=posicao]`).allTextContents()).every(t=>/^\d+,\d{2}$/.test(t)));
+   }
+   assert.deepEqual(await measure(),widths);assert.equal(await $modo(page),'ambos');
+  }
+  await page.locator('#fechar_variaveis').click();
   await page.locator('#executar').click();await mode(page,'comandos');await estavel(page);
   // Natural completion and runtime errors both restore the command palette.
   await program(page,[{id:1,tipo:'delay',valor:1}]);await page.locator('#executar').click();await mode(page,'ambos');await mode(page,'comandos');await estavel(page);
   await program(page,[{id:1,tipo:'definir',destino:'n',valor:1000000000},{id:2,tipo:'incrementar',destino:'n',valor:1}]);await page.locator('#executar').click();await page.waitForFunction(()=>document.getElementById('conteudo_barra').dataset.modo!=='comandos');await mode(page,'comandos');await estavel(page);
   assert.match(await page.locator('#aviso').innerText(),/limite numérico/);
-  console.log('PASS: growing numeric values yield space once, smaller values do not reopen the palette, and completion/runtime errors restore it.');
+  console.log('PASS: two fixed decimals and reserved widths keep chips/header steady for whole, large, negative and tiny values; full precision remains in tooltips/runtime; completion/errors restore the palette.');
 
   await leave(page);await page.locator('[data-labirinto="3"]').click();await page.locator('#criar_partida').click();await page.locator('[data-carrinho="1"]').first().click();
   await page.waitForFunction(()=>window.baborace.modo==='grupo');await program(page);await page.setViewportSize({width:390,height:844});
@@ -92,7 +105,7 @@ async function layout(p){
   await pm.waitForFunction(()=>document.getElementById('status_offline').textContent.includes('pronto para treino offline'));
   await pm.waitForFunction(()=>!!navigator.serviceWorker.controller);await mobile.setOffline(true);await pm.reload();await ready(pm);
   assert.equal(await $modo(pm),'comandos');await pm.locator('#executar').tap();await mode(pm,'variaveis');await pm.waitForFunction(()=>window.baborace.editor.valores.n>=4);
-  assert.ok((await pm.evaluate(()=>caches.keys())).includes('baborace-lab-21-publico'));
+  assert.ok((await pm.evaluate(()=>caches.keys())).includes('baborace-lab-22-publico'));
   await pm.locator('#executar').tap();await mode(pm,'comandos');assert.equal(await pm.locator('#comandos').isVisible(),true);assert.deepEqual(errors,[]);
   console.log('PASS: 32 variables plus system values remain scrollable on mobile/landscape; controls stay visible; reduced motion, variable modal and offline PWA execution work.');
  }catch(e){if(page&&!page.isClosed())await page.screenshot({path:'runtime/debug-cabecalho-falha.png'});throw e;}

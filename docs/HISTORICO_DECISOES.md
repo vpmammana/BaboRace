@@ -112,6 +112,7 @@ anteriores. A especificação vigente está em [ESPECIFICACAO.md](ESPECIFICACAO.
 | 104 | Animar ocultação e aparecimento para rastreabilidade visual | Transições de largura, deslocamento e opacidade nos dois sentidos; respeito à preferência de movimento reduzido; §4 |
 | 105 | Permitir definir batidas na parede por Defina, marcando quais variáveis especiais aceitam atribuição; X/Y conservam Vá para | Marca definivel no catálogo, contador como destino explícito e inteiros não negativos; zerar por comando, sem reset automático; §4 |
 | 106 | No Se, dropdown com =, > ou < | Comparador entre os operandos, preservando igualdade em programas anteriores; execução no servidor/treino e biblioteca normalizada; §3 |
+| 107 | Casas decimais fixas no debug para o chip não tremer conforme seu conteúdo muda de largura | Duas casas em posições/variáveis locais, batidas inteiro, área numérica fixa e precisão completa preservada; §4 |
 
 ## Escolhas de implementação desta entrega
 

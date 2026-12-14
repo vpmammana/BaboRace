@@ -73,7 +73,7 @@ async function run(p,key){await p.locator('#executar').click();await p.waitForFu
   await assert.rejects(()=>oldRpc(page,'salvar',{...doc,blocos:[],operacao:randomUUID()}),/Atualizar aplicativo/);
   assert.deepEqual((await rpc(page,'biblioteca','ler',{id:doc.id})).blocos,doc.blocos);
   await run(page,key);assert.equal(await count(page),5);
-  assert.equal(await page.locator('#chips [data-sistema=batidas_parede]').textContent(),'5');assert.equal(await page.locator(`#chips [data-chave="${key}"]`).textContent(),'9');
+  assert.equal(await page.locator('#chips [data-sistema=batidas_parede]').textContent(),'5');assert.equal(await page.locator(`#chips [data-chave="${key}"]`).textContent(),'9,00');
   await page.locator('#publicar').click();await page.waitForFunction(()=>window.baborace.repo.doc.estado==='publicado');const publication=await rpc(page,'biblioteca','ler',{id:doc.id});
   await assert.rejects(()=>oldRpc(page,'criar',{labirinto_id:3,origem_id:doc.id,operacao:randomUUID()}),/Atualizar aplicativo/);
   await page.locator('#biblioteca_jogo').click();const card=page.locator(`[data-versao="${doc.id}"]`);await card.locator('.previa_programa[data-pronto=true]').waitFor();
@@ -103,7 +103,7 @@ async function run(p,key){await p.locator('#executar').click();await p.waitForFu
   assert.deepEqual(await rpc(page,'biblioteca','ler',{id:doc.id}),publication);await pm.locator('#comparacao_2').selectOption('>');await saved(pm);
   await pm.waitForFunction(()=>document.getElementById('status_offline').textContent.includes('pronto para treino offline'));await pm.waitForFunction(()=>!!navigator.serviceWorker.controller);
   await mobile.setOffline(true);await pm.reload();await ready(pm);assert.equal(await pm.locator('#comparacao_2').inputValue(),'>');await run(pm,key);
-  assert.equal(await count(pm),5);assert.ok((await pm.evaluate(()=>caches.keys())).includes('baborace-lab-21-publico'));
+  assert.equal(await count(pm),5);assert.ok((await pm.evaluate(()=>caches.keys())).includes('baborace-lab-22-publico'));
   await mobile.setOffline(false);await pm.waitForFunction(()=>window.baborace.rpc.aberto);
   const cloned=await rpc(pm,'biblioteca','ler',{id:copy.id});await rpc(pm,'biblioteca','salvar',{...cloned,blocos:[],variaveis:[],operacao:randomUUID()});
   assert.equal(sql(`SELECT COUNT(*) n FROM comparacoes_comando WHERE versao_id=${copy.id}`)[0].n,'0');

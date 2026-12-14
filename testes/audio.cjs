@@ -37,7 +37,7 @@ const setVolume=(page,value)=>page.locator('#volume_som').evaluate((input,value)
     await setVolume(page,63);await page.locator('#som').check();await page.reload();await ready(page);
     assert.equal(await page.locator('#volume_som').inputValue(),'63');assert.equal(await page.locator('#nivel_volume').innerText(),'63%');
     assert.equal(await page.locator('#som').isChecked(),true);assert.equal(await page.evaluate(()=>localStorage.getItem('baborace.volume')),'63');
-    await page.evaluate(()=>navigator.serviceWorker.ready);assert.ok((await page.evaluate(()=>caches.keys())).includes('baborace-lab-21-publico'));
+    await page.evaluate(()=>navigator.serviceWorker.ready);assert.ok((await page.evaluate(()=>caches.keys())).includes('baborace-lab-22-publico'));
     console.log('PASS: sound and volume preferences persist after reload and the PWA installs the updated assets.');
 
     const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true}),pm=await mobile.newPage();

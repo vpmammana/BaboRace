@@ -116,6 +116,24 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
   conteúdo. Um laço reavalia a condição em cada passagem. O dropdown entre os
   campos escolhe **=**, **>** ou **<**; comparações estritas, sem tolerância ou Senão.
   Programas anteriores sem operador explícito continuam usando igualdade.
+- **Incremente** tem dropdown **+ / −** antes do operando, padrão +. Sinais
+  iniciais digitados ou colados são ignorados, inclusive no mobile. Números aceitam
+  ponto/vírgula e expoentes; variáveis usam o valor atual com seu sinal algébrico.
+  Valores negativos em programas antigos são preservados; só sua apresentação
+  vira seletor − e magnitude positiva. Alterar uma publicação continua criando
+  rascunho novo. O sinal faz parte da AST/persistência normalizada, sem afetar os
+  campos numéricos de outros comandos.
+- **Distância da parede** (`distancia_parede`) tem direção fixa do mapa
+  (Direita, Esquerda, Acima, Abaixo) e variável de destino criada pelo jogador.
+  Mede na execução o espaço livre desde a borda física do próprio carro até a
+  parede, considerando toda sua largura, formato e rotação. Inclui bordas
+  externas; ignora objetos e outros carros. Medida em unidades do mapa (0–100),
+  independente do zoom, velocidade ou orientação; repetir o comando renova a
+  amostra. Contatos tangenciais e pequenas penetrações do motor usam tolerância
+  0,01; uma parede atrás não bloqueia a leitura para longe dela. Retângulos,
+  círculos e polígonos usam seus contornos físicos, sem depender da imagem.
+  Destino não admite variáveis do carrinho. DDL 022 normaliza direção e sinal
+  com FKs tipadas/cascata; leituras não acompanham a publicação. Linguagem 7/PWA 30.
 - **Repita até** (`repita_ate`) executa os comandos internos pelo menos uma vez
   e avalia a condição **ao final de cada volta**. Quando verdadeira, continua
   depois do bloco; enquanto falsa, repete. Ambos os campos aceitam números,

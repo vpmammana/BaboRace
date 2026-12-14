@@ -1,5 +1,62 @@
 # Handoff — biblioteca, labirintos e objetos do BaboRace, 14/12/2026
 
+## Incremente com sinal e Distância da parede — 14/12/2026
+
+Dev `/srv/baborace-miniaturas`, branch `codex/incremento-distancia`, base `ffe25af`.
+Retorno: `rollback/antes-incremento-distancia-20261214`. DDL **022**, PWA **30**,
+linguagem **7**. Original `/srv/baborace` e sua produção continuam preservados.
+
+Pedido confirmado: Incremente com dropdown +/− antes do número/variável, padrão +,
+ignorando sinais digitados no início do campo. Medir parede com direção e destino
+em dropdowns. O usuário confirmou direções fixas do mapa e leitura a partir da
+borda física do carrinho. A pergunta sobre Repita até foi somente respondida:
+continua executando ao menos uma vez e testando no fim; não houve mudança semântica.
+
+**Implementação:** sinal `-` opcional na AST; ausência/+ mantém soma histórica.
+Números negativos de documentos anteriores são preservados, inclusive publicações:
+a apresentação usa seletor − e magnitude positiva, sem escrever no documento ao
+renderizar. Campo Incremente filtra sinal inicial por teclado, beforeinput e input
+(colagem/mobile), mas mantém sinal de expoente e aceita vírgula/ponto. Outros
+comandos preservam números com sinal. Variáveis mantêm valor algébrico: menos uma
+variável negativa soma. Prévia da biblioteca usa a mesma apresentação.
+
+`distancia_parede` tem `direcao` (direita, esquerda, acima, abaixo) e `destino`
+(variável local declarada). Executa uma amostra no tick do comando, sem guardar
+leituras no programa. O núcleo físico compartilhado mede a translação livre do
+contorno físico na direção fixa: retângulos/polígonos rotacionados são recortados
+pela faixa da parede, círculos usam o arco correspondente. Considera a largura do
+corpo e paredes fora do eixo central; ignora objetos/carrinhos. Inclui quatro
+bordas externas. Unidades do mapa 0–100, independentes de zoom/velocidade/imagem.
+Tolerância 0,01 para tangência/pequenas penetrações laterais ou traseiras do motor;
+não ignora paredes finas no meio da trajetória. Não modifica estado da física.
+
+DDL 022 é aditiva: catálogo/parâmetro de destino, `sinais_incremento_comando` e
+`distancias_parede_comando`, com CHECKs e FKs compostas tipadas, deleção em cascata.
+001–021 intactas. Só sinal negativo precisa de linha, sem reescrever literais
+anteriores. Proteção de cliente antigo considera blocos aninhados, leitura,
+cópia, publicação e tentativa de salvar árvore vazia. Documentação e ajuda atualizadas.
+
+**Verificação:** 47 testes unitários passaram em
+`runtime/incremento-distancia-unit.log` (sensor, aritmética, física, biblioteca,
+Inteiro e Repita até). Integração em `runtime/incremento-distancia-integracao.log`:
+instalação limpa, atualização repetível, administração, editor real, digitação e
+colagem, biblioteca imutável, SQL normalizado/cascata, treino/servidor, celular
+320/390 px e PWA offline. Screenshots `runtime/incremento-distancia-{desktop,mobile}.png`.
+Asserções de DDL/cache das demais suítes atualizadas para 022/30. Teste de Inteiro
+agora identifica explicitamente o dropdown de destino; Incremente tem dois seletores.
+
+Imagens `baborace-fisica-web:incremento-distancia` e
+`baborace-fisica-websocket:incremento-distancia` preparadas. Scripts ignorados no
+live em `runtime/incremento-distancia-{preparar.py,partidas.cjs,imagens.yaml,publicacao.py,publico.cjs}`.
+A verificação pública usa só RPC de catálogo e documento em memória no navegador,
+sem gravar programas nem criar/ocupar corridas. Confirmar jogadores/reservas antes
+do reinício; autorização de uma publicação anterior não se aplica a uma corrida nova.
+
+**Estado da publicação:** todas as suítes selecionadas passaram: administracao,
+incremento_distancia, biblioteca, inteiro e repita_ate. Entrega pronta para
+commit/push e publicação após backup e verificação de jogadores.
+Produção ainda em `ffe25af`, DDL 021, PWA 29. Não aplicadas mudanças ao banco live.
+
 ## Repita até — 14/12/2026
 
 Dev `/srv/baborace-miniaturas`, branch `codex/repita-ate`, base `1b27da9`;

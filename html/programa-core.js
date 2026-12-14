@@ -4,14 +4,14 @@
     else root.BaboPrograma = factory();
 })(typeof globalThis === 'object' ? globalThis : this, function () {
     'use strict';
-    const VERSAO_LINGUAGEM=6;
+    const VERSAO_LINGUAGEM=7;
     const TIPOS = Object.freeze({Fx:'Força X', Fy:'Força Y', va_para_x:'Vá para X', va_para_y:'Vá para Y',
         freio:'Freio', delay:'Espera', repeticao:'Repete', loop:'Loop', definir:'Defina', incrementar:'Incremente', multiplicar:'Multiplique', inteiro:'Inteiro',
-        se:'Se', repita_ate:'Repita até', sair_laco:'Saia do laço', parar:'Pare o programa', bloco:'Bloco', se_tocar:'Se tocar', mostrar_texto:'Mostre texto', limpar_eventos:'Limpar eventos'});
+        se:'Se', repita_ate:'Repita até', sair_laco:'Saia do laço', parar:'Pare o programa', bloco:'Bloco', se_tocar:'Se tocar', mostrar_texto:'Mostre texto', limpar_eventos:'Limpar eventos', distancia_parede:'Distância da parede'});
     const LACOS=Object.freeze(['repeticao','loop','repita_ate']), BLOCOS=Object.freeze([...LACOS,'se','bloco','se_tocar']);
     const CONDICIONAIS=Object.freeze(['se','repita_ate']);
     const PARAMETROS=Object.freeze(Object.fromEntries(Object.keys(TIPOS).map(tipo=>[tipo,Object.freeze(
-        CONDICIONAIS.includes(tipo)?['esquerda','direita']:['loop','sair_laco','parar','bloco','se_tocar','mostrar_texto','limpar_eventos'].includes(tipo)?[]:['valor'])])));
+        CONDICIONAIS.includes(tipo)?['esquerda','direita']:['loop','sair_laco','parar','bloco','se_tocar','mostrar_texto','limpar_eventos','distancia_parede'].includes(tipo)?[]:['valor'])])));
     const VARIAVEIS_SISTEMA=Object.freeze({
         posicao_x:Object.freeze({nome:'posição X',eixo:'x',campo:'x',definivel:false,descricao:'Coordenada do centro do seu carrinho · altere com Vá para X'}),
         posicao_y:Object.freeze({nome:'posição Y',eixo:'y',campo:'y',definivel:false,descricao:'Coordenada do centro do seu carrinho · altere com Vá para Y'}),
@@ -22,6 +22,15 @@
     });
     const ALVOS_CONTATO=Object.freeze({objeto:'Qualquer objeto',carrinho:'Qualquer carrinho',qualquer:'Qualquer um'});
     const COMPARACOES=Object.freeze({'=':'igual a','>':'maior que','<':'menor que'});
+    const SINAIS_INCREMENTO=Object.freeze({'+':'Somar','-':'Subtrair'});
+    const DIRECOES_PAREDE=Object.freeze({
+        direita:Object.freeze({nome:'Direita',x:1,y:0}),esquerda:Object.freeze({nome:'Esquerda',x:-1,y:0}),
+        acima:Object.freeze({nome:'Acima',x:0,y:1}),abaixo:Object.freeze({nome:'Abaixo',x:0,y:-1})
+    });
+    function apresentacaoIncremento(n){
+        const negativo=typeof n.valor==='number'&&n.valor<0;
+        return {sinal:negativo?(n.sinal==='-'?'+':'-'):(n.sinal||'+'),valor:negativo?-n.valor:n.valor};
+    }
     function validaTexto(texto){
         if(typeof texto!=='string'||[...texto].length>120||/[\u0000-\u001f\u007f-\u009f]/u.test(texto))
             throw new Error('Mostre texto: use uma linha de até 120 caracteres. Deixe vazia para apagar.');
@@ -74,6 +83,11 @@
                 if (!n || !Number.isSafeInteger(n.id) || n.id < 1 || n.id > 2147483647 || ids.has(n.id) || ids.size >= 256 || !Object.hasOwn(TIPOS,n.tipo)) throw new Error('Comando inválido ou duplicado.');
                 ids.add(n.id);
                 const out = {id:n.id,tipo:n.tipo};
+                if(n.tipo==='incrementar'&&Object.hasOwn(n,'sinal')){
+                    if(typeof n.sinal!=='string'||!Object.hasOwn(SINAIS_INCREMENTO,n.sinal))throw new Error('Escolha + ou − no Incremente.');
+                    // Missing/+ keeps historical signed operands unchanged, including publications.
+                    if(n.sinal==='-')out.sinal='-';
+                }
                 if(n.tipo==='mostrar_texto')out.texto=validaTexto(n.texto);
                 if(CONDICIONAIS.includes(n.tipo)){
                     const operador=Object.hasOwn(n,'operador')?n.operador:'=';
@@ -82,6 +96,10 @@
                     if(operador!=='=')out.operador=operador;
                 }
                 if(n.tipo==='se_tocar')out.alvo=validaAlvoContato(n.alvo);
+                if(n.tipo==='distancia_parede'){
+                    if(typeof n.direcao!=='string'||!Object.hasOwn(DIRECOES_PAREDE,n.direcao))throw new Error('Escolha a direção: direita, esquerda, acima ou abaixo.');
+                    out.direcao=n.direcao;
+                }
                 for (const parametro of PARAMETROS[n.tipo]) {
                     const valor=n[parametro];
                     if (typeof valor === 'number' && Number.isFinite(valor)) {
@@ -92,7 +110,7 @@
                         out[parametro]={sistema:valor.sistema};
                     } else throw new Error('Escolha um número válido ou uma variável declarada.');
                 }
-                if (['definir','incrementar','multiplicar','inteiro'].includes(n.tipo)) {
+                if (['definir','incrementar','multiplicar','inteiro','distancia_parede'].includes(n.tipo)) {
                     if(typeof n.destino==='string'&&keys.has(n.destino))out.destino=n.destino;
                     else if(n.tipo==='definir'&&n.destino&&typeof n.destino==='object'&&!Array.isArray(n.destino)&&
                         Object.keys(n.destino).length===1&&Object.hasOwn(VARIAVEIS_SISTEMA,n.destino.sistema)&&VARIAVEIS_SISTEMA[n.destino.sistema].definivel){
@@ -126,7 +144,8 @@
     }
     class ProgramaVM {
         constructor(blocos, variaveis, lerSistema=()=>{throw new Error('Posição do carrinho indisponível.');}, lerContato=()=>{throw new Error('Contato do carrinho indisponível.');}, labirinto=null,
-            escreverSistema=()=>{throw new Error('Não foi possível definir a variável do carrinho.');}) {
+            escreverSistema=()=>{throw new Error('Não foi possível definir a variável do carrinho.');},
+            medirParede=()=>{throw new Error('Distância da parede indisponível.');}) {
             const ast=validaPrograma(blocos,variaveis);
             if(labirinto)validaAlvosContato(ast.blocos,labirinto);
             this.valores=Object.fromEntries(ast.variaveis.map(v=>[v.chave,0]));
@@ -135,6 +154,7 @@
             const semContagem=nodes=>nodes.some(n=>['loop','repita_ate'].includes(n.tipo)||(n.blocos&&semContagem(n.blocos)));
             this.continuo=semContagem(ast.blocos);
             this.lerSistema=lerSistema;this.lerContato=lerContato;this.escreverSistema=escreverSistema;
+            this.medirParede=medirParede;
         }
         avaliar(tipo,valor){
             return limite(tipo,typeof valor==='number'?valor:valor.sistema?this.lerSistema(valor.sistema):this.valores[valor.variavel]);
@@ -163,6 +183,11 @@
                 const avaliar=valor=>this.avaliar(n.tipo,valor);
                 if(n.tipo==='parar') {this.stack=[];this.espera=0;this.passos++;return {tipo:n.tipo,id:n.id};}
                 if(n.tipo==='mostrar_texto'||n.tipo==='limpar_eventos'){this.passos++;return {...n};}
+                if(n.tipo==='distancia_parede'){
+                    const value=limite(n.tipo,this.medirParede(n.direcao));
+                    if(value<0||value>100)throw new Error('Distância da parede fora do labirinto.');
+                    this.valores[n.destino]=value;this.passos++;return {...n,valor:value};
+                }
                 if(n.tipo==='sair_laco') {
                     // Discard the nearest loop and any conditional frames inside it.
                     const index=this.stack.findLastIndex(frame=>LACOS.includes(frame.tipo));
@@ -196,7 +221,7 @@
                     if(n.destino?.sistema)this.escreverSistema(n.destino.sistema,validaEscritaSistema(n.destino.sistema,value));
                     else this.valores[n.destino]=value;
                 }
-                if(n.tipo==='incrementar')this.valores[n.destino]=limite('incrementar',this.valores[n.destino]+value);
+                if(n.tipo==='incrementar')this.valores[n.destino]=limite('incrementar',this.valores[n.destino]+(n.sinal==='-'?-value:value));
                 if(n.tipo==='multiplicar')this.valores[n.destino]=limite('multiplicar',this.valores[n.destino]*value);
                 if(n.tipo==='inteiro')this.valores[n.destino]=Math.trunc(value)||0;
                 if(n.tipo==='delay'){this.espera=value-1;this.esperaId=n.id;}
@@ -206,5 +231,5 @@
             return {tipo:'delay',valor:1,id:this.stack.at(-1)?.id??null};
         }
     }
-    return {VERSAO_LINGUAGEM,TIPOS,LACOS,BLOCOS,CONDICIONAIS,PARAMETROS,VARIAVEIS_SISTEMA,ALVOS_CONTATO,COMPARACOES,validaTexto,validaAlvoContato,catalogoAlvosContato,nomeAlvoContato,validaAlvosContato,validaPrograma,validaEscritaSistema,ProgramaVM};
+    return {VERSAO_LINGUAGEM,TIPOS,LACOS,BLOCOS,CONDICIONAIS,PARAMETROS,VARIAVEIS_SISTEMA,ALVOS_CONTATO,COMPARACOES,SINAIS_INCREMENTO,DIRECOES_PAREDE,apresentacaoIncremento,validaTexto,validaAlvoContato,catalogoAlvosContato,nomeAlvoContato,validaAlvosContato,validaPrograma,validaEscritaSistema,ProgramaVM};
 });

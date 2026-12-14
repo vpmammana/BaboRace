@@ -10,6 +10,9 @@ function operation(value) {if(typeof value!=='string'||!/^[a-f0-9-]{36}$/.test(v
 class Biblioteca {
   constructor(pool){this.pool=pool;this.maps=new Map();}
   cliente(request,doc){
+    const sinais=nodes=>nodes.some(n=>n.tipo==='distancia_parede'||(n.tipo==='incrementar'&&n.sinal==='-')||(n.blocos&&sinais(n.blocos)));
+    if(!(request.programa_versao>=7)&&sinais(doc?.blocos||[]))
+      fail('Use Atualizar aplicativo para abrir este programa com sinal no Incremente ou Distância da parede.','atualizar_aplicativo');
     const ate=nodes=>nodes.some(n=>n.tipo==='repita_ate'||(n.blocos&&ate(n.blocos)));
     if(!(request.programa_versao>=6)&&ate(doc?.blocos||[]))
       fail('Use Atualizar aplicativo para abrir este programa com Repita até.','atualizar_aplicativo');
@@ -93,6 +96,8 @@ class Biblioteca {
     const [targets]=await db.execute('SELECT comando_chave,filtro,objeto_colocacao_id,carrinho_id FROM alvos_contato_comando WHERE versao_id=?',[v.id]);
     const [comparisons]=await db.execute('SELECT comando_chave,operador FROM comparacoes_comando WHERE versao_id=?',[v.id]);
     const [texts]=await db.execute('SELECT comando_chave,texto FROM textos_comando WHERE versao_id=?',[v.id]);
+    const [signs]=await db.execute('SELECT comando_chave,sinal FROM sinais_incremento_comando WHERE versao_id=?',[v.id]);
+    const [distances]=await db.execute('SELECT comando_chave,direcao FROM distancias_parede_comando WHERE versao_id=?',[v.id]);
     const byId=new Map(commands.map(c=>[Number(c.chave),{id:Number(c.chave),tipo:c.tipo_codigo,...(BLOCOS.includes(c.tipo_codigo)?{blocos:[]}:{} )}]));
     for(const a of args) {
       const n=byId.get(Number(a.comando_chave));
@@ -102,6 +107,8 @@ class Biblioteca {
     for(const t of targets)byId.get(Number(t.comando_chave)).alvo={tipo:t.filtro,...(t.objeto_colocacao_id!==null?{id:Number(t.objeto_colocacao_id)}:t.carrinho_id!==null?{id:Number(t.carrinho_id)}:{})};
     for(const c of comparisons)if(c.operador!=='=')byId.get(Number(c.comando_chave)).operador=c.operador;
     for(const t of texts)byId.get(Number(t.comando_chave)).texto=t.texto;
+    for(const s of signs)if(s.sinal==='-')byId.get(Number(s.comando_chave)).sinal='-';
+    for(const d of distances)byId.get(Number(d.comando_chave)).direcao=d.direcao;
     const blocks=[];
     for(const c of commands) (Number(c.pai_chave)===0?blocks:byId.get(Number(c.pai_chave)).blocos).push(byId.get(Number(c.chave)));
     return {id:Number(v.id),programa_id:Number(v.programa_id),labirinto_id:Number(v.labirinto_id),titulo:v.titulo,comentario:v.comentario,estado:v.estado,
@@ -129,6 +136,8 @@ class Biblioteca {
           [id,n.id,n.alvo.tipo,n.alvo.tipo==='objeto'?n.alvo.id??null:null,n.alvo.tipo==='carrinho'?n.alvo.id??null:null]);
         if(CONDICIONAIS.includes(n.tipo))await db.execute('INSERT INTO comparacoes_comando (versao_id,comando_chave,tipo_codigo,operador) VALUES (?,?,?,?)',[id,n.id,n.tipo,n.operador||'=']);
         if(n.tipo==='mostrar_texto')await db.execute('INSERT INTO textos_comando (versao_id,comando_chave,texto) VALUES (?,?,?)',[id,n.id,n.texto]);
+        if(n.tipo==='incrementar'&&n.sinal==='-')await db.execute('INSERT INTO sinais_incremento_comando (versao_id,comando_chave,sinal) VALUES (?,?,?)',[id,n.id,n.sinal]);
+        if(n.tipo==='distancia_parede')await db.execute('INSERT INTO distancias_parede_comando (versao_id,comando_chave,direcao) VALUES (?,?,?)',[id,n.id,n.direcao]);
         for(const parametro of PARAMETROS[n.tipo]){
           const valor=n[parametro];
           await db.execute('INSERT INTO argumentos_comando (versao_id,comando_chave,tipo_codigo,parametro,literal,variavel_chave,sistema_codigo) VALUES (?,?,?,?,?,?,?)',

@@ -30,7 +30,7 @@ async function run(p,key,expected){
  const browser=await chromium.launch({executablePath:'/opt/google/chrome/chrome',headless:true,args:['--no-sandbox','--disable-dev-shm-usage']}),errors=[];let page,pm;
  try{
   const context=await browser.newContext({viewport:{width:1440,height:1000}});page=await open(context);page.on('pageerror',e=>errors.push(e.message));
-  const before=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');assert.equal(before.length,21);
+  const before=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');assert.equal(before.length,22);
   let legacy=await rpc(page,'biblioteca','criar',{labirinto_id:3,operacao:randomUUID()});
   legacy=await rpc(page,'biblioteca','salvar',{...legacy,blocos:[{id:1,tipo:'se',esquerda:2,operador:'>',direita:1,blocos:[{id:2,tipo:'limpar_eventos'}]}],operacao:randomUUID()});
   legacy=await rpc(page,'biblioteca','publicar',{id:legacy.id,revisao:legacy.revisao,operacao:randomUUID()});
@@ -108,7 +108,7 @@ async function run(p,key,expected){
   await pm.locator('#comparacao_2').scrollIntoViewIfNeeded();await pm.screenshot({path:'runtime/repita-ate-mobile.png'});
   await pm.waitForFunction(()=>document.getElementById('status_offline').textContent.includes('pronto para treino offline'));await pm.waitForFunction(()=>!!navigator.serviceWorker.controller);
   await mobile.setOffline(true);await pm.reload();await ready(pm);await run(pm,keys.contador,13);
-  assert.ok((await pm.evaluate(()=>caches.keys())).includes('baborace-lab-29-publico'));
+  assert.ok((await pm.evaluate(()=>caches.keys())).includes('baborace-lab-30-publico'));
   await mobile.setOffline(false);await pm.waitForFunction(()=>window.baborace.rpc.aberto);
   await pm.locator('#comando_2').getByRole('button',{name:'Apagar Repita até',exact:true}).tap();await pm.getByRole('dialog',{name:'Quer mesmo apagar?',exact:true}).getByRole('button',{name:'Apagar',exact:true}).tap();await saved(pm);
   assert.equal(sql(`SELECT COUNT(*) n FROM comparacoes_comando WHERE versao_id=${copy.id}`)[0].n,'0');

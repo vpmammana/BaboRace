@@ -11,7 +11,7 @@ const tables=['labirintos','paredes_labirinto','largadas_labirinto','perfis_labi
 const snapshot=()=>Object.fromEntries(tables.map(t=>[t,sql(`SELECT * FROM ${t} ORDER BY 1,2`).map(r=>t==='labirintos'?{...r,nome:'<display name>'}:r)]));
 const rpc=(page,area,acao,data={})=>page.evaluate(({area,acao,data})=>window.baborace.rpc.pedir(area,acao,data),{area,acao,data});
 async function main(){
-    const migrations=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');assert.equal(migrations.length,21);
+    const migrations=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');assert.equal(migrations.length,22);
     const catalog=sql('SELECT id,nome,arquivo,sha256,publicado FROM labirintos WHERE publicado=1 ORDER BY id');
     const ids=names.map(n=>{const found=catalog.filter(l=>l.nome===n);assert.equal(found.length,1,n);return Number(found[0].id);});
     const [,,,simple,bi]=ids;

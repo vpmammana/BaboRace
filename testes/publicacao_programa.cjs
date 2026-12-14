@@ -23,7 +23,7 @@ async function preview(p,id,title,comment,button='#biblioteca_jogo'){
  const browser=await chromium.launch({executablePath:'/opt/google/chrome/chrome',headless:true,args:['--no-sandbox','--disable-dev-shm-usage']}),errors=[];let page,pm;
  try{
   const context=await browser.newContext({viewport:{width:1440,height:1000}});page=await open(context);page.on('pageerror',e=>errors.push(e.message));
-  const migrations=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');assert.equal(migrations.length,21);
+  const migrations=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');assert.equal(migrations.length,22);
   let old=await rpc(page,'biblioteca','criar',{labirinto_id:3,operacao:randomUUID()});
   old=await rpc(page,'biblioteca','salvar',{...old,titulo:'Publicação anterior',blocos:[{id:1,tipo:'delay',valor:1}],operacao:randomUUID()});
   old=await rpc(page,'biblioteca','publicar',{id:old.id,revisao:old.revisao,operacao:randomUUID()});
@@ -98,7 +98,7 @@ async function preview(p,id,title,comment,button='#biblioteca_jogo'){
   await dialog(pm).getByRole('button',{name:'Cancelar',exact:true}).tap();await mobile.setOffline(false);await pm.waitForFunction(()=>window.baborace.rpc.aberto);await saved(pm);
   await metadata(pm,'Publicação sem comentário','');await confirm(pm);const empty=await published(pm);
   assert.equal(empty.comentario,'');await preview(pm,empty.id,'Publicação sem comentário','');
-  assert.ok((await pm.evaluate(()=>caches.keys())).includes('baborace-lab-29-publico'));
+  assert.ok((await pm.evaluate(()=>caches.keys())).includes('baborace-lab-30-publico'));
   assert.deepEqual(await rpc(page,'biblioteca','ler',{id:first.id}),publication);assert.deepEqual(errors,[]);
   console.log('PASS: 320/390 px and short viewport scrolling, cloned prefill, offline metadata recovery, publication after reconnect and hidden empty comment on the card.');
  }catch(e){for(const [p,name] of [[page,'desktop'],[pm,'mobile']])if(p&&!p.isClosed())await p.screenshot({path:`runtime/publicacao-programa-falha-${name}.png`}).catch(()=>{});throw e;}

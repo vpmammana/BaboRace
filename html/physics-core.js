@@ -4,7 +4,7 @@
   else root.BaboFisica=factory(root.planck,root.BaboPrograma);
 })(typeof globalThis==='object'?globalThis:this,function(pl,programa){
 'use strict';
-const {ProgramaVM,VARIAVEIS_SISTEMA,validaEscritaSistema}=programa;
+const {ProgramaVM,VARIAVEIS_SISTEMA,DIRECOES_PAREDE,validaEscritaSistema}=programa;
 const STEP = 1 / 60;
 const COMMAND_TICKS = 18; // The existing editor's 300 ms cycle, independent of display FPS.
 const MAX_STEPS = 10000;
@@ -133,7 +133,11 @@ class PhysicsWorld {
       this.options.onImpact?.({tipo:'impacto',id:++this.impactSequence,tick:this.tick,objetos:ids,
         normal:{x:m.normal.x,y:m.normal.y},forca:strength,velocidade:contact.baboClosing});
     });
-    const wall = (x, y, w, h) => this.world.createBody(pl.Vec2(x,y)).createFixture(pl.Box(w/2,h/2), { friction: .1, restitution: 0,userData:'parede' });
+    this.walls=[];
+    const wall = (x, y, w, h) => {
+      this.walls.push({left:x-w/2,right:x+w/2,bottom:y-h/2,top:y+h/2});
+      return this.world.createBody(pl.Vec2(x,y)).createFixture(pl.Box(w/2,h/2), { friction: .1, restitution: 0,userData:'parede' });
+    };
     for (const p of map.pontos) {
       const x = Number(p.left_percentual), y = Number(p.top_percentual);
       const w = Number(p.right_percentual)-x, h = Number(p.bottom_percentual)-y;
@@ -226,6 +230,46 @@ class PhysicsWorld {
     }else a[VARIAVEIS_SISTEMA[codigo].campo]=value;
     this.contactChanged=true;
   }
+  medirParede(a,direcao){
+    const d=DIRECOES_PAREDE[direcao];if(!d)throw new Error('Direção da parede inválida.');
+    // Fixed map axes. Project the whole collision shape into the wall's strip,
+    // so an off-center wall in the car's path is detected as well as a central one.
+    const project=p=>({u:p.x*d.x+p.y*d.y,v:-p.x*d.y+p.y*d.x}),p=a.profile,c=project(a.body.getPosition());
+    const radius=p.largura/2;
+    const local=p.forma==='poligono'?p.vertices.map(([x,y])=>[x*p.largura,y*p.altura]):
+      [[-radius,-p.altura/2],[radius,-p.altura/2],[radius,p.altura/2],[-radius,p.altura/2]];
+    const vertices=p.forma==='circulo'?[]:local.map(([x,y])=>project(a.body.getWorldPoint(pl.Vec2(x,y))));
+    const minV=p.forma==='circulo'?c.v-radius:Math.min(...vertices.map(p=>p.v));
+    const maxV=p.forma==='circulo'?c.v+radius:Math.max(...vertices.map(p=>p.v));
+    const clip=(points,bound,lower)=>{
+      const result=[];for(let i=0;i<points.length;i++){
+        const a=points[i],b=points[(i+1)%points.length],inside=p=>lower?p.v>=bound:p.v<=bound;
+        if(inside(a))result.push(a);
+        if(inside(a)!==inside(b)){const t=(bound-a.v)/(b.v-a.v);result.push({u:a.u+t*(b.u-a.u),v:bound});}
+      }return result;
+    };
+    let distance=Infinity;
+    for(const wall of this.walls){
+      const corners=[[wall.left,wall.bottom],[wall.right,wall.top]].map(([x,y])=>project({x,y}));
+      const near=Math.min(...corners.map(p=>p.u)),far=Math.max(...corners.map(p=>p.u));
+      const low=Math.min(...corners.map(p=>p.v)),high=Math.max(...corners.map(p=>p.v));
+      // Ignore tangential contact and the physics solver's tiny perpendicular
+      // penetration (up to about 0.005), which must not block a parallel reading.
+      if(Math.min(maxV-low,high-minV)<=.01)continue;
+      let rear,front;
+      if(p.forma==='circulo'){
+        const offset=Math.max(low-c.v,0,c.v-high),extent=Math.sqrt(Math.max(0,radius*radius-offset*offset));
+        rear=c.u-extent;front=c.u+extent;
+      }else{
+        const cut=clip(clip(vertices,low,true),high,false);if(!cut.length)continue;
+        rear=Math.min(...cut.map(p=>p.u));front=Math.max(...cut.map(p=>p.u));
+      }
+      if(far<=rear+.01)continue; // A wall behind the car cannot block this direction.
+      distance=Math.min(distance,Math.max(0,near-front));
+    }
+    if(!Number.isFinite(distance))throw new Error('Não foi possível medir a distância da parede.');
+    return Math.min(100,distance);
+  }
   start(id, nodes, variables) {
     const a = this.actors.get(id); if (!a) throw new Error('Objeto não encontrado.');
     if(a.kind!=='carrinho')throw new Error('Somente carrinhos executam programas.');
@@ -238,7 +282,7 @@ class PhysicsWorld {
         // A program can only write the explicitly permitted state of its own car.
         // Keep contact bookkeeping intact: resetting a resting contact is not a new hit.
         this.definirSistema(a,codigo,value);
-      });
+      },direcao=>this.medirParede(a,direcao));
       a.valores=vm.valores; a.run++;a.program={vm,steps:[],pc:0,continuous:vm.continuo,next:this.tick+COMMAND_TICKS};
       this.report(a,'iniciado'); return;
     }

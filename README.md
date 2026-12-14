@@ -426,8 +426,8 @@ Requisitos: Docker com Compose, Python 3 e um servidor SMTP. Os testes usam
 `/baborace/`.
 
 1. Clone o repositório e entre no diretório. Para reproduzir esta entrega, use
-   o branch `codex/repita-ate` ou um commit posterior que inclua a migração
-   021. Execute `bash deploy/prepare.sh` uma
+   o branch `codex/incremento-distancia` ou um commit posterior que inclua a migração
+   022. Execute `bash deploy/prepare.sh` uma
    primeira vez para gerar senhas aleatórias em `.env`; o script para com uma
    orientação se o SMTP ainda não estiver configurado.
 2. Use [deploy/msmtprc.example](deploy/msmtprc.example) como modelo para
@@ -470,7 +470,7 @@ permanecem na simulação; programas/publicações anteriores não são reescrit
 A migração 018 cria `largadas_labirinto`, com posições opcionais por mapa e
 deleção em cascata. Prévia e publicação aplicam essas posições; mapas anteriores
 sem largadas próprias preservam seu comportamento. Instalações novas e upgrades
-executam a mesma sequência até 021. A migração 019 atualiza os nomes do catálogo
+executam a mesma sequência até 022. A migração 019 atualiza os nomes do catálogo
 e cria Simples/Biaxial Isonômico caso ainda não existam, com geometria, carrinhos,
 perfis, chegadas e evento do Biaxial. Ambos já ficam publicados numa instalação
 vazia; não é necessário montá-los manualmente na administração. A migração
@@ -492,6 +492,17 @@ depois do bloco quando verdadeiro, repete enquanto falso. Aceita comandos intern
 Saia do laço e Pare o programa. Condições nunca atingidas podem ser interrompidas;
 laços vazios não bloqueiam a simulação. PWA 29/linguagem 6 protege os programas novos
 contra clientes antigos. Não altera publicações ou a semântica do comando Se.
+A migração 022 acrescenta **Distância da parede** e o seletor **+ / −** do
+**Incremente**. O sinal padrão é +; sinais digitados/colados no início do campo
+são ignorados. O operando pode ser uma variável, inclusive negativa. Literais
+negativos dos programas antigos são preservados; aparecem como − e magnitude
+positiva no editor. O novo comando mede o espaço livre desde a borda física do
+carrinho até a parede nas direções fixas Direita, Esquerda, Acima ou Abaixo e
+guarda numa variável do jogador. Usa unidades do mapa (0–100), considera todo o
+corpo físico, inclui bordas externas e ignora objetos/carrinhos. Mede somente
+quando executado; use num laço para atualizar. Direção e sinal têm tabelas próprias,
+com FK tipada e cascata; leituras não são gravadas com o programa. PWA 30/linguagem 7
+protege programas com os novos recursos contra clientes desatualizados.
 `schema_migrations` registra a versão e o SHA-256 de cada arquivo aplicado. Não
 altere migrações já aplicadas: acrescente um novo arquivo numerado. O DDL é
 reexecutável e não apaga configurações nem dados dos jogadores.
@@ -567,7 +578,7 @@ NODE_PATH="$PWD/runtime/browser/node_modules" bash testes/administracao.sh
 
 Para conferir especificamente instalação do catálogo, upgrade e seleção dos
 labirintos: `bash testes/administracao.sh catalogo_inicial biblioteca selecao_labirinto`.
-O teste usa volume vazio, aplica a DDL até 021, verifica os dois mapas prontos no
+O teste usa volume vazio, aplica a DDL até 022, verifica os dois mapas prontos no
 motor físico e abre treino/partida compartilhada. Também reconstrói os nomes
 anteriores, reaplica a migração e confere IDs, programas, snapshots e ausência de
 duplicatas. Nenhum teste exige dados ou envio de e-mails de produção.
@@ -581,6 +592,12 @@ Para Repita até: `node --test testes/repita-ate-unit.cjs` e
 `bash testes/administracao.sh repita_ate`. Cobrem condição após o corpo, todos os
 comparadores, laços aninhados, interrupção, espera pelo relógio, dois jogadores,
 DDL limpa/upgrade, persistência, versões antigas, biblioteca, mobile e offline.
+
+Para Incremente e Distância da parede:
+`node --test testes/incremento-distancia-unit.cjs` e
+`bash testes/administracao.sh incremento_distancia`. Cobrem compatibilidade dos
+programas antigos, sinais na digitação/colagem/mobile, direções fixas e geometrias,
+DDL limpa/upgrade, cascata, biblioteca, treino/servidor e execução offline.
 
 O script cria um projeto exclusivo `baborace-admin-test-*` nas portas locais
 18106/18107, executa os testes do motor, administração, câmera, editor, física

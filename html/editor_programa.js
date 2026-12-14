@@ -68,7 +68,7 @@ export class EditorPrograma {
     inserir(tipo){
         if(!this.doc||$('painel_programa').inert)return;
         if(this.todos().length>=256){this.avisar('Use no máximo 256 comandos.');return;}
-        if(['definir','incrementar','multiplicar','inteiro'].includes(tipo)&&!this.doc.variaveis.length&&
+        if(['definir','incrementar','multiplicar','inteiro','distancia_parede'].includes(tipo)&&!this.doc.variaveis.length&&
             !(tipo==='definir'&&Object.values(VARIAVEIS_SISTEMA).some(v=>v.definivel))){this.avisar('Crie uma variável antes de inserir este comando.');return;}
         if(tipo==='sair_laco'){
             let pai=this.cursor.pai;
@@ -80,8 +80,9 @@ export class EditorPrograma {
         if(CONDICIONAIS.includes(tipo)){n.esquerda=this.doc.variaveis.length?{variavel:this.doc.variaveis[0].chave}:0;n.direita=0;}
         if(tipo==='se_tocar')n.alvo={tipo:'qualquer'};
         if(tipo==='mostrar_texto')n.texto='';
+        if(tipo==='distancia_parede')n.direcao='direita';
         if(BLOCOS.includes(tipo))n.blocos=[];
-        if(['definir','incrementar','multiplicar','inteiro'].includes(tipo))n.destino=this.doc.variaveis[0]?.chave||
+        if(['definir','incrementar','multiplicar','inteiro','distancia_parede'].includes(tipo))n.destino=this.doc.variaveis[0]?.chave||
             {sistema:Object.keys(VARIAVEIS_SISTEMA).find(codigo=>VARIAVEIS_SISTEMA[codigo].definivel)};
         const list=this.lista();if(!list){this.cursor={pai:0,indice:0};return this.inserir(tipo);}
         list.splice(this.cursor.indice,0,n);this.cursor.indice++;this.mudou();this.renderizar();
@@ -197,6 +198,25 @@ export class EditorPrograma {
         }
         select.onchange=()=>{if(select.value==='=')delete n.operador;else n.operador=select.value;this.mudou();};return select;
     }
+    dropdownSinal(n){
+        const select=elemento('select',undefined,{id:'sinal_'+n.id,'aria-label':'Sinal do incremento'});
+        const mostrar=window.BaboPrograma.apresentacaoIncremento(n);
+        for(const [sinal,nome] of Object.entries(window.BaboPrograma.SINAIS_INCREMENTO)){
+            const option=elemento('option',sinal==='-'?'−':'+',{value:sinal,title:nome,'aria-label':nome});option.selected=sinal===mostrar.sinal;select.append(option);
+        }
+        select.onchange=()=>{
+            if(typeof n.valor==='number')n.valor=Math.abs(n.valor);
+            if(select.value==='-')n.sinal='-';else delete n.sinal;
+            this.mudou();
+        };return select;
+    }
+    dropdownDirecao(n){
+        const select=elemento('select',undefined,{id:'direcao_'+n.id,'aria-label':'Direção da parede',title:'Direções fixas do mapa; distância a partir da borda física do carrinho.'});
+        for(const [codigo,d] of Object.entries(window.BaboPrograma.DIRECOES_PAREDE)){
+            const option=elemento('option',d.nome,{value:codigo});option.selected=codigo===n.direcao;select.append(option);
+        }
+        select.onchange=()=>{n.direcao=select.value;this.mudou();};return select;
+    }
     renderizar(){
         this.cancelarRolagem();
         if(!this.doc)return;
@@ -228,9 +248,12 @@ export class EditorPrograma {
                 marker.onclick=()=>this.selecionar(pai,i,true);const slot=elemento('li',undefined,{class:'ponto_insercao'});slot.append(marker);ol.append(slot);
                 if(i===list.length)break;
                 const n=list[i],{bloco:li,corpo,linha:line,nivelFilhos}=criarBloco(n,repeticoes,'comando_'+n.id);
+                if(n.tipo==='distancia_parede')line.append(this.dropdownDirecao(n),elemento('span','→'));
                 if(n.destino)line.append(this.dropdownVariavel(n.destino,'Variável de destino',value=>{n.destino=value;this.mudou();},n.tipo));
                 if(n.tipo==='multiplicar')line.append(elemento('span','por'));
                 if(n.tipo==='inteiro')line.append(elemento('span','de'));
+                const sinal=n.tipo==='incrementar'?this.dropdownSinal(n):null;
+                if(sinal)line.append(sinal);
                 if(n.tipo==='se_tocar')line.append(this.dropdownContato(n),elemento('span','então'));
                 if(n.tipo==='mostrar_texto'){
                     const input=elemento('input',undefined,{type:'text',class:'texto_comando',id:'texto_'+n.id,
@@ -242,7 +265,12 @@ export class EditorPrograma {
                 for(const parametro of PARAMETROS[n.tipo]){
                     if(parametro==='direita')line.append(this.dropdownComparacao(n));
                     const label=CONDICIONAIS.includes(n.tipo)?(parametro==='esquerda'?'Lado esquerdo da condição':'Lado direito da condição'):n.tipo==='multiplicar'?'Multiplicador':`Valor de ${window.BaboPrograma.TIPOS[n.tipo]}`;
-                    line.append(campoValor({id:parametro+'_'+n.id,label,valor:n[parametro],variaveis:this.doc.variaveis,mudar:value=>{n[parametro]=value;this.mudou();}}));
+                    line.append(campoValor({id:parametro+'_'+n.id,label,valor:sinal?window.BaboPrograma.apresentacaoIncremento(n).valor:n[parametro],
+                        semSinal:!!sinal,variaveis:this.doc.variaveis,mudar:value=>{
+                            n[parametro]=value;
+                            if(sinal){if(sinal.value==='-')n.sinal='-';else delete n.sinal;}
+                            this.mudou();
+                        }}));
                 }
                 if(n.tipo==='se')line.append(elemento('span','então'));
                 if(n.tipo==='repeticao')line.append(elemento('span','vezes'));

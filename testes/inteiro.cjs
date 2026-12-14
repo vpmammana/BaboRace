@@ -24,7 +24,7 @@ async function run(p,keys){
  const browser=await chromium.launch({executablePath:'/opt/google/chrome/chrome',headless:true,args:['--no-sandbox','--disable-dev-shm-usage']}),errors=[];let page,pm;
  try{
   const context=await browser.newContext({viewport:{width:1440,height:1000}});page=await open(context);page.on('pageerror',e=>errors.push(e.message));
-  const before=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');assert.equal(before.length,21);
+  const before=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');assert.equal(before.length,22);
   let legacy=await rpc(page,'biblioteca','criar',{labirinto_id:3,operacao:randomUUID()});
   legacy=await rpc(page,'biblioteca','salvar',{...legacy,blocos:[{id:1,tipo:'definir',destino:'n',valor:7}],variaveis:[{chave:'n',nome:'n'}],operacao:randomUUID()});
   legacy=await rpc(page,'biblioteca','publicar',{id:legacy.id,revisao:legacy.revisao,operacao:randomUUID()});
@@ -50,7 +50,7 @@ async function run(p,keys){
   for(const tipo of ['definir','inteiro','inteiro','repeticao'])await page.locator(`#comandos [data-tipo=${tipo}]`).click();
   await page.locator('.inserir[data-pai="4"][data-indice="0"]').click();await page.locator('#comandos [data-tipo=incrementar]').click();
   await page.locator('.inserir[data-pai="0"][data-indice="4"]').click();await page.locator('#comandos [data-tipo=inteiro]').click();
-  for(const [id,name] of [[1,'decimal'],[2,'negativo'],[3,'vezes'],[5,'soma'],[6,'decimal']])await page.locator(`#comando_${id} select`).selectOption(keys[name]);
+  for(const [id,name] of [[1,'decimal'],[2,'negativo'],[3,'vezes'],[5,'soma'],[6,'decimal']])await page.locator(`#comando_${id} select[aria-label="Variável de destino"]`).selectOption(keys[name]);
   await page.locator('#valor_1').fill('-2,8');await source(page,2,'decimal');await page.locator('#valor_3').fill('2,8');await source(page,4,'vezes');await source(page,6,'posição X');await saved(page);
   let doc=await page.evaluate(()=>structuredClone(window.baborace.repo.doc));
   assert.deepEqual((await rpc(page,'biblioteca','ler',{id:doc.id})).blocos,doc.blocos);
@@ -93,7 +93,7 @@ async function run(p,keys){
   await source(pm,2,'decimal');await saved(pm);await pm.screenshot({path:'runtime/inteiro-mobile.png'});
   await pm.waitForFunction(()=>document.getElementById('status_offline').textContent.includes('pronto para treino offline'));await pm.waitForFunction(()=>!!navigator.serviceWorker.controller);
   await mobile.setOffline(true);await pm.reload();await ready(pm);await run(pm,keys);
-  assert.ok((await pm.evaluate(()=>caches.keys())).includes('baborace-lab-29-publico'));
+  assert.ok((await pm.evaluate(()=>caches.keys())).includes('baborace-lab-30-publico'));
   await mobile.setOffline(false);await pm.waitForFunction(()=>window.baborace.rpc.aberto);
   await pm.locator('#comando_2').getByRole('button',{name:'Apagar Inteiro',exact:true}).tap();await pm.getByRole('dialog',{name:'Quer mesmo apagar?',exact:true}).getByRole('button',{name:'Apagar',exact:true}).tap();await saved(pm);
   assert.equal(sql(`SELECT COUNT(*) n FROM argumentos_comando WHERE versao_id=${copy.id} AND comando_chave=2`)[0].n,'0');

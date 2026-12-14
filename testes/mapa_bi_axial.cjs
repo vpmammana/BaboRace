@@ -9,7 +9,7 @@ const oldState=()=>['labirintos','paredes_labirinto','perfis_labirinto','carrinh
 async function main(){
     const before=oldState(),models=sql('SELECT * FROM moveis ORDER BY id_chave_movel'),versions=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');
     const savedStarts=sql('SELECT * FROM largadas_labirinto ORDER BY labirinto_id,ordem');
-    assert.equal(versions.length,21);sql('DROP TABLE largadas_labirinto');sql("DELETE FROM schema_migrations WHERE versao='018_largadas_labirinto.sql'");migrate();
+    assert.equal(versions.length,22);sql('DROP TABLE largadas_labirinto');sql("DELETE FROM schema_migrations WHERE versao='018_largadas_labirinto.sql'");migrate();
     for(const s of savedStarts)sql(`INSERT INTO largadas_labirinto (labirinto_id,ordem,x,y) VALUES (${s.labirinto_id},${s.ordem},${s.x},${s.y})`);
     assert.deepEqual(oldState(),before);assert.deepEqual(sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao'),versions);
     sql("DELETE FROM schema_migrations WHERE versao='018_largadas_labirinto.sql'");migrate();

@@ -69,7 +69,7 @@ async function top(p){await p.evaluate(()=>{window.baborace.editor.cancelarRolag
   await mobile.setOffline(true);await pm.reload();await pm.waitForFunction(()=>window.baborace?.modo==='treino'&&!!window.baborace.editor.posicao);
   await pm.evaluate(()=>{const b=window.baborace;b.visual.pausado=true;b.visual.world.start(b.carro,b.repo.doc.blocos,[]);});
   r=await sample(pm,2,{step:true});visible(r);r=await sample(pm,30,{step:true});smooth(r,1);r=await sample(pm,2,{step:true});smooth(r,-1);
-  assert.ok((await pm.evaluate(()=>caches.keys())).includes('baborace-lab-29-publico'));
+  assert.ok((await pm.evaluate(()=>caches.keys())).includes('baborace-lab-30-publico'));
   console.log('PASS: mobile 320/390 px and short viewport, reduced-motion preference, and offline PWA all reveal the current command without moving the maze.');
 
   await page.locator('#sair').click();await page.getByRole('button',{name:'Sair da partida',exact:true}).click();await page.waitForFunction(()=>window.baborace.modo==='lobby');

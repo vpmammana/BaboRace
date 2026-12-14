@@ -12,7 +12,7 @@ const rpc=(page,area,acao,data={})=>page.evaluate(({area,acao,data})=>window.bab
 const settled=page=>page.waitForFunction(()=>window.baborace.repo.doc?.id&&!window.baborace.repo.doc.dirty&&!window.baborace.repo.doc.pending&&!window.baborace.repo.busy);
 async function open(context){const p=await context.newPage();await p.goto(base+'/html/laboratorio.html');await p.waitForFunction(()=>window.baborace?.rpc.aberto);await p.locator('[data-labirinto="3"]').waitFor();return p;}
 async function main(){
-  assert.equal(Number(sql('SELECT COUNT(*) n FROM schema_migrations')[0].n),21);
+  assert.equal(Number(sql('SELECT COUNT(*) n FROM schema_migrations')[0].n),22);
   assert.equal(Number(sql('SELECT COUNT(*) n FROM labirintos WHERE publicado=1')[0].n),5);
   const before=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');
   execFileSync('docker',[...compose,'exec','-T','web','php','/var/www/baborace/php/migrar.php']);
@@ -43,7 +43,7 @@ async function main(){
     await pa.waitForFunction(()=>window.baborace.modo==='treino'&&!!window.baborace.visual.world);
     await pa.locator('#mostrar_variaveis').click();await pa.locator('#criar_variavel').click();await pa.getByLabel('Nome da variável',{exact:true}).fill('contador');await pa.getByRole('button',{name:'Criar',exact:true}).click();await pa.locator('#fechar_variaveis').click();
     for(const type of ['definir','incrementar','multiplicar','Fx'])await pa.locator(`#comandos [data-tipo="${type}"]`).click();
-    await pa.locator('#valor_1').fill('4');await pa.locator('#valor_2').fill('-1');await pa.getByLabel('Multiplicador',{exact:true}).fill('-0.5');
+    await pa.locator('#valor_1').fill('4');await pa.locator('#sinal_2').selectOption('-');await pa.locator('#valor_2').fill('1');await pa.getByLabel('Multiplicador',{exact:true}).fill('-0.5');
     await pa.locator('#valor_1').press('ArrowDown');assert.equal(await pa.locator('#valor_1').inputValue(),'4');
     assert.deepEqual(await pa.evaluate(()=>window.baborace.editor.cursor),{pai:0,indice:1});
     assert.equal(await pa.evaluate(()=>document.activeElement.id),'programa');

@@ -4,7 +4,7 @@ export function fecharOpcoes(){if(aberto){aberto.input.setAttribute('aria-expand
 document.addEventListener('pointerdown',e=>{if(aberto&&!aberto.campo.contains(e.target)&&!aberto.lista.contains(e.target))fecharOpcoes();});
 document.addEventListener('scroll',e=>{if(aberto&&!aberto.lista.contains(e.target))fecharOpcoes();},true);
 window.addEventListener('resize',fecharOpcoes);
-export function campoValor({id,label,valor,variaveis,mudar}){
+export function campoValor({id,label,valor,variaveis,mudar,semSinal=false}){
     // System references have their own namespace; old user variables keep their keys/names.
     const opcoes=[...Object.entries(window.BaboPrograma.VARIAVEIS_SISTEMA).map(([sistema,v])=>({sistema,
         nome:variaveis.some(local=>local.nome.toLocaleLowerCase('pt-BR')===v.nome.toLocaleLowerCase('pt-BR'))?v.nome+' (carrinho)':v.nome})),...variaveis];
@@ -14,7 +14,23 @@ export function campoValor({id,label,valor,variaveis,mudar}){
     const botao=elemento('button','▾',{type:'button',class:'abrir_variaveis','aria-label':'Escolher variável para '+label,'aria-haspopup':'listbox','aria-expanded':'false'});
     const ajustar=()=>campo.style.setProperty('--valor-caracteres',Math.max(3,input.value.length)+'ch');
     input.value=Number.isFinite(valor)?String(valor):opcoes.find(selecionada)?.nome||'';ajustar();
+    if(semSinal){
+        input.title='Escolha + ou − no seletor do Incremente; digite somente o número ou escolha uma variável.';
+        const noInicio=()=>!input.value.slice(0,input.selectionStart??0).trim();
+        input.addEventListener('keydown',e=>{if(['+','-','−'].includes(e.key)&&noInicio()){e.preventDefault();e.stopPropagation();}});
+        input.addEventListener('beforeinput',e=>{
+            if(e.inputType==='insertText'&&/^[+\-−]+$/u.test(e.data||'')&&noInicio())e.preventDefault();
+        });
+    }
     input.oninput=()=>{
+        if(semSinal){
+            // Also covers paste, mobile keyboards, IME and autofill. Exponent
+            // signs (1e-3) remain valid: only an operand's leading sign is ignored.
+            const old=input.value,limpo=old.replace(/^[\s+\-−]+/u,prefix=>prefix.replace(/[+\-−]/gu,''));
+            if(limpo!==old){const cursor=input.selectionStart??old.length;input.value=limpo;
+                const removed=old.slice(0,cursor).length-old.slice(0,cursor).replace(/^[\s+\-−]+/u,prefix=>prefix.replace(/[+\-−]/gu,'')).length;
+                input.setSelectionRange(Math.max(0,cursor-removed),Math.max(0,cursor-removed));}
+        }
         fecharOpcoes();const text=input.value.trim().replace(',','.');
         const numero=text!==''&&/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(text)?Number(text):NaN;
         valor=Number.isFinite(numero)?numero:null;

@@ -53,6 +53,21 @@ ao motor comum e ao catálogo SQL, mantendo o mesmo endereço e checkout de exec
    Digitar muda para literal; aceita ponto ou vírgula decimal. Alt+↓ abre a lista,
    setas/Enter escolhem e Escape fecha. O dropdown de destino não recebe o rótulo
    visual redundante "Variável". Repete mostra "vezes" depois do campo.
+   **Incremente** agora tem um dropdown **+ / −** antes do operando, padrão **+**.
+   Digite a magnitude sem sinal; +/− iniciais são ignorados também ao colar e no
+   teclado mobile. Escolher uma variável usa seu valor atual: subtrair uma variável
+   negativa soma o módulo. Programas antigos com `valor:-5` continuam intactos e
+   executam igual; o editor/prévia exibem **− 5**, sem converter a publicação.
+   **Distância da parede** tem direção **Direita/Esquerda/Acima/Abaixo** e destino
+   numa variável do jogador. São eixos fixos do mapa, independentes da orientação
+   ou velocidade do carro. Mede o espaço livre desde a borda do corpo físico até
+   a parede, considerando a largura do carro, inclusive paredes fora do seu eixo
+   central. Inclui bordas externas, ignora outros carros e objetos. A unidade é
+   a do mapa (0–100), sem depender do zoom ou de pixels. É uma amostra no instante
+   do comando; repetir em um laço renova a medida. Encostado na direção medida dá
+   zero, com tolerância geométrica de 0,01 unidade para contatos tangenciais e
+   pequenas penetrações numéricas do motor. Usa retângulos, círculos ou polígonos
+   físicos, inclusive com rotação, e não as dimensões da imagem.
    **Inteiro** guarda a parte inteira de um número ou variável no destino escolhido:
    `2,8 → 2`, `−2,8 → −2` e `−0,8 → 0`, sem arredondar. Pode ler as variáveis do
    carrinho ou usar a mesma variável do jogador como origem e destino; escreve
@@ -66,7 +81,7 @@ ao motor comum e ao catálogo SQL, mantendo o mesmo endereço e checkout de exec
    **posição X** e **posição Y** são permanentes e de leitura, inclusive com zero
    declarações. Mostram o centro do seu carrinho na escala do labirinto (0–100),
    X para a direita e Y para cima. Aparecem nos campos de valor/condição, mas não
-   nos destinos de Defina/Incremente/Multiplique/Inteiro nem têm botão de exclusão.
+   nos destinos de Defina/Incremente/Multiplique/Inteiro/Distância da parede nem têm botão de exclusão.
    Os chips acompanham a posição exibida, com duas casas decimais fixas e valor
    completo no tooltip, sem alterar o rascunho. O interpretador consulta a posição
    física de seu próprio carrinho no instante da instrução, também após novo
@@ -76,7 +91,7 @@ ao motor comum e ao catálogo SQL, mantendo o mesmo endereço e checkout de exec
    Use `Defina batidas na parede como 0` no começo para reiniciar a contagem.
    Aceita inteiros de 0 a 10⁹, literais ou lidos de outra variável; próximas batidas
    somam a esse valor. Executar novamente não zera automaticamente. X/Y continuam
-   usando Vá para X/Y, e Incremente/Multiplique/Inteiro têm somente destinos locais.
+   usando Vá para X/Y, e Incremente/Multiplique/Inteiro/Distância da parede têm somente destinos locais.
    **cronômetro (s)** conta segundos de simulação desde a entrada no carrinho.
    Todos usam os mesmos passos de 1/60 s; a velocidade do carro/navegador não
    altera o ritmo no grupo. **Defina cronômetro como 0** reinicia só o seu relógio.
@@ -259,6 +274,15 @@ reescritos. AST tem `tipo:"repita_ate"`, os dois operandos, `blocos` e `operador
 opcional (`=` se omitido). PWA 29/linguagem 6: clientes antigos precisam atualizar
 antes de abrir/copiar/alterar/publicar programas com esse bloco; antigos continuam
 acessíveis. Operadores e argumentos são apagados em cascata com o bloco e filhos.
+
+A 022 acrescenta o tipo `distancia_parede`, seu argumento normalizado `destino` e
+`distancias_parede_comando` (direção obrigatória), além de
+`sinais_incremento_comando` para o `sinal:'-'` do Incremente. Ambas usam FK composta
+com o tipo do comando e deleção em cascata. Sinal ausente/+ preserva a soma antiga;
+valores negativos anteriores não são reescritos. AST do sensor contém só direção e
+destino; a leitura atual vive na simulação. PWA 30/linguagem 7 exige atualização
+antes de abrir, copiar, salvar ou publicar programas com esses recursos, inclusive
+quando estão aninhados. Servidor e treino usam o mesmo código.
 
 | Entidade | Tabelas e responsabilidade |
 | --- | --- |

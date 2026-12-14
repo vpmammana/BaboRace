@@ -54,13 +54,38 @@ antigos, duas execuções no servidor com outro jogador, clone imutável, celula
 biblioteca, Se tocar, texto/cronômetro e atualização PWA passaram em banco novo
 (`runtime/limpar-eventos-regressao-conferida.log`). A primeira tentativa parou
 na suíte de câmera por `UND_ERR_SOCKET` em um GET local; a execução completa
-seguinte passou sem alterar o código da câmera. A publicação será registrada
-nesta seção após verificar o ambiente público.
+seguinte passou sem alterar o código da câmera.
+
+Implementação **`e5747ff`**, publicada em **14/12/2026 às 10h27 (America/Bahia)**
+em `/srv/baborace-biblioteca`, URL `https://host.simserv.com.br/baborace-fisica/`.
+Branch e tag de retorno enviados ao GitHub. Imagens testadas web/WS:
+`baborace-fisica-web:limpar-eventos` e `baborace-fisica-websocket:limpar-eventos`
+(também apontadas por `:latest`). Migração 016 registrada com checksum exato.
+Os quatro labirintos tinham zero partidas, jogadores e reservas nas duas
+conferências anteriores; somente web e WS experimentais foram recriados.
+Banco experimental e três containers do original mantiveram IDs e início;
+todos os seis containers saudáveis.
+
+Conferência pública passou: assets e motores embutidos coincidem com o commit,
+PWA 25/linguagem 4, paleta e bloco sem operandos, layout 320/390/1440 px e duas
+execuções da cópia da publicação 33 no navegador. Sem limpeza reproduz 40,8/6,3 s;
+com limpeza completa 41,1/41,1 s. Fixture apenas na memória do navegador, sem
+entrar em partida ou gravar programa público. As seis publicações e os quatro
+pacotes de labirinto foram comparados antes/depois e permaneceram idênticos.
+Usar **Atualizar aplicativo**; depois inserir o novo comando após os dois Vá para
+no rascunho do usuário e publicar uma nova versão quando desejado.
+
+Backup protegido:
+`/srv/backups/baborace-fisica/antes-limpar-eventos-20261214-102626.sql` (0600).
+Imagens antigas preservadas em `:antes-limpar-eventos-20261214`. Manifesto,
+auditoria, scripts, logs de deploy/migração/conferência e screenshots estão em
+`runtime/limpar-eventos-*` no checkout de execução. Principais logs:
+`publicacao.log`, `publico.log` e `publicacoes-conferidas.log` com esse prefixo.
 
 Original `/srv/baborace` preservado, inclusive suas alterações locais anteriores.
-Execução pública ainda em `/srv/baborace-biblioteca`, commit `46e3ca4`, PWA 24,
-linguagem 3 e DDL 015 até a publicação registrada abaixo. Não reiniciar partida
-ocupada sem autorização específica; conferir vagas/jogadores/reservas antes.
+Execução pública em `/srv/baborace-biblioteca`, implementação `e5747ff`, PWA 25,
+linguagem 4 e DDL 016. Não reiniciar partida ocupada sem autorização específica;
+conferir vagas/jogadores/reservas antes.
 Não retornar a motor sem suporte a linguagem 4 após salvar programas novos:
 preferir correção compatível; backup/retorno devem preservar essas publicações.
 

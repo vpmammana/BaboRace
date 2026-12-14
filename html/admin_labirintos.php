@@ -14,13 +14,15 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
                 if (!in_array($file,lab_mapas(),true)) throw new InvalidArgumentException('Escolha um mapa disponível.');
                 $path=__DIR__.'/'.$file;$hash=hash_file('sha256',$path);
                 lab_query($db,'INSERT INTO labirintos (nome,arquivo,sha256) VALUES (?,?,?)',[$name,$file,$hash]);$id=$db->insert_id;
-                lab_geometria($db,$id,json_decode(file_get_contents($path),true,512,JSON_THROW_ON_ERROR));
+                $map=json_decode(file_get_contents($path),true,512,JSON_THROW_ON_ERROR);
+                lab_geometria($db,$id,$map);lab_largadas_chegada($db,$id,$map);
             } elseif ($action==='clonar') {
                 $source=lab_query($db,'SELECT * FROM labirintos WHERE id=?',[$id])->get_result()->fetch_assoc();
                 if (!$source) throw new InvalidArgumentException('Labirinto não encontrado.');
                 $name=lab_nome($_POST['nome']??'');$old=$id;
                 lab_query($db,'INSERT INTO labirintos (nome,arquivo,sha256,origem_id) VALUES (?,?,?,?)',[$name,$source['arquivo'],$source['sha256'],$old]);$id=$db->insert_id;
                 lab_query($db,'INSERT INTO paredes_labirinto SELECT ?,ordem,esquerda,topo,direita,baixo FROM paredes_labirinto WHERE labirinto_id=?',[$id,$old]);
+                lab_query($db,'INSERT INTO largadas_labirinto SELECT ?,ordem,x,y FROM largadas_labirinto WHERE labirinto_id=?',[$id,$old]);
                 $links=[];
                 foreach (lab_query($db,'SELECT * FROM labirinto_objetos WHERE labirinto_id=? ORDER BY id',[$old])->get_result()->fetch_all(MYSQLI_ASSOC) as $obj) {
                     lab_query($db,'INSERT INTO labirinto_objetos (labirinto_id,objeto_id,x,y,angulo,largura,altura) VALUES (?,?,?,?,?,?,?)',[$id,$obj['objeto_id'],$obj['x'],$obj['y'],$obj['angulo'],$obj['largura'],$obj['altura']]);$links[(int)$obj['id']]=$db->insert_id;

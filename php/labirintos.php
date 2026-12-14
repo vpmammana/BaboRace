@@ -31,6 +31,37 @@ function lab_geometria(mysqli $db,int $id,array $map): void {
         lab_query($db,'INSERT INTO paredes_labirinto (labirinto_id,ordem,esquerda,topo,direita,baixo) VALUES (?,?,?,?,?,?)',[$id,$order,...$coords]);
     }
 }
+// Optional map metadata is imported in the same transaction as the walls.
+function lab_largadas_chegada(mysqli $db,int $id,array $map): void {
+    if (array_key_exists('largadas',$map)) {
+        $starts=$map['largadas'];
+        if (!is_array($starts)||!array_is_list($starts)||!$starts||count($starts)>128) throw new InvalidArgumentException('Use de 1 a 128 posições de largada.');
+        foreach ($starts as $order=>$start) {
+            if (!is_array($start)) throw new InvalidArgumentException('Posição de largada inválida.');
+            lab_query($db,'INSERT INTO largadas_labirinto (labirinto_id,ordem,x,y) VALUES (?,?,?,?)',[$id,$order,lab_number($start['x']??null,0,100),lab_number($start['y']??null,0,100)]);
+        }
+    }
+    if (array_key_exists('chegada',$map)) {
+        $finish=$map['chegada'];
+        if (!is_array($finish)) throw new InvalidArgumentException('Chegada inválida.');
+        $model=$db->query("SELECT o.*,p.forma,p.largura,p.altura FROM objetos o JOIN perfis_fisicos p ON p.id=o.perfil_fisico_id WHERE o.aparencia='chegada' AND o.corpo='estatico' AND o.comportamento='objetivo' AND p.forma='retangulo' ORDER BY o.id LIMIT 1")->fetch_assoc();
+        if (!$model) throw new InvalidArgumentException('Cadastre um modelo de chegada estática retangular antes de importar este mapa.');
+        [$width,$height]=lab_dimensoes_chegada($finish,$model);
+        lab_query($db,'INSERT INTO labirinto_objetos (labirinto_id,objeto_id,x,y,angulo,largura,altura) VALUES (?,?,?,?,?,?,?)',[$id,$model['id'],lab_number($finish['x']??null,0,100),lab_number($finish['y']??null,0,100),lab_number($finish['angulo']??0,-6.284,6.284),$width,$height]);
+        lab_query($db,"INSERT INTO eventos_labirinto (labirinto_id,origem_objeto_id,tipo_codigo) VALUES (?,?,'concluir')",[$id,$db->insert_id]);
+    }
+}
+function lab_carrinhos_rascunho(mysqli $db,int $id): array {
+    $cars=$db->query('SELECT p.*,m.perfil_fisico_id AS perfil_origem_id,c.id AS actor_id,m.nome_movel AS actor_nome,m.x_inicial AS x,m.y_inicial AS y,(SELECT f.photo_filename_fantasia FROM moveis_fantasias mf JOIN fantasias f ON f.id_chave_fantasia=mf.id_fantasia WHERE mf.id_movel=m.id_chave_movel ORDER BY mf.ordem LIMIT 1) AS imagem FROM carrinhos c JOIN moveis m ON m.id_chave_movel=c.movel_id JOIN perfis_fisicos p ON p.id=m.perfil_fisico_id ORDER BY c.id')->fetch_all(MYSQLI_ASSOC);
+    $starts=lab_query($db,'SELECT x,y FROM largadas_labirinto WHERE labirinto_id=? ORDER BY ordem',[$id])->get_result()->fetch_all(MYSQLI_ASSOC);
+    if ($starts) {
+        // Slot order maps to stable car-ID order. Extra models have no slot in this maze.
+        $cars=array_slice($cars,0,count($starts));
+        foreach ($cars as $index=>&$car) { $car['x']=$starts[$index]['x'];$car['y']=$starts[$index]['y']; }
+        unset($car);
+    }
+    return $cars;
+}
 function lab_dimensoes_chegada(array $input,array $model): array {
     if ($model['aparencia']!=='chegada') return [null,null];
     if ($model['forma']!=='retangulo') throw new InvalidArgumentException('Use um perfil retangular para a chegada.');
@@ -50,7 +81,7 @@ function lab_previa(mysqli $db,int $id,bool $published): array {
         $cars=lab_query($db,'SELECT p.*,c.carrinho_id AS actor_id,c.nome AS actor_nome,c.imagem,c.x,c.y FROM carrinhos_labirinto c JOIN perfis_labirinto p ON p.labirinto_id=c.labirinto_id AND p.perfil_origem_id=c.perfil_origem_id WHERE c.labirinto_id=? ORDER BY c.carrinho_id',[$id])->get_result()->fetch_all(MYSQLI_ASSOC);
         $objects=lab_query($db,'SELECT p.*,COALESCE(lo.largura,p.largura) AS largura,COALESCE(lo.altura,p.altura) AS altura,-lo.id AS actor_id,lo.x,lo.y,lo.angulo,o.nome AS actor_nome,o.imagem,o.corpo,o.comportamento,o.aparencia FROM labirinto_objetos lo JOIN modelos_objetos_labirinto o ON o.labirinto_id=lo.labirinto_id AND o.objeto_id=lo.objeto_id JOIN perfis_labirinto p ON p.labirinto_id=o.labirinto_id AND p.perfil_origem_id=o.perfil_origem_id WHERE lo.labirinto_id=? ORDER BY lo.id',[$id])->get_result()->fetch_all(MYSQLI_ASSOC);
     } else {
-        $cars=$db->query('SELECT p.*,c.id AS actor_id,m.nome_movel AS actor_nome,m.x_inicial AS x,m.y_inicial AS y,(SELECT f.photo_filename_fantasia FROM moveis_fantasias mf JOIN fantasias f ON f.id_chave_fantasia=mf.id_fantasia WHERE mf.id_movel=m.id_chave_movel ORDER BY mf.ordem LIMIT 1) AS imagem FROM carrinhos c JOIN moveis m ON m.id_chave_movel=c.movel_id JOIN perfis_fisicos p ON p.id=m.perfil_fisico_id ORDER BY c.id')->fetch_all(MYSQLI_ASSOC);
+        $cars=lab_carrinhos_rascunho($db,$id);
         $objects=lab_query($db,'SELECT p.*,COALESCE(lo.largura,p.largura) AS largura,COALESCE(lo.altura,p.altura) AS altura,-lo.id AS actor_id,lo.x,lo.y,lo.angulo,o.nome AS actor_nome,o.imagem,o.corpo,o.comportamento,o.aparencia FROM labirinto_objetos lo JOIN objetos o ON o.id=lo.objeto_id JOIN perfis_fisicos p ON p.id=o.perfil_fisico_id WHERE lo.labirinto_id=? ORDER BY lo.id',[$id])->get_result()->fetch_all(MYSQLI_ASSOC);
     }
     $actor=function(array $r): array {
@@ -65,10 +96,9 @@ function lab_previa(mysqli $db,int $id,bool $published): array {
 function lab_snapshot(mysqli $db,int $id): void {
     lab_query($db,'INSERT INTO perfis_labirinto (labirinto_id,perfil_origem_id,nome,forma,largura,altura,massa,amortecimento,atrito,elasticidade,rotacao,vertices)
         SELECT ?,id,nome,forma,largura,altura,massa,amortecimento,atrito,elasticidade,rotacao,vertices FROM perfis_fisicos',[$id]);
-    lab_query($db,'INSERT INTO carrinhos_labirinto (labirinto_id,carrinho_id,perfil_origem_id,nome,imagem,x,y)
-        SELECT ?,c.id,m.perfil_fisico_id,m.nome_movel,
-        (SELECT f.photo_filename_fantasia FROM moveis_fantasias mf JOIN fantasias f ON f.id_chave_fantasia=mf.id_fantasia WHERE mf.id_movel=m.id_chave_movel ORDER BY mf.ordem LIMIT 1),
-        m.x_inicial,m.y_inicial FROM carrinhos c JOIN moveis m ON m.id_chave_movel=c.movel_id',[$id]);
+    foreach (lab_carrinhos_rascunho($db,$id) as $car) {
+        lab_query($db,'INSERT INTO carrinhos_labirinto (labirinto_id,carrinho_id,perfil_origem_id,nome,imagem,x,y) VALUES (?,?,?,?,?,?,?)',[$id,$car['actor_id'],$car['perfil_origem_id'],$car['actor_nome'],$car['imagem'],$car['x'],$car['y']]);
+    }
     lab_query($db,'INSERT INTO modelos_objetos_labirinto (labirinto_id,objeto_id,perfil_origem_id,nome,corpo,comportamento,imagem,deformacao,aparencia)
         SELECT DISTINCT lo.labirinto_id,o.id,o.perfil_fisico_id,o.nome,o.corpo,o.comportamento,o.imagem,o.deformacao,o.aparencia FROM labirinto_objetos lo JOIN objetos o ON o.id=lo.objeto_id WHERE lo.labirinto_id=?',[$id]);
 }

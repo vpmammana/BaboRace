@@ -2,72 +2,106 @@
 
 Arquivo: [`html/mapa_bi_axial.json`](../html/mapa_bi_axial.json).
 
-![Prévia com largada, chegada e percurso sugerido](mapa_bi_axial.svg)
+![Largadas, chegada e percurso pelos quatro quadrantes](mapa_bi_axial.svg)
 
-O mapa usa o formato nativo `pontos`, com as quatro coordenadas percentuais de
-cada parede. A escala é de 0 a 100; X cresce para a direita e Y para cima, como
-os comandos e a prévia administrativa. O JSON contém somente geometria.
+Revisão de 14/12/2026: substitui as quadras isoladas por ruas em zigue-zague,
+fecha a ligação superior entre quadrantes e define largadas e chegada no JSON.
+A escala é de 0 a 100; X cresce para a direita e Y para cima.
 
-## Desenho e capacidade
+## Percurso e equilíbrio
 
-- Simetria exata nos eixos X = 50 e Y = 50. Cada quadrante tem quatro quadras
-  quadradas de 6 × 6, com o mesmo desenho espelhado.
-- Ruas e passagens têm largura livre de 12 unidades. Com o perfil atual de
-  carrinho de 4 × 1,5, duas faixas com centros separados por 5 unidades deixam
-  espaço para ultrapassagem. Capacidade planejada: oito participantes, em
-  conjunto; não oito carros lado a lado.
-- Quatro passagens ligam os quadrantes, nos centros (25, 50), (50, 25),
-  (75, 50) e (50, 75). Todas as ruas pertencem à mesma região conectada.
-- Largada sugerida no quadrante superior esquerdo (Q1); chegada no superior
-  direito (Q2). O percurso ilustrado visita Q1 → Q3 → Q4 → Q2. Existem outras
-  rotas; atravessar os quatro quadrantes é um desafio sugerido, não uma regra
-  automaticamente imposta pelas paredes.
+- Os quatro quadrantes repetem o mesmo desenho de duas paredes alternadas,
+  espelhado em X e Y. A **ligação entre quadrantes** deixa de ter simetria vertical:
+  fechar a passagem superior é necessário para obrigar o percurso
+  **superior esquerdo → inferior esquerdo → inferior direito → superior direito**.
+- As três passagens ficam em **(25, 50), (50, 9,5) e (75, 50)**. Bloquear qualquer
+  uma delas impede chegar ao final. Não há atalho entre os quadrantes superiores.
+- Vias e portais têm pelo menos **12 unidades de largura**, com duas faixas
+  verificadas para o perfil atual de **4 × 1,5**. A proposta são oito participantes
+  com ultrapassagens; não oito carros lado a lado em todas as ruas.
+- Largadas escalonadas, com todos voltados para a direita e pelo menos **15,5
+  unidades até a primeira curva de referência**. Nenhum carrinho começa diante
+  de uma quadra próxima ou precisa ser reposicionado pelo motor físico.
+- Chegada quadriculada em **X = 57, Y = 94**, largura **12**, altura **2**, rotação
+  **0**. É um objetivo estático sem bloqueio físico, com evento **Concluir objetivo**.
 
-## Inserção pela administração
-
-Em **Labirintos e objetos → Novo labirinto a partir de arquivo**, informe um nome,
-selecione **mapa_bi_axial.json** e clique em **Criar rascunho de labirinto**.
-O arquivo fica no mesmo diretório `html/` dos outros mapas. A listagem aceita
-nomes `mapa_*.json`, mantendo a validação de geometria e os arquivos anteriores.
-
-Para marcar o final da corrida, coloque um objeto **Chegada** em **X = 93, Y = 93**,
-com largura **10**, altura **3**, proporção personalizada e rotação **0**.
-Configure o evento de conclusão conforme a atividade. Depois confira a prévia
-e publique o labirinto para ele aparecer na escolha de partidas.
-
-O arquivo não cria carrinhos, objetos, eventos ou uma partida. O cadastro atual
-tem seis carrinhos; criar este mapa não aumenta esse número. Oito posições de
-largada foram verificadas no motor físico, para quando houver oito cadastrados:
-
-| Fila | Y | X do carro à esquerda | X do carro à direita |
+| Posição de largada | X | Y | Curvas no percurso de referência |
 | --- | --- | --- | --- |
-| 1 | 93 | 5 | 10 |
-| 2 | 90 | 5 | 10 |
-| 3 | 87 | 5 | 10 |
-| 4 | 84 | 5 | 10 |
+| 1 | 13,5 | 83,5 | 19 |
+| 2 | 15,5 | 85,5 | 19 |
+| 3 | 17,5 | 87,5 | 19 |
+| 4 | 19,5 | 89,5 | 19 |
+| 5 | 21,5 | 91,5 | 19 |
+| 6 | 23,5 | 93,5 | 19 |
+| 7 | 25,5 | 95,5 | 19 |
+| 8 | 27,5 | 97,5 | 19 |
 
-Essas posições são recomendações; a importação atual usa as posições cadastradas
-dos carrinhos. Os seis pontos de partida atuais também ficam na via esquerda.
+Como **Y − X = 70** em todas as largadas, a primeira reta horizontal compensa a
+distância vertical adicional. O percurso ilustrado mede **416,5 unidades até o
+contato com a chegada**, igualmente para todos. A busca independente em uma grade
+de 0,5 unidade, considerando o tamanho do carro e movimentos horizontais/verticais,
+encontrou o mesmo mínimo: **354 unidades e 19 curvas**, para todas as oito posições.
 
-## Ideias para Repete e Se
+Permitindo diagonais e contornando as paredes com uma folga de 0,05 unidade,
+os menores trajetos medem de **266,66 a 273,65 unidades**: diferença máxima de
+**2,63%**. Esses cálculos medem equilíbrio geométrico; não são uma previsão de
+probabilidade de vitória. Programa, velocidade e colisões continuam afetando a corrida.
 
-Os cruzamentos de cada quadrante estão separados por **18 unidades**. Os centros
-das ruas são X = 7, 25, 43 na metade esquerda, e X = 57, 75, 93 na direita;
-Y usa os mesmos valores. As travessias entre metades medem 14 unidades entre
-os centros das ruas vizinhas ao divisor.
+## Importação e persistência
 
-Uma sequência de dois deslocamentos pode ser colocada em **Repete 2 vezes**
-para fazer a escada de cada quadrante. **Se** pode consultar posição X/Y ou uma
-variável de etapa para escolher o próximo trecho, inverter a direção e decidir
-quando seguir para outro quadrante. **Se tocar Chegada** pode mostrar uma mensagem
-e terminar o programa. As distâncias são coordenadas do mapa; força e tempo
-precisam ser ajustados pelo programa, considerando a física do carrinho.
+Em **Administração → Labirintos e objetos → Novo labirinto a partir de arquivo**,
+informe o nome, selecione **mapa_bi_axial.json** e crie o rascunho. A prévia já mostra
+os carrinhos nas novas posições e a chegada colocada. Confira e use **Publicar
+labirinto** para disponibilizá-lo na escolha de partidas.
 
-## Validação
+O formato mantém `pontos` e aceita dois campos opcionais:
 
-27 paredes válidas, sem sobreposição, espelhadas nos dois eixos. Conectividade
-verificada considerando o tamanho real do carrinho, e não apenas um ponto.
-O motor físico acomodou os oito carros da grade sem deslocamento automático.
-As duas faixas do percurso foram conferidas em 1802 posições, incluindo os
-portais entre quadrantes. Essas verificações garantem espaço geométrico;
-colisões continuam fazendo parte da corrida.
+```json
+{
+  "pontos": [],
+  "largadas": [{"x": 13.5, "y": 83.5}],
+  "chegada": {"x": 57, "y": 94, "largura": 12, "altura": 2, "angulo": 0}
+}
+```
+
+Esse trecho apenas ilustra os campos; o arquivo completo contém **18 paredes e
+oito largadas**. A importação é transacional: paredes, largadas, chegada e evento
+são gravados juntos, ou nada é gravado em caso de erro.
+
+A DDL **018** cria `largadas_labirinto`, com posições ordenadas por labirinto e
+deleção em cascata. Os carrinhos usam essas posições pela ordem crescente de seu
+ID; modelos excedentes não entram no mapa. Há **seis carrinhos cadastrados** na
+instalação atual, portanto são usadas as seis primeiras posições. As posições 7–8
+ficam disponíveis para futuros cadastros, em rascunhos ou novas publicações.
+
+Prévia e publicação usam as mesmas posições. Ao publicar, `carrinhos_labirinto`
+preserva suas coordenadas junto dos perfis; treino e servidor compartilhado leem
+essa mesma versão. **Criar uma cópia** preserva largadas, chegada e evento.
+Mapas sem `largadas` mantêm o comportamento anterior. As coordenadas globais dos
+carrinhos e os labirintos já publicados não são alterados.
+
+Trocar o arquivo não reimporta automaticamente versões salvas no banco. Nesta
+correção, o rascunho existente **Biaxial (ID 5)** pode ser atualizado explicitamente
+após conferir que continua sem publicação nem objetos adicionados pelo usuário.
+Labirintos publicados exigem uma nova versão, com biblioteca própria.
+
+## Repete e Se
+
+As ruas alternadas permitem repetir o padrão de atravessar a largura, descer ou
+subir e inverter a direção. **Se** pode consultar posição X/Y ou uma variável de
+etapa para inverter o sentido e escolher a passagem para o próximo quadrante.
+**Se tocar Chegada** permite mostrar uma mensagem e interromper o programa.
+O desenho não impõe um programa: força, tempo e frenagem continuam sendo parte
+do desafio de programação.
+
+## Verificação
+
+`node --test testes/mapa-bi-axial-unit.cjs` confere simetria interna, ausência de
+paredes sobrepostas, obrigatoriedade das três passagens, oito largadas sem
+realocação, lançamento simultâneo sem impacto imediato, trajetos/curvas,
+diagonais, duas faixas livres e detecção da chegada.
+
+`bash testes/administracao.sh mapa_bi_axial labirintos-admin` usa banco e SMTP
+descartáveis para verificar instalação/upgrade/reexecução da DDL, importação,
+validação e rollback, prévia desktop/mobile, cópia/cascata, publicação imutável,
+treino do Fusca e posições no servidor compartilhado, preservando os mapas anteriores.

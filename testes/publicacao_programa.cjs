@@ -23,7 +23,7 @@ async function preview(p,id,title,comment,button='#biblioteca_jogo'){
  const browser=await chromium.launch({executablePath:'/opt/google/chrome/chrome',headless:true,args:['--no-sandbox','--disable-dev-shm-usage']}),errors=[];let page,pm;
  try{
   const context=await browser.newContext({viewport:{width:1440,height:1000}});page=await open(context);page.on('pageerror',e=>errors.push(e.message));
-  const migrations=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');assert.equal(migrations.length,17);
+  const migrations=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');assert.equal(migrations.length,18);
   let old=await rpc(page,'biblioteca','criar',{labirinto_id:3,operacao:randomUUID()});
   old=await rpc(page,'biblioteca','salvar',{...old,titulo:'Publicação anterior',blocos:[{id:1,tipo:'delay',valor:1}],operacao:randomUUID()});
   old=await rpc(page,'biblioteca','publicar',{id:old.id,revisao:old.revisao,operacao:randomUUID()});

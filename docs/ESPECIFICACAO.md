@@ -357,10 +357,20 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
 ## 6. Labirintos e instâncias
 
 - Mapa bi-axial disponível como `html/mapa_bi_axial.json`, no diretório dos demais
-  mapas e na seleção administrativa. Quatro quadrantes espelhados nos dois eixos,
-  ruas com ultrapassagem para oito participantes, conexões entre quadrantes e
-  largada superior esquerda/chegada superior direita. Detalhes e configuração em
-  [MAPA_BI_AXIAL.md](MAPA_BI_AXIAL.md); importar a geometria não cria oito carrinhos.
+  mapas e na seleção administrativa. Ruas repetidas e espelhadas nos quatro
+  quadrantes, com ultrapassagem para oito participantes. A passagem superior
+  é fechada: corrida obrigatória superior esquerdo → inferior esquerdo → inferior
+  direito → superior direito. Largadas escalonadas compensam distâncias; todos
+  têm 19 curvas no percurso de referência e no mínimo ortogonal verificado.
+  Distância ortogonal igual; diagonais com diferença máxima calculada de 2,63%.
+  Chegada em X57/Y94, tamanho 12 × 2. Detalhes em [MAPA_BI_AXIAL.md](MAPA_BI_AXIAL.md).
+- JSON pode incluir `largadas` e `chegada`, importadas junto das paredes,
+  transacionalmente. DDL 018 guarda as largadas por mapa, copiadas ao clonar e
+  aplicadas por ordem de ID do carrinho. A publicação congela essas coordenadas.
+  Não altera modelos globais nem versões publicadas; sem metadados, vale o
+  comportamento anterior. Oito posições não criam oito carrinhos: o cadastro
+  atual contém seis. A simetria interna permanece; a das passagens foi relaxada
+  para atender à exigência de atravessar os dois quadrantes inferiores.
 - Cadastro de labirintos no MySQL. Pode guardar referência validada ao arquivo do
   mapa; a origem em arquivo texto não precisa ser eliminada.
 - Alterar mapa cria **novo labirinto**, preservando o anterior e sua biblioteca.

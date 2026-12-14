@@ -1,5 +1,60 @@
 # Handoff — biblioteca, labirintos e objetos do BaboRace, 14/12/2026
 
+## Largadas equilibradas e chegada no bi-axial — 14/12/2026
+
+Dev `/srv/baborace-miniaturas`, branch `codex/largadas-bi-axial`, base `74bd0a2`;
+retorno `rollback/antes-largadas-bi-axial-20261214`. DDL **018**; PWA continua **27**
+e linguagem **4**. Original em `/srv/baborace` preservado, inclusive seus arquivos
+locais modificados. Esta revisão substitui o desenho descrito na seção seguinte.
+
+Usuário relatou largadas desiguais, especialmente Fusca voltado para uma quadra
+próxima. Pediu largadas/chegada com distâncias e curvas aproximadamente iguais,
+sem exigir a mesma linha de largada, e fechar a passagem entre os quadrantes
+superiores para obrigar a travessia dos inferiores.
+
+`html/mapa_bi_axial.json` agora tem 18 paredes: duas barreiras alternadas por
+quadrante, desenho interno espelhado em X/Y, vias com pelo menos 12 unidades,
+portais obrigatórios em (25,50), (50,9.5), (75,50). A simetria das conexões foi
+relaxada explicitamente para fechar a ligação superior. Oito largadas vão de
+(13.5,83.5) a (27.5,97.5), incrementando ambos os eixos em 2. Todos têm reta
+livre para a direita antes da primeira curva. Chegada X57/Y94, 12 × 2, rotação 0.
+
+Percurso de referência: 416.5 unidades/19 curvas iguais para os oito. Busca
+ortogonal independente, com carro 4 × 1.5 e grade de 0.5, retorna 354/19 para
+todos. Grafo de visibilidade com diagonais e folga 0.05: 266.66–273.65, diferença
+de 2.63%. Não prometer probabilidade estatística idêntica de vitória; esses são
+critérios geométricos, sujeitos ao programa, à velocidade e às colisões.
+Prévia atualizada em `docs/mapa_bi_axial.svg`; detalhes em `docs/MAPA_BI_AXIAL.md`.
+
+Importação aceita campos opcionais `largadas` e `chegada` junto de `pontos`.
+DDL 018 cria `largadas_labirinto` com FK/cascata, sem alterar migrações anteriores.
+Importação transacional cria também objeto Chegada e evento concluir. Largadas
+aplicadas pela ordem de ID dos modelos; limita carros ao número de posições.
+Atualmente há seis carros, usados nas seis primeiras das oito posições. Não
+cadastrar dois modelos fictícios para completar oito. Cópia preserva metadados;
+prévia e publicação compartilham a resolução das posições. Publicar congela
+coordenadas em `carrinhos_labirinto`, usado tanto pelo browser quanto pelo servidor.
+Sem metadados, vale o comportamento anterior. Nenhuma mudança no motor/WebSocket.
+
+Testes concluídos: cinco testes de geometria/física (`testes/mapa-bi-axial-unit.cjs`),
+incluindo oito carros sem realocação/impacto imediato, duas faixas e chegada;
+`testes/administracao.sh mapa_bi_axial labirintos-admin`, com DB/SMTP descartáveis,
+passou instalação/upgrade 017→018/reexecução, importação/rollback, slots/capacidade,
+clone/cascata, mapas legados, prévia mobile, publicação, treino do Fusca e estado
+inicial compartilhado. Regressão da administração antiga passou. Logs e imagens
+em `runtime/largadas-*`; PHP e diff conferidos. Falhas iniciais foram asserções do
+teste: treino cria só o carro escolhido; coordenadas compartilhadas vêm do estado,
+não dos descritores. Ambas corrigidas, execução final integral passou.
+
+Publicação prevista sem reinício: imagem web `baborace-fisica-web:largadas-bi-axial`
+preparada com DDL 018; migrador em container temporário antes de atualizar PHP/JSON
+bind-mounted no checkout `/srv/baborace-biblioteca`. Rascunho existente **Biaxial,
+ID 5**, ainda não publicado e sem objetos/eventos, deve receber o mapa corrigido
+por transação protegida contra alterações concorrentes. Guardar backup antes;
+validar fisicamente com snapshot temporário e manter o status rascunho. Não
+reimportar nem alterar mapas publicados ou posições globais. Registrar abaixo
+o resultado efetivo da publicação e o backup antes de encerrar esta entrega.
+
 ## Mapa bi-axial — 14/12/2026
 
 Dev `/srv/baborace-miniaturas`, branch `codex/mapa-bi-axial`, base `98a3efc`;

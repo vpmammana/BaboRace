@@ -43,7 +43,10 @@ Cada labirinto mostra uma miniatura das suas paredes e objetos, gerada com os da
 do mapa publicado. As miniaturas já carregadas ficam disponíveis offline.
 
 O arquivo `html/mapa_bi_axial.json` está disponível para criar outro labirinto
-pela administração: quatro quadrantes simétricos e vias largas para ultrapassagem.
+pela administração: ruas espelhadas nos quatro quadrantes e vias para ultrapassagem.
+Inclui oito largadas equilibradas e chegada; a passagem superior fechada obriga
+a corrida a atravessar os dois quadrantes inferiores. A importação guarda as
+posições por labirinto, sem mudar os carrinhos globais ou os mapas publicados.
 Veja a [prévia e as instruções do mapa bi-axial](docs/MAPA_BI_AXIAL.md).
 
 Clique na miniatura, no título ou no botão para selecionar: a borda amarela muda
@@ -450,6 +453,10 @@ A migração 008 cria `variaveis_sistema` e a referência `sistema_codigo` em
 `argumentos_comando`, com FK e exclusão mútua entre literal, variável do programa
 e variável do sistema. Destinos não aceitam variáveis do sistema. Posições atuais
 permanecem na simulação; programas/publicações anteriores não são reescritos.
+A migração 018 cria `largadas_labirinto`, com posições opcionais por mapa e
+deleção em cascata. Prévia e publicação aplicam essas posições; mapas anteriores
+sem largadas próprias preservam seu comportamento. Instalações novas e upgrades
+executam a mesma sequência até 018.
 `schema_migrations` registra a versão e o SHA-256 de cada arquivo aplicado. Não
 altere migrações já aplicadas: acrescente um novo arquivo numerado. O DDL é
 reexecutável e não apaga configurações nem dados dos jogadores.

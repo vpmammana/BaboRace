@@ -117,6 +117,7 @@ anteriores. A especificação vigente está em [ESPECIFICACAO.md](ESPECIFICACAO.
 | 109 | Cronômetro em segundos de simulação com ritmo igual para todos; reset confirmado apenas no próprio carrinho | Variável cronometro definível, base individual sobre ticks comuns, Defina com 0; §4 |
 | 110 | Corrigir criação de variável bloqueada com mensagem de número/variável inválida em programa recém-publicado | Validar só declarações ao criar variável; permitir completar comandos depois, conservando a validação da gravação/execução e a publicação anterior |
 | 111 | Mostre texto precisa aceitar campo vazio para limpar o balão | Regra existente confirmada por teste de edição, gravação, publicação e execução; vazio permanece string, não é erro numérico |
+| 112 | Anotar comportamento estranho na segunda execução do programa complexo no Labirinto gigante 2 e fazer handoff, commit e push | Pendência registrada no início de HANDOFF.md; sintoma específico, IDs e modo ainda não identificados; sem reprodução ou causa confirmada |
 
 ## Escolhas de implementação desta entrega
 

@@ -1,5 +1,40 @@
 # Handoff — biblioteca, labirintos e objetos do BaboRace, 13/12/2026
 
+## Pendência para a próxima sessão: segunda execução no Labirinto gigante 2
+
+**Relato do usuário:** há um “comportamento estranho na segunda execução do
+programa complexo no labirinto gigante 2”. Registrar o nome **Labirinto gigante 2**
+exatamente como informado; o ID do labirinto e a versão/publicação do programa
+ainda não foram identificados. O sintoma específico, o resultado esperado, o
+modo (grupo/treino/solo) e as condições entre a primeira e a segunda execução
+também não foram descritos. **Pendente de reprodução e diagnóstico; sem correção
+atribuída a esse relato.** O pedido desta sessão foi anotar e preparar o handoff.
+
+Próxima investigação:
+
+1. Identificar o labirinto e o programa/versão exatos; preservar a publicação.
+   Confirmar o que muda na segunda execução e se houve edição, interrupção,
+   troca de partida, reconexão ou recarga entre as execuções.
+2. Reproduzir duas execuções consecutivas com o mesmo programa e registrar
+   comandos/status, variáveis e estado físico antes/depois de cada execução.
+   Usar ambiente de teste ou treino separado, preservando partidas em andamento.
+3. Distinguir estado que deve reiniciar de estado que deve persistir: variáveis
+   locais começam em zero a cada execução; batidas, cronômetro e texto do carrinho
+   persistem até os comandos apropriados ou nova ocupação. Executar novamente
+   não reinicia automaticamente posições, velocidades ou objetos do labirinto.
+   Conferir também a VM e os contatos de Se tocar. Esses são pontos de inspeção,
+   **não causas confirmadas**; não zerar todo o mundo como correção presumida.
+
+Estado para continuidade: dev `/srv/baborace-miniaturas`, branch
+`codex/cadastro-variaveis`; implementação mais recente `e793b84`, registro da
+publicação `46e3ca4`. Execução `/srv/baborace-biblioteca`, HEAD `46e3ca4`, URL
+`https://host.simserv.com.br/baborace-fisica/`, PWA **24**, linguagem **3**, DDL
+**015**. Backend ainda nas imagens `:texto-cronometro`; a correção de variáveis
+foi apenas de interface. Evidências e retorno estão nas seções abaixo.
+Este encerramento acrescenta documentação; produção permanece nesse commit.
+O original `/srv/baborace` permanece em `ac0bb74`, com alterações locais anteriores
+em `compose.yaml`, `deploy/seed.sql` e o backup de compose; preservá-las.
+
 ## Correção: criar variável com comandos incompletos
 
 Dev `/srv/baborace-miniaturas`, branch `codex/cadastro-variaveis`, base `22e47da`.

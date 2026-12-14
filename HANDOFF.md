@@ -36,33 +36,39 @@ Após essa correção de teste, Inteiro e toda a regressão da biblioteca passar
 em `runtime/inteiro-regressao.log`: servidor/treino, persistência, versões
 imutáveis, concorrência, mobile, PWA offline e reconexão. Prévia mobile inspecionada.
 
-Imagens preparadas `baborace-fisica-web:inteiro` (`82bc1c2a6c82`) e
-`baborace-fisica-websocket:inteiro` (`91888edb8554`). Backup protegido em
-`/srv/backups/baborace-fisica/antes-inteiro-20261214-151146.sql`, manifesto
-`/srv/baborace-biblioteca/runtime/inteiro-antes.json`. Imagens anteriores
-preservadas com tag `antes-inteiro-20261214`. Publicação pendente nesta etapa;
-a consulta inicial encontrou uma corrida ativa no Biaxial Isonômico.
+Implementação **ade298b**, branch e tag de retorno enviados ao GitHub. O usuário
+aprovou explicitamente: **“Publicar agora; pode encerrar a corrida”**. Publicada
+em **14/12/2026 às 15h59 (America/Bahia)** no checkout `/srv/baborace-biblioteca`.
+A consulta imediatamente anterior ao reinício já encontrou zero jogadores/reservas
+em todos os mapas. WebSocket e web foram recriados com as imagens testadas:
+`baborace-fisica-web:inteiro` (`82bc1c2a6c82`) e
+`baborace-fisica-websocket:inteiro` (`91888edb8554`), também marcadas `:latest`.
+Os dois bancos e os três serviços do BaboRace original mantêm containers/início;
+todos os seis serviços estão saudáveis.
 
-Implementação **ade298b**, branch e tag de retorno enviados ao GitHub. DDL 020
-já aplicada em produção por container temporário, sem reiniciar os seis serviços;
-checksums das 20 migrações conferidos. Frontend/backend públicos permanecem na
-versão anterior (checkout 29b4502/PWA 27/linguagem 4) até a troca das imagens.
-Consulta às 15h13 (America/Bahia) ainda encontrou um jogador ativo no Biaxial;
-foi solicitada autorização para encerrar essa corrida ao publicar. **Aguardar
-resposta ou saída espontânea antes do reinício.** Os programas gravados permanecem.
+DDL 020 aplicada antes da troca; checksums das 20 migrações conferidos. Arquivos
+públicos, motor da imagem ativa e migração conferidos contra o commit. A auditoria
+pública validou linguagem 5/PWA 28, conversões positivas/negativas, uso em Repete,
+mensagem explícita, blocos em 1440/390/320 px e ausência de erros JavaScript.
+Usou apenas consulta ao catálogo e fixture na memória do navegador, sem criar
+programas nem ocupar partidas reais. O usuário deve usar **Atualizar aplicativo**
+para substituir a versão conservada pelo cache PWA.
 
-Deploy preparado em `/srv/baborace-biblioteca/runtime/inteiro-imagens.yaml`,
-com as duas imagens versionadas. Após autorização ou confirmação de sala vazia,
-recriar WebSocket e web com esse override; quando saudáveis, apontar o checkout
-live ao commit desta entrega. Rodar `runtime/inteiro-publicacao.py` e
-`runtime/inteiro-publico.cjs` (Playwright em `/srv/baborace/runtime/browser/node_modules`).
-A auditoria pública usa somente catálogo e fixture em memória no navegador,
-sem ocupar corrida nem criar programas no banco. Registrar resultado neste handoff.
+Backup inicial protegido:
+`/srv/backups/baborace-fisica/antes-inteiro-20261214-151146.sql`.
+Novo backup imediatamente antes do reinício autorizado:
+`/srv/backups/baborace-fisica/publicacao-inteiro-20261214-155827.sql`.
+As dez tabelas de programas, versões, variáveis, comandos/argumentos, alvos,
+comparações, textos, rascunhos atuais e opiniões foram comparadas após o reinício:
+dados idênticos ao segundo backup. Imagens anteriores preservadas com a tag
+`antes-inteiro-20261214` e manifesto `runtime/inteiro-antes.json` no checkout live.
 
-
-Para publicar, preparar backup/imagens e verificar partidas ativas imediatamente
-antes de reiniciar o WebSocket. Se houver jogadores/reservas, aguardar autorização
-específica. Aplicar DDL e servidor antes de servir o editor com Inteiro.
+Deploy usou `runtime/inteiro-imagens.yaml`. Evidências no live:
+`inteiro-autorizacao.json`, `inteiro-partidas-reinicio.log`, `inteiro-deploy.log`,
+`inteiro-migracao.log`, `inteiro-programas-preservados.json`,
+`inteiro-publicacao.log`, `inteiro-publico.log` e screenshots
+`inteiro-publico-{1440,390,320}.png`. Scripts de auditoria:
+`runtime/inteiro-publicacao.py` e `runtime/inteiro-publico.cjs`.
 
 Retorno: usar a tag/imagens anteriores para os arquivos; manter DDL 020 e programas
 com Inteiro no banco. Clientes antigos não executam esse comando: se já houver

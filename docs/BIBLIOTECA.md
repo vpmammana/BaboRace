@@ -31,7 +31,13 @@ ao motor comum e ao catálogo SQL, mantendo o mesmo endereço e checkout de exec
    **Inserir aqui** para depois do comando no mesmo nível, com foco na Programação.
    O **+** interno posiciona a inserção dentro de Repete/Loop, substituindo Entrar.
    Os outros atalhos de edição dos campos permanecem disponíveis.
-3. **+ Variável** cria uma declaração e um chip. O valor exibido é debug somente
+3. **Variáveis**, à direita do cabeçalho, abre os chips e **Acrescentar variável**.
+   Durante a execução, os valores também aparecem ao lado dos comandos no
+   cabeçalho. Se não couberem juntos, os comandos se recolhem até a execução
+   terminar; ao terminar/interromper, voltam. A troca é animada nos dois sentidos,
+   respeita movimento reduzido e mantém a altura do cabeçalho. Muitos chips têm
+   rolagem horizontal, inclusive no mobile. O modal permanece disponível.
+   **Acrescentar variável** cria uma declaração e um chip. O valor exibido é debug somente
    leitura; **Defina**, **Incremente** e **Multiplique** alteram o valor. Incremento
    negativo decrementa. Multiplique seleciona a variável de destino e um fator;
    por exemplo, `5 × 3` deixa `15` na variável. O fator inicial do bloco é `2`;

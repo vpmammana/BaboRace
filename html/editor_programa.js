@@ -1,5 +1,6 @@
 import {elemento,criarBloco,criarTemplate} from './programa_visual.js';
 import {campoValor,fecharOpcoes} from './campo_valor.js';
+import {DebugCabecalho} from './debug_cabecalho.js';
 export {cores,elemento} from './programa_visual.js';
 const $=id=>document.getElementById(id);
 const {BLOCOS,LACOS,PARAMETROS,VARIAVEIS_SISTEMA,ALVOS_CONTATO,catalogoAlvosContato,nomeAlvoContato}=window.BaboPrograma;
@@ -10,6 +11,11 @@ export class EditorPrograma {
         this.revisaoConfiguracao=0;this.configurar({cor_da_instancia_do_comando:true,revisao:0});
         for(const tipo of this.tipos){const b=criarTemplate(tipo);
             b.onclick=()=>{this.selecao=this.tipos.indexOf(tipo);this.inserir(tipo);};$('comandos').append(b);}
+        this.barra=new DebugCabecalho(()=>{
+            const tinhaFoco=$('comandos').contains(document.activeElement);
+            if(this.foco==='comandos'){this.foco='programa';this.focoVisual();}
+            if(tinhaFoco)$('programa').focus({preventScroll:true});
+        });
         $('mostrar_variaveis').onclick=()=>{
             if(!this.doc||$('painel_programa').inert)return;
             fecharOpcoes();$('aviso_variaveis').hidden=true;$('variaveis').showModal();$('mostrar_variaveis').setAttribute('aria-expanded','true');
@@ -93,14 +99,20 @@ export class EditorPrograma {
         if(emUso()){avisarUso();return;}
         doc.variaveis=doc.variaveis.filter(x=>x!==v);this.mudou();this.renderizar();$('criar_variavel').focus({preventScroll:true});
     }
-    atualizarValores(values){this.valores=values||{};for(const out of $('chips').querySelectorAll('output[data-chave]'))out.textContent=String(this.valores[out.dataset.chave]??0);}
+    atualizarExecucao(ativo){this.barra.executar(ativo);}
+    atualizarValores(values){
+        this.valores=values||{};
+        for(const out of document.querySelectorAll('#chips output[data-chave],#chips_execucao output[data-chave]')){
+            const text=String(this.valores[out.dataset.chave]??0);if(out.textContent!==text)out.textContent=text;
+        }
+    }
     atualizarPosicao(posicao){
         this.posicao=posicao;
-        for(const out of $('chips').querySelectorAll('output[data-sistema]')){
+        for(const out of document.querySelectorAll('#chips output[data-sistema],#chips_execucao output[data-sistema]')){
             const sistema=VARIAVEIS_SISTEMA[out.dataset.sistema],value=posicao?.[sistema.campo];
             const text=Number.isFinite(value)?value.toLocaleString('pt-BR',{maximumFractionDigits:sistema.eixo?2:0}):'—';
             if(out.textContent!==text)out.textContent=text;
-            out.title=Number.isFinite(value)?String(value):'Aguardando dados do carrinho';
+            const title=Number.isFinite(value)?String(value):'Aguardando dados do carrinho';if(out.title!==title)out.title=title;
         }
     }
     dropdownVariavel(selected,label,change){
@@ -137,19 +149,23 @@ export class EditorPrograma {
         if(!this.doc)return;
         fecharOpcoes();
         const active=document.activeElement?.id;
-        $('chips').replaceChildren();
-        for(const [codigo,v] of Object.entries(VARIAVEIS_SISTEMA)){
-            const chip=elemento('span',undefined,{class:'chip chip_sistema',title:v.descricao});
-            chip.append(elemento('span',v.nome),elemento('output','—',{'data-sistema':codigo,'aria-label':`Valor de ${v.nome}`,'aria-live':'off'}));$('chips').append(chip);
+        for(const id of ['chips','chips_execucao']){
+            const root=$(id);root.replaceChildren();
+            for(const [codigo,v] of Object.entries(VARIAVEIS_SISTEMA)){
+                const chip=elemento('span',undefined,{class:'chip chip_sistema',title:v.descricao});
+                chip.append(elemento('span',v.nome),elemento('output','—',{'data-sistema':codigo,'aria-label':`Valor de ${v.nome}`,'aria-live':'off'}));root.append(chip);
+            }
+            for(const v of this.doc.variaveis){
+                const chip=elemento('span',undefined,{class:'chip'});chip.append(elemento('span',v.nome));
+                chip.append(elemento('output',String(this.valores[v.chave]??0),{'data-chave':v.chave,'aria-label':`Valor de ${v.nome}`,'aria-live':'off'}));
+                if(id==='chips'){
+                    const del=elemento('button','×',{'aria-label':`Excluir variável ${v.nome}`});
+                    del.onclick=()=>this.apagarVariavel(v.chave);chip.append(del);
+                }
+                root.append(chip);
+            }
         }
-        this.atualizarPosicao(this.posicao);
-        for(const v of this.doc.variaveis){
-            const chip=elemento('span',undefined,{class:'chip'});chip.append(elemento('span',v.nome));
-            chip.append(elemento('output',String(this.valores[v.chave]??0),{'data-chave':v.chave,'aria-label':`Valor de ${v.nome}`}));
-            const del=elemento('button','×',{'aria-label':`Excluir variável ${v.nome}`});
-            del.onclick=()=>this.apagarVariavel(v.chave);
-            chip.append(del);$('chips').append(chip);
-        }
+        this.atualizarPosicao(this.posicao);this.barra.observarChips();
         const visit=(list,pai,repeticoes=0)=>{
             const ol=elemento('ol',undefined,{class:'sequencia_programa'});
             for(let i=0;i<=list.length;i++){
@@ -189,19 +205,20 @@ export class EditorPrograma {
         }
         if(e.target.closest('#programa button,#chips button,#acoes_jogo button')&&['Enter',' '].includes(e.key))return;
         const key=e.key.toLowerCase();
-        if(key===' '){e.preventDefault();this.foco=this.foco==='comandos'?'programa':'comandos';$(this.foco).focus({preventScroll:true});this.focoVisual();return;}
+        if(key===' '){e.preventDefault();this.foco=this.foco==='comandos'||!this.barra.comandosVisiveis?'programa':'comandos';$(this.foco).focus({preventScroll:true});this.focoVisual();return;}
         if(key==='enter'){
             if(e.target.closest('button')&&!e.target.closest('#comandos,#programa'))return;
             e.preventDefault();if(!e.repeat)this.executar();return;
         }
         if(['a','d','s','w'].includes(key)){
-            e.preventDefault();this.foco='comandos';
+            e.preventDefault();if(!this.barra.comandosVisiveis)return;this.foco='comandos';
             if(key==='a')this.selecao=Math.max(0,this.selecao-1);
             if(key==='d')this.selecao=Math.min(this.tipos.length-1,this.selecao+1);
             if(key==='s'&&!e.repeat)this.inserir(this.tipos[this.selecao]);
             this.focoVisual();$('comandos').children[this.selecao]?.scrollIntoView({block:'nearest',inline:'nearest'});return;
         }
         if(['arrowup','arrowdown','arrowleft','arrowright','delete'].includes(key)){
+            if(e.target.closest('#chips_execucao')&&['arrowleft','arrowright'].includes(key))return;
             e.preventDefault();this.foco='programa';const list=this.lista();if(!list)return;
             if(key==='arrowup')this.cursor.indice=Math.max(0,this.cursor.indice-1);
             if(key==='arrowdown')this.cursor.indice=Math.min(list.length,this.cursor.indice+1);

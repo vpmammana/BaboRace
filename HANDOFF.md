@@ -1,5 +1,49 @@
 # Handoff — biblioteca, labirintos e objetos do BaboRace, 13/12/2026
 
+## Atualização: variáveis no cabeçalho durante a execução
+
+Dev `/srv/baborace-miniaturas`, branch `codex/debug-variaveis-cabecalho`, base
+`6b4aba9`. Retorno `rollback/antes-debug-cabecalho-20261213`.
+
+Durante a execução, os chips de debug aparecem ao lado dos templates dos
+comandos. Mostram as variáveis do programa e posição X, posição Y e batidas na
+parede, somente para leitura, usando os mesmos valores do modal Variáveis.
+Quando a soma das larguras naturais não cabe, os comandos se recolhem e os chips
+ocupam o espaço. Essa decisão permanece até o fim daquela execução, mesmo se os
+valores diminuírem ou a tela aumentar. A próxima execução calcula o espaço de
+novo. ResizeObserver acompanha largura da tela, templates e chips; as medições
+são agrupadas por frame e não dependem da largura animada ou de um breakpoint.
+
+Transições de largura, opacidade e deslocamento de até 360 ms tornam a troca
+visível nos dois sentidos. A preferência do dispositivo por movimento reduzido
+remove essas animações. Cabeçalho mantém 136 px; muitos chips usam duas linhas
+com rolagem horizontal, sem empurrar o tabuleiro. O botão Variáveis permanece à
+direita, inclusive no mobile, e conserva criação/exclusão pelo modal. Os chips
+do cabeçalho não têm controles de edição.
+
+O estado visual acompanha `programa_status` local/servidor e se encerra também
+ao perder conexão compartilhada, trocar/sair de partida ou retomar o grupo.
+Conclusão, interrupção e erro devolvem os templates. A resposta RPC não sobrescreve
+mais um status de execução que já chegou. Foco não fica em comandos recolhidos;
+Espaço continua levando à Programação, A/D/S/W não selecionam ou inserem um
+template invisível. As setas horizontais permitem rolar os chips quando focados.
+
+Somente frontend; não altera física, protocolo, DDL ou dados. Cache PWA **20**
+inclui `debug_cabecalho.js`. Publicação não necessita reiniciar containers.
+
+Suítes `debug_cabecalho batidas_variaveis pwa` aprovadas em banco/SMTP descartáveis
+(`runtime/debug-cabecalho-integracao.log`); biblioteca também passou em instalação
+isolada separada (`runtime/debug-cabecalho-biblioteca.log`). Incluem animação real,
+1920/390/320 px e paisagem, crescimento do número, execução local/compartilhada,
+conclusão/erro/interrupção/reconexão, foco/atalhos, 32 variáveis, movimento reduzido,
+modal, offline, atualização de cache preservando outras abas e persistência.
+A verificação encontrou uma prioridade CSS que ainda animava com movimento
+reduzido; foi corrigida e o cenário passou na suíte completa. As primeiras
+fixtures de espera foram corrigidas para usar ciclos inteiros aceitos pelo jogo.
+
+Entrega testada; publicação e conferência pública pendentes. Retorno do frontend:
+usar a tag acima e **Atualizar aplicativo**; não reverter banco ou imagens.
+
 ## Atualização: alvos individuais em Se tocar
 
 Dev `/srv/baborace-miniaturas`, branch `codex/se-tocar-alvos`, base `153b6a2`.

@@ -50,8 +50,12 @@ async function carregarConfiguracaoEditor(){
         if(response.ok)aplicarConfiguracaoEditor(await response.json());
     }catch{}
 }
+function definirExecucao(ativo){
+    executando=!!ativo;editor.atualizarExecucao(executando);
+    $('executar').textContent=executando?'Interromper · Enter':'Executar · Enter';
+}
 function atualizaExecucao(m){
-    executando=!!m.ativo;$('executar').textContent=executando?'Interromper · Enter':'Executar · Enter';
+    definirExecucao(m.ativo);
     if(m.variaveis)editor.atualizarValores(m.variaveis);
     if(m.bloco!==null){const el=$('comando_'+m.bloco);el?.classList.add('executando');setTimeout(()=>el?.classList.remove('executando'),250);}
     if(!['iniciado','passo','interrompido','concluido'].includes(m.motivo||''))avisar(m.motivo==='destino_ocupado'?'Destino ocupado. Programa interrompido.':m.motivo);
@@ -197,13 +201,13 @@ async function entrarGrupo(room,id){
     if(!pacote)throw Error('Escolha um labirinto.');
     const join=await rpc.pedir('sala','entrar',{instancia:room,carrinho_id:id,sessao});
     if(!join)throw Error('A entrada não foi concluída. Tente novamente.');
-    sala=room;modo='carregando';queda=null;executando=false;
+    sala=room;modo='carregando';queda=null;definirExecucao(false);
     await prepararJogo(id,join.objetos);visual.compartilhada(join);modo='grupo';
     history.replaceState(null,'',`?labirinto=${selecionado}&instancia=${encodeURIComponent(room)}&carrinho=${id}`);estado();
 }
 async function entrarTreino(id){
     if(!pacote)throw Error('Escolha um labirinto preparado para treino.');
-    sala=null;modo='carregando';queda=null;executando=false;
+    sala=null;modo='carregando';queda=null;definirExecucao(false);
     await prepararJogo(id);visual.local();modo='treino';
     history.replaceState(null,'',`?labirinto=${selecionado}&treino=1&carrinho=${id}`);estado();
 }
@@ -217,17 +221,16 @@ async function executar(){
     if(modo==='carregando'){avisar('Aguarde o carregamento do labirinto.');return;}
     if(modo==='espera'||queda){avisar('Aguarde a tentativa de reconexão ou escolha jogar sozinho quando o prazo terminar.');return;}
     try{
-        if(executando){if(modo==='grupo')await rpc.pedir('sala','parar');else visual.world?.stop(carro);executando=false;}
+        if(executando){if(modo==='grupo')await rpc.pedir('sala','parar');else visual.world?.stop(carro);}
         else{const ast=window.BaboPrograma.validaPrograma(repo.doc.blocos,repo.doc.variaveis);
             editor.atualizarValores(Object.fromEntries(ast.variaveis.map(v=>[v.chave,0])));
-            if(modo==='grupo')await rpc.pedir('sala','executar',ast);else visual.world.start(carro,ast.blocos,ast.variaveis);executando=true;}
-        $('executar').textContent=executando?'Interromper · Enter':'Executar · Enter';
+            if(modo==='grupo')await rpc.pedir('sala','executar',ast);else visual.world.start(carro,ast.blocos,ast.variaveis);}
     }catch(e){avisar(e.message);}
 }
 function perdeuConexao(){
     repo.situacao();$('rede_lobby').textContent='Sem conexão · rascunhos e treinos preparados continuam disponíveis.';
     if(!['grupo','espera'].includes(modo)||queda)return;
-    modo='espera';visual.congelar();executando=false;$('executar').textContent='Executar · Enter';
+    modo='espera';visual.congelar();definirExecucao(false);
     queda={fim:performance.now()+10000,oferecido:false};estado();
 }
 async function oferecerSolo(){
@@ -247,7 +250,7 @@ async function retomarGrupo(perguntarAntes=false){
         if(perguntarAntes){const yes=await perguntar('Retornar para o jogo em grupo?','Ao retornar, seu carrinho usará a posição atual do servidor. Seu programa será mantido; pressione Enter para executá-lo novamente.',{valido:()=>modo==='solo'&&rpc.aberto,botoes:[{rotulo:'Voltar ao grupo',valor:true},{rotulo:'Continuar sozinho',valor:false}]});if(!yes){recusouGrupo=true;return;}}
         const join=await rpc.pedir('sala','entrar',{instancia:sala,carrinho_id:carro,sessao});
         if(!join)return;
-        modo='grupo';queda=null;executando=false;recusouGrupo=false;visual.compartilhada(join);editor.atualizarValores({});estado();$('voltar_grupo').textContent='Voltar ao grupo';
+        modo='grupo';queda=null;definirExecucao(false);recusouGrupo=false;visual.compartilhada(join);editor.atualizarValores({});estado();$('voltar_grupo').textContent='Voltar ao grupo';
         avisar('Conexão restabelecida. Pressione Enter para executar seu programa.');
     }catch(e){
         if(['ocupado','encerrada'].includes(e.codigo)){
@@ -260,7 +263,7 @@ async function sair(confirmar=true){
     if(confirmar&&!await perguntar('Sair da partida?','O estado desta partida será deixado para trás. Seu programa fica guardado e pode ser usado em outra instância do mesmo labirinto.',{botoes:[{rotulo:'Sair da partida',valor:true},{rotulo:'Continuar jogando',valor:false}]}))return;
     await repo.guardar();if(rpc.aberto)await rpc.pedir('sala','sair').catch(()=>{});
     if($('variaveis').open)$('variaveis').close();
-    visual.world=null;visual.frames=[];visual.pkg=null;modo='lobby';queda=null;sala=null;executando=false;
+    visual.world=null;visual.frames=[];visual.pkg=null;modo='lobby';queda=null;sala=null;definirExecucao(false);
     $('tela_jogo').hidden=true;$('lobby').hidden=false;history.replaceState(null,'',location.pathname);
     await atualizarCatalogo();await listarPartidas();
 }
@@ -295,7 +298,7 @@ rpc.addEventListener('mensagem',async e=>{
     if(m.tipo==='sala_estado'&&modo==='grupo'&&m.instancia===sala)visual.receber(m);
     if(m.tipo==='programa_status'&&modo==='grupo'&&m.instancia===sala)atualizaExecucao(m);
     if(m.tipo==='sala_encerrada'&&['grupo','espera'].includes(modo)){
-        visual.congelar();modo='espera';queda=null;sala=null;executando=false;$('estado_partida').textContent=m.motivo;
+        visual.congelar();modo='espera';queda=null;sala=null;definirExecucao(false);$('estado_partida').textContent=m.motivo;
         const alone=await perguntar('Partida encerrada',m.motivo+' Seu programa está preservado.',{botoes:[{rotulo:'Continuar sozinho',valor:true},{rotulo:'Escolher outra partida',valor:false}]});
         if(alone){visual.local({solo:true});modo='solo';estado();$('voltar_grupo').textContent='Escolher outra partida';$('voltar_grupo').hidden=false;}
         else await sair(false);
@@ -317,7 +320,7 @@ $('publicar').onclick=async()=>{
     try{const d=await repo.publicar();avisar(`Versão ${d.numero} publicada na biblioteca deste labirinto.`);}catch(e){avisar(e.message);}
     finally{for(const id of ['painel_programa','comandos','variaveis','mostrar_variaveis'])$(id).inert=false;}
 };
-$('ajuda').onclick=()=>perguntar('Como programar','Clique num comando para inserir no + verde. O + interno escolhe uma posição dentro de Repete/Loop, Se, Se tocar ou Bloco. A/D selecionam e S insere. Espaço alterna Comandos e Programação. Setas movem o marcador; direita entra em um bloco ou edita um valor, esquerda sai do bloco. Delete solicita confirmação para apagar o próximo comando. Enter executa ou interrompe. Escape abre a saída. No campo de valor, digite um número ou escolha uma variável pela seta. As variáveis que você cria começam em zero; use Defina, Incremente e Multiplique para mudá-las. Multiplique substitui o valor da variável pelo produto com o número escolhido. Se compara os dois valores por igualdade e executa os comandos internos quando são iguais. Digite um número ou escolha uma variável em cada lado. Se tocar verifica, quando chega sua vez, contato com qualquer objeto, qualquer outro carrinho, qualquer um dos dois ou um objeto/carrinho específico do labirinto. Objetos repetidos aparecem separadamente. A escolha acompanha o elemento do labirinto ao carregar o programa em outra partida. Toques rápidos ficam registrados até a próxima passagem por esse Se tocar; contato mantido continua verdadeiro. Use dentro de Loop para verificar repetidamente. Paredes e o próprio carrinho não contam. Bloco executa seus comandos internos uma vez, sem contador. Saia do laço sai do Repete/Loop (Sempre) mais próximo e continua depois dele; dentro de laços aninhados, o externo continua. Pare o programa encerra todas as instruções daquele carrinho ao ser executado. Para frear o movimento, use Freio. O botão Variáveis, à direita, abre os chips de debug e a opção de acrescentar variável. O jogo continua enquanto esse painel está aberto. batidas na parede conta os impactos do seu carrinho nas paredes e bordas do labirinto: encostar e permanecer encostado conta uma vez; objetos e outros carrinhos não entram nessa contagem. Começa em zero em cada nova partida ou treino e não zera ao executar novamente. É somente leitura e pode entrar nos valores e condições. posição X e posição Y sempre existem e mostram o centro do seu carrinho na escala do labirinto: X cresce para a direita e Y para cima. Elas são de leitura e podem entrar nos valores e condições. Seus chips acompanham a posição visível; os comandos consultam a posição da simulação no momento da execução. A biblioteca publica somente quando você usa Gravar e publicar. Os controles de zoom + e − alteram apenas o labirinto.',{botoes:[{rotulo:'Entendi',valor:true}]});
+$('ajuda').onclick=()=>perguntar('Como programar','Clique num comando para inserir no + verde. O + interno escolhe uma posição dentro de Repete/Loop, Se, Se tocar ou Bloco. A/D selecionam e S insere. Espaço alterna Comandos e Programação. Setas movem o marcador; direita entra em um bloco ou edita um valor, esquerda sai do bloco. Delete solicita confirmação para apagar o próximo comando. Enter executa ou interrompe. Escape abre a saída. No campo de valor, digite um número ou escolha uma variável pela seta. As variáveis que você cria começam em zero; use Defina, Incremente e Multiplique para mudá-las. Multiplique substitui o valor da variável pelo produto com o número escolhido. Se compara os dois valores por igualdade e executa os comandos internos quando são iguais. Digite um número ou escolha uma variável em cada lado. Se tocar verifica, quando chega sua vez, contato com qualquer objeto, qualquer outro carrinho, qualquer um dos dois ou um objeto/carrinho específico do labirinto. Objetos repetidos aparecem separadamente. A escolha acompanha o elemento do labirinto ao carregar o programa em outra partida. Toques rápidos ficam registrados até a próxima passagem por esse Se tocar; contato mantido continua verdadeiro. Use dentro de Loop para verificar repetidamente. Paredes e o próprio carrinho não contam. Bloco executa seus comandos internos uma vez, sem contador. Saia do laço sai do Repete/Loop (Sempre) mais próximo e continua depois dele; dentro de laços aninhados, o externo continua. Pare o programa encerra todas as instruções daquele carrinho ao ser executado. Para frear o movimento, use Freio. Durante a execução, os valores das variáveis aparecem no cabeçalho. Se faltar espaço, os comandos se recolhem até a execução terminar. O botão Variáveis, à direita, abre todos os chips de debug e a opção de acrescentar variável. O jogo continua enquanto esse painel está aberto. batidas na parede conta os impactos do seu carrinho nas paredes e bordas do labirinto: encostar e permanecer encostado conta uma vez; objetos e outros carrinhos não entram nessa contagem. Começa em zero em cada nova partida ou treino e não zera ao executar novamente. É somente leitura e pode entrar nos valores e condições. posição X e posição Y sempre existem e mostram o centro do seu carrinho na escala do labirinto: X cresce para a direita e Y para cima. Elas são de leitura e podem entrar nos valores e condições. Seus chips acompanham a posição visível; os comandos consultam a posição da simulação no momento da execução. A biblioteca publica somente quando você usa Gravar e publicar. Os controles de zoom + e − alteram apenas o labirinto.',{botoes:[{rotulo:'Entendi',valor:true}]});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]')&&modo!=='lobby'){e.preventDefault();sair();}});
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instalacao=e;$('instalar').hidden=false;});
 $('instalar').onclick=async()=>{if(instalacao){await instalacao.prompt();instalacao=null;$('instalar').hidden=true;}};

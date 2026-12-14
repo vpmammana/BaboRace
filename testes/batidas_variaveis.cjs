@@ -51,7 +51,7 @@ async function main(){
   for(const tipo of ['definir','incrementar','multiplicar'])await assert.rejects(()=>rpc(page,'biblioteca','salvar',{...saved,blocos:[{id:1,tipo,destino:'batidas_parede',valor:8}],operacao:randomUUID()}),/destino/);
   await page.locator('#executar').click();await page.locator('#mostrar_variaveis').click();
   await page.waitForFunction(k=>window.baborace.editor.valores[k]===1&&document.getElementById('executar').textContent==='Executar · Enter',key);
-  assert.equal(await page.locator('[data-sistema=batidas_parede]').textContent(),'1');
+  assert.equal(await page.locator('#chips [data-sistema=batidas_parede]').textContent(),'1');
   await page.screenshot({path:'runtime/batidas-modal-desktop.png'});await page.keyboard.press('Escape');
   assert.equal(await page.locator('#variaveis').isVisible(),false);assert.equal(await page.evaluate(()=>document.activeElement.id),'mostrar_variaveis');
   assert.equal(await page.locator('#dialogo[open]').count(),0);
@@ -90,7 +90,7 @@ async function main(){
   assert.equal(await count(pm),0);assert.equal(await pm.locator('#valor_3').inputValue(),'batidas na parede');
   await pm.locator('#executar').tap();await pm.locator('#mostrar_variaveis').tap();await pm.waitForFunction(k=>window.baborace.editor.valores[k]===1,key);await layout(pm);
   await pm.screenshot({path:'runtime/batidas-modal-mobile-offline.png'});await pm.locator('#fechar_variaveis').tap();await pm.screenshot({path:'runtime/batidas-barra-mobile.png'});
-  assert.ok((await pm.evaluate(()=>caches.keys())).includes('baborace-lab-19-publico'));assert.deepEqual(errors,[]);
+  assert.ok((await pm.evaluate(()=>caches.keys())).includes('baborace-lab-20-publico'));assert.deepEqual(errors,[]);
   console.log('PASS: Variables remains visible after palette scrolling at 320/390 px and landscape; touch creation/deletion, offline reload/execution, current PWA, and live modal values.');
  }catch(e){if(page&&!page.isClosed())await page.screenshot({path:'runtime/batidas-falha.png'});throw e;}
  finally{await browser.close();}

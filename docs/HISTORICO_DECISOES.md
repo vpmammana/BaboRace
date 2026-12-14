@@ -105,6 +105,11 @@ anteriores. A especificação vigente está em [ESPECIFICACAO.md](ESPECIFICACAO.
 | 97 | Criar Se tocar com comandos internos e Bloco equivalente a executar uma sequência uma vez | Se tocar aceita filhos; Bloco tem estrutura visual de Repete sem contador; §3 |
 | 98 | Se disparar ao tocar seria interrupção? Manter a ordem de execução para não complicar | Condição avaliada quando alcançada, sem interrupção/paralelismo; toques breves lembrados até a próxima passagem; §3 |
 | 99 | Alvo somente por categorias: qualquer objeto, qualquer carrinho ou qualquer um | Dropdown com essas três categorias; sem escolha de corpo individual; persistência normalizada na migração 010; §3 |
+| 100 | Variável permanente para número de batidas na parede | Contador de leitura do próprio carrinho, preservado ao reexecutar; DDL 011; HANDOFF |
+| 101 | Templates compactos com abas; botão de variáveis à direita, também no mobile, abrindo modal de criação e chips | Paleta em duas linhas e modal de variáveis; HANDOFF e §4 |
+| 102 | Além de qualquer objeto/carrinho, listar cada objeto e carrinho em Se tocar | Grupos com todas as colocações e carrinhos do labirinto, referências por identidade e DDL 012; substitui a restrição inicial da decisão 99; HANDOFF |
+| 103 | Durante execução, mostrar valores das variáveis junto dos comandos no cabeçalho; se faltar espaço retirar comandos até terminar | Medir o espaço disponível, priorizar chips durante aquela execução e restaurar os comandos ao fim; altura fixa e rolagem dos chips; §4 |
+| 104 | Animar ocultação e aparecimento para rastreabilidade visual | Transições de largura, deslocamento e opacidade nos dois sentidos; respeito à preferência de movimento reduzido; §4 |
 
 ## Escolhas de implementação desta entrega
 

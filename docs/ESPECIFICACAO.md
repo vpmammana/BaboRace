@@ -176,8 +176,17 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
 ## 4. Variáveis
 
 - Dividir a área fixa superior para acomodar comandos e variáveis.
-- Botão **Criar variável**, com nome escolhido pelo jogador.
-- Variáveis aparecem como **chips** na área superior.
+- Botão **Variáveis** à direita, inclusive no mobile, abre um modal com todos
+  os chips e **Acrescentar variável**, com nome escolhido pelo jogador.
+- Durante a execução, chips e valores de debug aparecem também no cabeçalho,
+  ao lado dos comandos quando couberem juntos. Se faltar espaço, os comandos
+  se recolhem até aquela execução terminar. A próxima execução calcula de novo.
+  Reagir a mudança de largura da tela, nomes e valores sem alternar repetidamente.
+- Ocultação e reaparecimento usam deslocamento, mudança de largura e opacidade
+  suaves, preservando a rastreabilidade visual; respeitar movimento reduzido.
+  A altura do cabeçalho permanece fixa. Muitos chips usam rolagem horizontal
+  dentro da barra, sem alterar o espaço do tabuleiro. Finalização, interrupção,
+  erro e perda de conexão compartilhada devolvem os comandos.
 - **posição X** e **posição Y** sempre existem, inclusive com programa vazio e
   nas publicações antigas, sem criação manual. Representam o centro do próprio
   carrinho na escala 0–100 do labirinto; X cresce à direita, Y para cima, sem

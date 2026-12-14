@@ -23,7 +23,13 @@
 </main>
 <main id="tela_jogo" hidden>
     <header id="barra_superior">
-        <div id="comandos" tabindex="0" role="toolbar" aria-label="Comandos de programação"></div>
+        <div id="conteudo_barra" data-modo="comandos">
+            <div id="faixa_comandos"><div id="comandos" tabindex="0" role="toolbar" aria-label="Comandos de programação"></div></div>
+            <section id="debug_execucao" aria-labelledby="titulo_debug" aria-hidden="true" inert>
+                <h2 id="titulo_debug">Variáveis <small>· em execução</small></h2>
+                <div id="chips_execucao" tabindex="0" role="region" aria-label="Valores das variáveis; role para ver mais" aria-live="off"></div>
+            </section>
+        </div>
         <div id="acoes_jogo"><button id="mostrar_variaveis" aria-haspopup="dialog" aria-controls="variaveis" aria-expanded="false">Variáveis</button><label><input id="som" type="checkbox"> Som ativado</label>
             <label id="controle_volume" for="volume_som"><span>Volume <output id="nivel_volume" for="volume_som">75%</output></span><input id="volume_som" type="range" min="0" max="100" step="1" value="75" aria-label="Volume do som"></label>
             <div class="botoes_jogo"><button id="ajuda">Ajuda</button><button id="sair">Sair</button></div>

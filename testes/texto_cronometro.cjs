@@ -105,7 +105,7 @@ async function bubble(p,id,expected){await p.waitForFunction(({id,expected})=>do
   await pm.waitForFunction(()=>document.getElementById('status_offline').textContent.includes('pronto para treino offline'));await pm.waitForFunction(()=>!!navigator.serviceWorker.controller);
   await mobile.setOffline(true);await pm.reload();await ready(pm);assert.equal(await pm.getByLabel('Texto acima do carrinho').inputValue(),'Venci 🏁');
   await pm.locator('#executar').tap();await bubble(pm,1,'Venci 🏁');await pm.waitForFunction(()=>window.baborace.editor.valores.t===1.2);
-  assert.ok((await pm.evaluate(()=>caches.keys())).includes('baborace-lab-23-publico'));
+  assert.ok((await pm.evaluate(()=>caches.keys())).includes('baborace-lab-24-publico'));
   assert.equal(sql(`DELETE FROM comandos_programa WHERE versao_id=${copy.id} AND chave=0`).erro,undefined);
   assert.equal(sql(`SELECT COUNT(*) n FROM textos_comando WHERE versao_id=${copy.id}`)[0].n,'0');assert.deepEqual(await rpc(page,'biblioteca','ler',{id:doc.id}),publication);
   assert.deepEqual(errors,[]);console.log('PASS: mobile input/clone, 320/390 px, readable upright text across zoom/rotation, fixed-decimal timer chips, offline execution, cascade and immutable publication.');

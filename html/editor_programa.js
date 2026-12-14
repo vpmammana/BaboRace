@@ -57,9 +57,11 @@ export class EditorPrograma {
         const nome=await this.perguntar('Criar variável','Escolha um nome. O chip mostrará o valor durante a execução, sem permitir editá-lo.',{entrada:'Nome da variável'});
         if(typeof nome!=='string')return;
         const v={chave:crypto.randomUUID(),nome:nome.trim()};
-        try{window.BaboPrograma.validaPrograma(this.doc.blocos,[...this.doc.variaveis,v]);}
+        // A declaration must be creatable while a command is still incomplete:
+        // the new variable may be exactly what the user needs to fill that field.
+        try{window.BaboPrograma.validaPrograma([],[...this.doc.variaveis,v]);}
         catch(e){this.avisar(e.message);return;}
-        this.doc.variaveis.push(v);this.mudou();this.renderizar();
+        this.doc.variaveis.push(v);this.mudou();this.renderizar();$('aviso_variaveis').hidden=true;
     }
     inserir(tipo){
         if(!this.doc||$('painel_programa').inert)return;

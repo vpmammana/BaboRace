@@ -103,7 +103,7 @@ async function run(p,key){await p.locator('#executar').click();await p.waitForFu
   assert.deepEqual(await rpc(page,'biblioteca','ler',{id:doc.id}),publication);await pm.locator('#comparacao_2').selectOption('>');await saved(pm);
   await pm.waitForFunction(()=>document.getElementById('status_offline').textContent.includes('pronto para treino offline'));await pm.waitForFunction(()=>!!navigator.serviceWorker.controller);
   await mobile.setOffline(true);await pm.reload();await ready(pm);assert.equal(await pm.locator('#comparacao_2').inputValue(),'>');await run(pm,key);
-  assert.equal(await count(pm),5);assert.ok((await pm.evaluate(()=>caches.keys())).includes('baborace-lab-23-publico'));
+  assert.equal(await count(pm),5);assert.ok((await pm.evaluate(()=>caches.keys())).includes('baborace-lab-24-publico'));
   await mobile.setOffline(false);await pm.waitForFunction(()=>window.baborace.rpc.aberto);
   const cloned=await rpc(pm,'biblioteca','ler',{id:copy.id});await rpc(pm,'biblioteca','salvar',{...cloned,blocos:[],variaveis:[],operacao:randomUUID()});
   assert.equal(sql(`SELECT COUNT(*) n FROM comparacoes_comando WHERE versao_id=${copy.id}`)[0].n,'0');

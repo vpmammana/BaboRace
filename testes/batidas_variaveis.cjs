@@ -90,7 +90,7 @@ async function main(){
   assert.equal(await count(pm),0);assert.equal(await pm.locator('#valor_3').inputValue(),'batidas na parede');
   await pm.locator('#executar').tap();await pm.locator('#mostrar_variaveis').tap();await pm.waitForFunction(k=>window.baborace.editor.valores[k]===1,key);await layout(pm);
   await pm.screenshot({path:'runtime/batidas-modal-mobile-offline.png'});await pm.locator('#fechar_variaveis').tap();await pm.screenshot({path:'runtime/batidas-barra-mobile.png'});
-  assert.ok((await pm.evaluate(()=>caches.keys())).includes('baborace-lab-23-publico'));assert.deepEqual(errors,[]);
+  assert.ok((await pm.evaluate(()=>caches.keys())).includes('baborace-lab-24-publico'));assert.deepEqual(errors,[]);
   console.log('PASS: Variables remains visible after palette scrolling at 320/390 px and landscape; touch creation/deletion, offline reload/execution, current PWA, and live modal values.');
  }catch(e){if(page&&!page.isClosed())await page.screenshot({path:'runtime/batidas-falha.png'});throw e;}
  finally{await browser.close();}

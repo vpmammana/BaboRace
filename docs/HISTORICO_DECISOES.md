@@ -115,6 +115,8 @@ anteriores. A especificação vigente está em [ESPECIFICACAO.md](ESPECIFICACAO.
 | 107 | Casas decimais fixas no debug para o chip não tremer conforme seu conteúdo muda de largura | Duas casas em posições/variáveis locais, batidas inteiro, área numérica fixa e precisão completa preservada; §4 |
 | 108 | Comando para mostrar texto destacado acima do carrinho; campo confirmado no bloco da Programação | Mostre texto, literal persistido na biblioteca e balão compartilhado; §4 |
 | 109 | Cronômetro em segundos de simulação com ritmo igual para todos; reset confirmado apenas no próprio carrinho | Variável cronometro definível, base individual sobre ticks comuns, Defina com 0; §4 |
+| 110 | Corrigir criação de variável bloqueada com mensagem de número/variável inválida em programa recém-publicado | Validar só declarações ao criar variável; permitir completar comandos depois, conservando a validação da gravação/execução e a publicação anterior |
+| 111 | Mostre texto precisa aceitar campo vazio para limpar o balão | Regra existente confirmada por teste de edição, gravação, publicação e execução; vazio permanece string, não é erro numérico |
 
 ## Escolhas de implementação desta entrega
 

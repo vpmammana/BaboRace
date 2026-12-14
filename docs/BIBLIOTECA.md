@@ -37,7 +37,14 @@ ao motor comum e ao catálogo SQL, mantendo o mesmo endereço e checkout de exec
    terminar; ao terminar/interromper, voltam. A troca é animada nos dois sentidos,
    respeita movimento reduzido e mantém a altura do cabeçalho. Muitos chips têm
    rolagem horizontal, inclusive no mobile. O modal permanece disponível.
-   **Acrescentar variável** cria uma declaração e um chip. O valor exibido é debug somente
+   **Acrescentar variável** cria uma declaração e um chip, mesmo se houver um
+   comando ainda sem valor ou com valor inválido. A nova variável aparece
+   imediatamente nas opções para completar esse comando. Na criação, validar
+   apenas nomes, chaves únicas e limite de 32 declarações; o programa completo
+   continua sendo validado antes de gravar no servidor, publicar ou executar.
+   Edições incompletas ficam guardadas neste navegador. A criação de uma variável
+   em programa publicado segue a regra de novo rascunho, preservando a publicação.
+   O valor exibido é debug somente
    leitura; **Defina**, **Incremente** e **Multiplique** alteram o valor. Incremento
    negativo decrementa. Multiplique seleciona a variável de destino e um fator;
    por exemplo, `5 × 3` deixa `15` na variável. O fator inicial do bloco é `2`;

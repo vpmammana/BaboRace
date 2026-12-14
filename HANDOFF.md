@@ -1,5 +1,40 @@
 # Handoff — biblioteca, labirintos e objetos do BaboRace, 13/12/2026
 
+## Correção: criar variável com comandos incompletos
+
+Dev `/srv/baborace-miniaturas`, branch `codex/cadastro-variaveis`, base `22e47da`.
+Retorno `rollback/antes-cadastro-variaveis-20261213`. PWA **24**, linguagem segue **3**.
+Usuário tinha quatro variáveis e recebia “Escolha um número válido ou uma variável
+declarada” ao criar `teste` depois de publicar. Reproduzido no navegador público
+com fixture somente local, sem gravar programas/partidas: um operando vazio fazia
+`criarVariavel()` validar todo o programa e recusar uma declaração válida.
+
+Agora a criação usa a mesma validação de declarações, com árvore vazia, preservando
+nomes, duplicatas, chaves e limite de 32. Campos de comandos incompletos ou fora
+do intervalo deixam de bloquear a criação; a variável pode preencher esses campos
+imediatamente. Não repara/apaga comandos automaticamente. Limpa aviso antigo do
+modal após criação bem-sucedida. Gravação/publicação/execução continuam validando
+a árvore completa; IndexedDB guarda a edição parcial. A regra de publicação
+imutável/rascunho derivado permanece intacta.
+
+Usuário reforçou Mostre texto vazio para apagar a fala. O motor já aceita string
+vazia e limpa o balão ao executar; não houve mudança em AST, servidor ou DDL.
+Novo teste cobre limpar o campo pela interface, gravar, publicar e executar,
+sem transformar vazio em valor numérico ou modificar a publicação anterior.
+
+Suíte `cadastro_variaveis` usa DB/SMTP descartáveis: reprodução depois de publicar,
+criação/seleção imediata com operando vazio, recuperação local de edição incompleta,
+gravação só após completar o comando, nome inválido/duplicado/limite, 32 locais +
+4 automáticas, scroll do modal em 320/390 px, touch e recuperação offline.
+Todos os casos de `cadastro_variaveis` passaram
+(`runtime/cadastro-variaveis-integracao.log`). O primeiro teste de atualização PWA
+teve timeout e mostrou a opção Tentar novamente, sem erros JS; a execução isolada
+de `pwa` passou (`runtime/cadastro-variaveis-pwa.log`), incluindo atualização
+preservando identidade, programas, preferências e outra aba, retry e offline.
+O teste agora registra estado dos workers em falhas para diagnóstico. Nenhuma
+alteração no mecanismo de atualização, nos motores, DDL ou backend.
+Publicação pendente; somente assets da interface, sem reinício de partidas.
+
 ## Atualização: Mostre texto e cronômetro individual
 
 Dev `/srv/baborace-miniaturas`, branch `codex/texto-cronometro`, base `ecaaa53`.

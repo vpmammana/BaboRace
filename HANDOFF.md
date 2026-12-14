@@ -43,6 +43,23 @@ Imagens preparadas `baborace-fisica-web:inteiro` (`82bc1c2a6c82`) e
 preservadas com tag `antes-inteiro-20261214`. Publicação pendente nesta etapa;
 a consulta inicial encontrou uma corrida ativa no Biaxial Isonômico.
 
+Implementação **ade298b**, branch e tag de retorno enviados ao GitHub. DDL 020
+já aplicada em produção por container temporário, sem reiniciar os seis serviços;
+checksums das 20 migrações conferidos. Frontend/backend públicos permanecem na
+versão anterior (checkout 29b4502/PWA 27/linguagem 4) até a troca das imagens.
+Consulta às 15h13 (America/Bahia) ainda encontrou um jogador ativo no Biaxial;
+foi solicitada autorização para encerrar essa corrida ao publicar. **Aguardar
+resposta ou saída espontânea antes do reinício.** Os programas gravados permanecem.
+
+Deploy preparado em `/srv/baborace-biblioteca/runtime/inteiro-imagens.yaml`,
+com as duas imagens versionadas. Após autorização ou confirmação de sala vazia,
+recriar WebSocket e web com esse override; quando saudáveis, apontar o checkout
+live ao commit desta entrega. Rodar `runtime/inteiro-publicacao.py` e
+`runtime/inteiro-publico.cjs` (Playwright em `/srv/baborace/runtime/browser/node_modules`).
+A auditoria pública usa somente catálogo e fixture em memória no navegador,
+sem ocupar corrida nem criar programas no banco. Registrar resultado neste handoff.
+
+
 Para publicar, preparar backup/imagens e verificar partidas ativas imediatamente
 antes de reiniciar o WebSocket. Se houver jogadores/reservas, aguardar autorização
 específica. Aplicar DDL e servidor antes de servir o editor com Inteiro.

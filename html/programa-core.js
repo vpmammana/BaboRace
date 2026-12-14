@@ -4,13 +4,14 @@
     else root.BaboPrograma = factory();
 })(typeof globalThis === 'object' ? globalThis : this, function () {
     'use strict';
-    const VERSAO_LINGUAGEM=5;
+    const VERSAO_LINGUAGEM=6;
     const TIPOS = Object.freeze({Fx:'Força X', Fy:'Força Y', va_para_x:'Vá para X', va_para_y:'Vá para Y',
         freio:'Freio', delay:'Espera', repeticao:'Repete', loop:'Loop', definir:'Defina', incrementar:'Incremente', multiplicar:'Multiplique', inteiro:'Inteiro',
-        se:'Se', sair_laco:'Saia do laço', parar:'Pare o programa', bloco:'Bloco', se_tocar:'Se tocar', mostrar_texto:'Mostre texto', limpar_eventos:'Limpar eventos'});
-    const LACOS=Object.freeze(['repeticao','loop']), BLOCOS=Object.freeze([...LACOS,'se','bloco','se_tocar']);
+        se:'Se', repita_ate:'Repita até', sair_laco:'Saia do laço', parar:'Pare o programa', bloco:'Bloco', se_tocar:'Se tocar', mostrar_texto:'Mostre texto', limpar_eventos:'Limpar eventos'});
+    const LACOS=Object.freeze(['repeticao','loop','repita_ate']), BLOCOS=Object.freeze([...LACOS,'se','bloco','se_tocar']);
+    const CONDICIONAIS=Object.freeze(['se','repita_ate']);
     const PARAMETROS=Object.freeze(Object.fromEntries(Object.keys(TIPOS).map(tipo=>[tipo,Object.freeze(
-        tipo==='se'?['esquerda','direita']:['loop','sair_laco','parar','bloco','se_tocar','mostrar_texto','limpar_eventos'].includes(tipo)?[]:['valor'])])));
+        CONDICIONAIS.includes(tipo)?['esquerda','direita']:['loop','sair_laco','parar','bloco','se_tocar','mostrar_texto','limpar_eventos'].includes(tipo)?[]:['valor'])])));
     const VARIAVEIS_SISTEMA=Object.freeze({
         posicao_x:Object.freeze({nome:'posição X',eixo:'x',campo:'x',definivel:false,descricao:'Coordenada do centro do seu carrinho · altere com Vá para X'}),
         posicao_y:Object.freeze({nome:'posição Y',eixo:'y',campo:'y',definivel:false,descricao:'Coordenada do centro do seu carrinho · altere com Vá para Y'}),
@@ -74,7 +75,7 @@
                 ids.add(n.id);
                 const out = {id:n.id,tipo:n.tipo};
                 if(n.tipo==='mostrar_texto')out.texto=validaTexto(n.texto);
-                if(n.tipo==='se'){
+                if(CONDICIONAIS.includes(n.tipo)){
                     const operador=Object.hasOwn(n,'operador')?n.operador:'=';
                     if(typeof operador!=='string'||!Object.hasOwn(COMPARACOES,operador))throw new Error('Escolha a comparação: =, > ou <.');
                     // Equality is the historical default; preserve old ASTs/publications.
@@ -99,7 +100,7 @@
                         if(typeof out.valor==='number')validaEscritaSistema(out.destino.sistema,out.valor);
                     }else throw new Error('Escolha a variável de destino.');
                 }
-                if(n.tipo==='sair_laco'&&!lacos)throw new Error('Saia do laço precisa estar dentro de Repete ou Loop (Sempre).');
+                if(n.tipo==='sair_laco'&&!lacos)throw new Error('Saia do laço precisa estar dentro de Repete, Loop (Sempre) ou Repita até.');
                 if (BLOCOS.includes(n.tipo)) out.blocos=visit(n.blocos,depth+1,lacos+(LACOS.includes(n.tipo)?1:0));
                 else if (n.blocos?.length) throw new Error('Este comando não recebe blocos internos.');
                 return out;
@@ -131,8 +132,16 @@
             this.valores=Object.fromEntries(ast.variaveis.map(v=>[v.chave,0]));
             this.stack=[{nodes:ast.blocos,index:0,remaining:1,id:null}];
             this.espera=0; this.passos=0;
-            this.continuo=JSON.stringify(ast.blocos).includes('"loop"');
+            const semContagem=nodes=>nodes.some(n=>['loop','repita_ate'].includes(n.tipo)||(n.blocos&&semContagem(n.blocos)));
+            this.continuo=semContagem(ast.blocos);
             this.lerSistema=lerSistema;this.lerContato=lerContato;this.escreverSistema=escreverSistema;
+        }
+        avaliar(tipo,valor){
+            return limite(tipo,typeof valor==='number'?valor:valor.sistema?this.lerSistema(valor.sistema):this.valores[valor.variavel]);
+        }
+        comparar(n){
+            const esquerda=this.avaliar(n.tipo,n.esquerda),direita=this.avaliar(n.tipo,n.direita),operador=n.operador||'=';
+            return operador==='='?esquerda===direita:operador==='>'?esquerda>direita:esquerda<direita;
         }
         proximo() {
             if (this.espera>0) {this.espera--;return {tipo:'delay',valor:1,id:this.esperaId};}
@@ -140,24 +149,33 @@
             for (let budget=0;budget<1024;budget++) {
                 const f=this.stack.at(-1); if(!f)return null;
                 if(f.index>=f.nodes.length) {
-                    if(--f.remaining>0) {f.index=0; if(!f.nodes.length)return {tipo:'delay',valor:1,id:f.id};}
+                    // Repita até checks live operands only after completing its body.
+                    // Empty bodies still yield, so physics and interruption keep working.
+                    if(f.tipo==='repita_ate'){
+                        if(this.comparar(f.condicao))this.stack.pop();
+                        else {f.index=0;if(!f.nodes.length)return {tipo:'delay',valor:1,id:f.id};}
+                    }
+                    else if(--f.remaining>0) {f.index=0; if(!f.nodes.length)return {tipo:'delay',valor:1,id:f.id};}
                     else this.stack.pop();
                     continue;
                 }
                 const n=f.nodes[f.index++];
-                const avaliar=valor=>limite(n.tipo,typeof valor==='number'?valor:valor.sistema?this.lerSistema(valor.sistema):this.valores[valor.variavel]);
+                const avaliar=valor=>this.avaliar(n.tipo,valor);
                 if(n.tipo==='parar') {this.stack=[];this.espera=0;this.passos++;return {tipo:n.tipo,id:n.id};}
                 if(n.tipo==='mostrar_texto'||n.tipo==='limpar_eventos'){this.passos++;return {...n};}
                 if(n.tipo==='sair_laco') {
                     // Discard the nearest loop and any conditional frames inside it.
                     const index=this.stack.findLastIndex(frame=>LACOS.includes(frame.tipo));
-                    if(index<0)throw new Error('Saia do laço precisa estar dentro de Repete ou Loop (Sempre).');
+                    if(index<0)throw new Error('Saia do laço precisa estar dentro de Repete, Loop (Sempre) ou Repita até.');
                     this.stack.length=index;continue;
                 }
                 if(n.tipo==='se') {
-                    const esquerda=avaliar(n.esquerda),direita=avaliar(n.direita),operador=n.operador||'=';
-                    if(operador==='='?esquerda===direita:operador==='>'?esquerda>direita:esquerda<direita)
+                    if(this.comparar(n))
                         this.stack.push({nodes:n.blocos,index:0,remaining:1,id:n.id,tipo:n.tipo});
+                    continue;
+                }
+                if(n.tipo==='repita_ate'){
+                    this.stack.push({nodes:n.blocos,index:0,id:n.id,tipo:n.tipo,condicao:n});
                     continue;
                 }
                 if(n.tipo==='bloco') {
@@ -188,5 +206,5 @@
             return {tipo:'delay',valor:1,id:this.stack.at(-1)?.id??null};
         }
     }
-    return {VERSAO_LINGUAGEM,TIPOS,LACOS,BLOCOS,PARAMETROS,VARIAVEIS_SISTEMA,ALVOS_CONTATO,COMPARACOES,validaTexto,validaAlvoContato,catalogoAlvosContato,nomeAlvoContato,validaAlvosContato,validaPrograma,validaEscritaSistema,ProgramaVM};
+    return {VERSAO_LINGUAGEM,TIPOS,LACOS,BLOCOS,CONDICIONAIS,PARAMETROS,VARIAVEIS_SISTEMA,ALVOS_CONTATO,COMPARACOES,validaTexto,validaAlvoContato,catalogoAlvosContato,nomeAlvoContato,validaAlvosContato,validaPrograma,validaEscritaSistema,ProgramaVM};
 });

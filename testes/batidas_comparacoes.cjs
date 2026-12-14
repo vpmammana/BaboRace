@@ -19,7 +19,7 @@ async function run(p,key){await p.locator('#executar').click();await p.waitForFu
  const browser=await chromium.launch({executablePath:'/opt/google/chrome/chrome',headless:true,args:['--no-sandbox','--disable-dev-shm-usage']}),errors=[];let page,pm;
  try{
   const context=await browser.newContext({viewport:{width:1440,height:1000}});page=await open(context);page.on('pageerror',e=>errors.push(e.message));
-  const before=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');assert.equal(before.length,20);
+  const before=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');assert.equal(before.length,21);
   let legacy=await rpc(page,'biblioteca','criar',{labirinto_id:3,operacao:randomUUID()});
   legacy=await rpc(page,'biblioteca','salvar',{...legacy,titulo:'Igualdade anterior',variaveis:[{chave:'n',nome:'pontos'}],blocos:[{id:1,tipo:'se',esquerda:1,direita:1,blocos:[{id:2,tipo:'definir',destino:'n',valor:3}]}],operacao:randomUUID()});
   legacy=await rpc(page,'biblioteca','publicar',{id:legacy.id,revisao:legacy.revisao,operacao:randomUUID()});
@@ -27,7 +27,7 @@ async function run(p,key){await p.locator('#executar').click();await p.waitForFu
    'ALTER TABLE argumentos_comando DROP FOREIGN KEY fk_destino_sistema_definivel, DROP COLUMN exige_definivel',
    "ALTER TABLE argumentos_comando DROP CONSTRAINT ck_argumento_valor, ADD CONSTRAINT ck_argumento_valor CHECK ((literal IS NOT NULL AND variavel_chave IS NULL AND sistema_codigo IS NULL AND parametro IN ('valor','esquerda','direita')) OR (literal IS NULL AND variavel_chave IS NOT NULL AND sistema_codigo IS NULL) OR (literal IS NULL AND variavel_chave IS NULL AND sistema_codigo IS NOT NULL AND parametro IN ('valor','esquerda','direita')))",
    'ALTER TABLE variaveis_sistema DROP INDEX uq_variavel_sistema_definivel, DROP CONSTRAINT ck_variavel_sistema_definivel, DROP COLUMN definivel',
-   "DELETE FROM schema_migrations WHERE versao IN ('013_variaveis_sistema_definiveis.sql','014_comparacoes_se.sql','015_texto_cronometro.sql')"])
+   "DELETE FROM schema_migrations WHERE versao IN ('013_variaveis_sistema_definiveis.sql','014_comparacoes_se.sql','015_texto_cronometro.sql','021_repita_ate.sql')"])
    assert.equal(sql(statement).erro,undefined,statement);
   migrate();migrate();assert.deepEqual(sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao'),before);
   assert.deepEqual(await rpc(page,'biblioteca','ler',{id:legacy.id}),legacy);assert.deepEqual(await oldRpc(page,'ler',{id:legacy.id}),legacy);
@@ -103,7 +103,7 @@ async function run(p,key){await p.locator('#executar').click();await p.waitForFu
   assert.deepEqual(await rpc(page,'biblioteca','ler',{id:doc.id}),publication);await pm.locator('#comparacao_2').selectOption('>');await saved(pm);
   await pm.waitForFunction(()=>document.getElementById('status_offline').textContent.includes('pronto para treino offline'));await pm.waitForFunction(()=>!!navigator.serviceWorker.controller);
   await mobile.setOffline(true);await pm.reload();await ready(pm);assert.equal(await pm.locator('#comparacao_2').inputValue(),'>');await run(pm,key);
-  assert.equal(await count(pm),5);assert.ok((await pm.evaluate(()=>caches.keys())).includes('baborace-lab-28-publico'));
+  assert.equal(await count(pm),5);assert.ok((await pm.evaluate(()=>caches.keys())).includes('baborace-lab-29-publico'));
   await mobile.setOffline(false);await pm.waitForFunction(()=>window.baborace.rpc.aberto);
   const cloned=await rpc(pm,'biblioteca','ler',{id:copy.id});await rpc(pm,'biblioteca','salvar',{...cloned,blocos:[],variaveis:[],operacao:randomUUID()});
   assert.equal(sql(`SELECT COUNT(*) n FROM comparacoes_comando WHERE versao_id=${copy.id}`)[0].n,'0');

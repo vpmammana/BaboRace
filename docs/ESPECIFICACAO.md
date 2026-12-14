@@ -116,8 +116,20 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
   conteúdo. Um laço reavalia a condição em cada passagem. O dropdown entre os
   campos escolhe **=**, **>** ou **<**; comparações estritas, sem tolerância ou Senão.
   Programas anteriores sem operador explícito continuam usando igualdade.
+- **Repita até** (`repita_ate`) executa os comandos internos pelo menos uma vez
+  e avalia a condição **ao final de cada volta**. Quando verdadeira, continua
+  depois do bloco; enquanto falsa, repete. Ambos os campos aceitam números,
+  variáveis declaradas ou do carrinho, com **=**, **>** ou **<**, como em Se.
+  Os valores são relidos a cada verificação; não são capturados na entrada.
+  Aceita qualquer comando/bloco válido no + interno. Visual de Repete/Loop:
+  cor amarela, borda 2 px, sombra e escurecimento sutil por aninhamento.
+  Se nunca atingir a condição, continua até interrupção, Saia do laço ou Pare.
+  Mesmo vazio ou contendo apenas blocos sem efeito, cede tempo à simulação;
+  não expande a árvore nem bloqueia outros carrinhos. Sem limite de 100 voltas;
+  mantém limites de 256 comandos/8 níveis. Semântica anunciada antes de implementar.
+  DDL 021 reutiliza argumentos e comparações normalizadas; linguagem 6/PWA 29.
 - **Saia do laço** (`sair_laco`, sem argumentos) equivale a break de Repete/Loop
-  (Sempre). Sai do ancestral de laço mais próximo, inclusive de dentro de Se,
+  (Sempre)/Repita até. Sai do ancestral de laço mais próximo, inclusive de dentro de Se,
   e continua depois do laço. Em aninhamento, o externo continua. Quando não há
   mais instruções no programa, termina. Editor e servidor rejeitam fora de laços.
 - **Se tocar** (`se_tocar`) preserva a ordem normal de execução, conforme escolha

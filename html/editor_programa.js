@@ -3,7 +3,7 @@ import {campoValor,fecharOpcoes} from './campo_valor.js';
 import {DebugCabecalho} from './debug_cabecalho.js';
 export {cores,elemento} from './programa_visual.js';
 const $=id=>document.getElementById(id);
-const {BLOCOS,LACOS,PARAMETROS,VARIAVEIS_SISTEMA,ALVOS_CONTATO,catalogoAlvosContato,nomeAlvoContato}=window.BaboPrograma;
+const {BLOCOS,LACOS,CONDICIONAIS,PARAMETROS,VARIAVEIS_SISTEMA,ALVOS_CONTATO,catalogoAlvosContato,nomeAlvoContato}=window.BaboPrograma;
 const decimaisDebug=new Intl.NumberFormat('pt-BR',{useGrouping:false,minimumFractionDigits:2,maximumFractionDigits:2});
 const inteiroDebug=new Intl.NumberFormat('pt-BR',{useGrouping:false,maximumFractionDigits:0});
 function mostrarValorDebug(out,value,inteiro=false){
@@ -73,11 +73,11 @@ export class EditorPrograma {
         if(tipo==='sair_laco'){
             let pai=this.cursor.pai;
             while(pai&&!LACOS.includes(this.todos().find(n=>n.id===pai)?.tipo))pai=this.localiza(pai)?.pai;
-            if(!pai){this.avisar('Insira Saia do laço dentro de Repete ou Loop (Sempre), inclusive dentro de outros blocos desse laço.');return;}
+            if(!pai){this.avisar('Insira Saia do laço dentro de Repete, Loop (Sempre) ou Repita até, inclusive dentro de outros blocos desse laço.');return;}
         }
         const n={id:Math.max(0,...this.todos().map(x=>x.id))+1,tipo};
         if(PARAMETROS[tipo].includes('valor'))n.valor=['repeticao','delay','incrementar'].includes(tipo)?1:['definir','inteiro'].includes(tipo)?0:tipo==='multiplicar'?2:10;
-        if(tipo==='se'){n.esquerda=this.doc.variaveis.length?{variavel:this.doc.variaveis[0].chave}:0;n.direita=0;}
+        if(CONDICIONAIS.includes(tipo)){n.esquerda=this.doc.variaveis.length?{variavel:this.doc.variaveis[0].chave}:0;n.direita=0;}
         if(tipo==='se_tocar')n.alvo={tipo:'qualquer'};
         if(tipo==='mostrar_texto')n.texto='';
         if(BLOCOS.includes(tipo))n.blocos=[];
@@ -241,7 +241,7 @@ export class EditorPrograma {
                 }
                 for(const parametro of PARAMETROS[n.tipo]){
                     if(parametro==='direita')line.append(this.dropdownComparacao(n));
-                    const label=n.tipo==='se'?(parametro==='esquerda'?'Lado esquerdo da condição':'Lado direito da condição'):n.tipo==='multiplicar'?'Multiplicador':`Valor de ${window.BaboPrograma.TIPOS[n.tipo]}`;
+                    const label=CONDICIONAIS.includes(n.tipo)?(parametro==='esquerda'?'Lado esquerdo da condição':'Lado direito da condição'):n.tipo==='multiplicar'?'Multiplicador':`Valor de ${window.BaboPrograma.TIPOS[n.tipo]}`;
                     line.append(campoValor({id:parametro+'_'+n.id,label,valor:n[parametro],variaveis:this.doc.variaveis,mudar:value=>{n[parametro]=value;this.mudou();}}));
                 }
                 if(n.tipo==='se')line.append(elemento('span','então'));

@@ -8,7 +8,7 @@
 .linha_bloco select{max-width:100%;min-width:0;width:auto;font-size:inherit}
 .linha_bloco .texto_comando{width:20ch;max-width:100%;min-width:0;font:inherit;padding:5px 6px}
 .corpo_bloco>.sequencia_programa{width:100%;padding-left:8px;margin-top:6px}
-.bloco:is([data-tipo=repeticao],[data-tipo=loop],[data-tipo=se],[data-tipo=bloco],[data-tipo=se_tocar]){--espessura:2px;filter:drop-shadow(0 3px 3px #07112755)}
+.bloco:is([data-tipo=repeticao],[data-tipo=loop],[data-tipo=repita_ate],[data-tipo=se],[data-tipo=bloco],[data-tipo=se_tocar]){--espessura:2px;filter:drop-shadow(0 3px 3px #07112755)}
 .programa_visual[data-cor-da-instancia-do-comando=true] .bloco{--fundo-bloco:var(--cor-do-comando);--texto-bloco:#112145;--borda-bloco:#526783}
 .programa_visual[data-cor-da-instancia-do-comando=true] .bloco :is(button,input,select):focus-visible{outline-color:#112145}
 .template_comando{--fundo-bloco:var(--cor-do-comando);--texto-bloco:#112145;--borda-bloco:#526783;display:flex;flex-direction:column;align-items:start}

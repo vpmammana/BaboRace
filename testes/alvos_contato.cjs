@@ -14,7 +14,7 @@ async function main(){
  const browser=await chromium.launch({executablePath:'/opt/google/chrome/chrome',headless:true,args:['--no-sandbox','--disable-dev-shm-usage']}),errors=[];let page;
  try{
   const context=await browser.newContext({viewport:{width:1440,height:1000}});page=await open(context);page.on('pageerror',e=>errors.push(e.message));
-  const before=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');assert.equal(before.length,20);
+  const before=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');assert.equal(before.length,21);
   let legacy=await rpc(page,'biblioteca','criar',{labirinto_id:1,operacao:randomUUID()});
   legacy=await rpc(page,'biblioteca','salvar',{...legacy,blocos:[{id:1,tipo:'se_tocar',alvo:{tipo:'objeto'},blocos:[]}],operacao:randomUUID()});
   assert.equal(sql('ALTER TABLE alvos_contato_comando DROP FOREIGN KEY fk_alvo_objeto, DROP FOREIGN KEY fk_alvo_carrinho, DROP CONSTRAINT ck_alvo_identidade, DROP COLUMN objeto_colocacao_id, DROP COLUMN carrinho_id').erro,undefined);

@@ -105,7 +105,7 @@ async function layout(p){
   await pm.waitForFunction(()=>document.getElementById('status_offline').textContent.includes('pronto para treino offline'));
   await pm.waitForFunction(()=>!!navigator.serviceWorker.controller);await mobile.setOffline(true);await pm.reload();await ready(pm);
   assert.equal(await $modo(pm),'comandos');await pm.locator('#executar').tap();await mode(pm,'variaveis');await pm.waitForFunction(()=>window.baborace.editor.valores.n>=4);
-  assert.ok((await pm.evaluate(()=>caches.keys())).includes('baborace-lab-28-publico'));
+  assert.ok((await pm.evaluate(()=>caches.keys())).includes('baborace-lab-29-publico'));
   await pm.locator('#executar').tap();await mode(pm,'comandos');assert.equal(await pm.locator('#comandos').isVisible(),true);assert.deepEqual(errors,[]);
   console.log('PASS: 32 variables plus system values remain scrollable on mobile/landscape; controls stay visible; reduced motion, variable modal and offline PWA execution work.');
  }catch(e){if(page&&!page.isClosed())await page.screenshot({path:'runtime/debug-cabecalho-falha.png'});throw e;}

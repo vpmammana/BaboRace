@@ -102,7 +102,14 @@ ao motor comum e ao catálogo SQL, mantendo o mesmo endereço e checkout de exec
    uma vez quando a comparação é verdadeira. Os valores são lidos ao entrar; dentro de
    laços a condição é avaliada em cada passagem. Use o **+** interno para inserir
    qualquer comando válido nesse contexto, inclusive outros Se e laços.
-   **Saia do laço** sai do Repete/Loop (Sempre) mais próximo, atravessando os Se
+   **Repita até** usa dois campos numéricos/variáveis e a comparação **=**, **>**
+   ou **<**. Executa seu conteúdo pelo menos uma vez e verifica a condição no
+   fim de cada volta, consultando os valores atuais. Quando verdadeira, continua
+   depois do bloco; falsa repete. Por exemplo, contador começando em 0, Repita até
+   contador = 5 com Incremente contador por 1 executa cinco voltas. Sem limite
+   fixo de voltas; pode ser interrompido normalmente. Blocos vazios continuam
+   deixando a física avançar, permitindo esperar por cronômetro/posição.
+   **Saia do laço** sai do Repete/Loop (Sempre)/Repita até mais próximo, atravessando os Se
    internos, e continua depois desse laço. Laços externos ainda podem repetir;
    se não resta instrução no programa, ele termina. Fora de laços, o editor e o
    servidor recusam o comando. **Pare o programa** encerra toda a execução daquele
@@ -244,6 +251,14 @@ destino:"minha_chave",valor:2.8}`; `valor` também pode ser `{variavel:"chave"}`
 ou `{sistema:"posicao_x"}`. PWA 28 anuncia linguagem 5; clientes 1–4 recebem
 orientação de atualizar para programas com Inteiro, inclusive em blocos internos.
 Migrações anteriores não foram alteradas. `schema_migrations` registra checksums.
+
+A 021 acrescenta `repita_ate`, os operandos `esquerda`/`direita` e estende o CHECK
+de `comparacoes_comando` para permitir Se ou Repita até. FK composta conserva
+a correspondência exata do tipo ao comando. Publicações e Se anteriores não são
+reescritos. AST tem `tipo:"repita_ate"`, os dois operandos, `blocos` e `operador`
+opcional (`=` se omitido). PWA 29/linguagem 6: clientes antigos precisam atualizar
+antes de abrir/copiar/alterar/publicar programas com esse bloco; antigos continuam
+acessíveis. Operadores e argumentos são apagados em cascata com o bloco e filhos.
 
 | Entidade | Tabelas e responsabilidade |
 | --- | --- |

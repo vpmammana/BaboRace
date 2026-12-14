@@ -1,5 +1,64 @@
 # Handoff — biblioteca, labirintos e objetos do BaboRace, 14/12/2026
 
+## Repita até — 14/12/2026
+
+Dev `/srv/baborace-miniaturas`, branch `codex/repita-ate`, base `1b27da9`;
+retorno `rollback/antes-repita-ate-20261214`. DDL **021**, PWA **29**, linguagem **6**.
+Original `/srv/baborace` preservado. Produção ainda em Inteiro nesta etapa.
+
+Pedido: Repita até com condição variável <, > ou = número/variável. Foi anunciada
+explicitamente a semântica de testar **depois** do corpo, executando ao menos uma
+vez. Novo tipo `repita_ate`, dois operandos `esquerda`/`direita`, `operador` e
+`blocos`. Usa as mesmas comparações numéricas exatas de Se, inclusive fontes do
+carrinho, com valores lidos novamente ao completar cada volta. Condição verdadeira
+sai do laço; falsa reinicia. Pode aninhar todos os blocos existentes; Saia do laço
+sai do ancestral de laço mais próximo, Pare encerra a execução. Cor amarela,
+sombra/borda de 2 px e gradação comuns a Repete/Loop; + interno e prévia da biblioteca.
+
+VM mantém uma frame por nível, sem expandir voltas. Corpo vazio com condição falsa
+cede um ciclo; corpos sem instruções temporizadas mantêm orçamento limitado por
+chamada. Permite espera pelo cronômetro e interrupção, sem bloquear outros carros.
+Marcador de execução contínua inclui o novo laço. Não herda limite de 100 repetições;
+continuam limites de árvore/profundidade e valores finitos. Se preserva a semântica
+anterior. Biblioteca recusa programas novos em clientes de linguagem anterior a 6,
+inclusive tentativa de apagar a árvore ao salvar. DDL 021 apenas adiciona catálogo
+e amplia o CHECK de comparacoes_comando para Se/Repita até, com FK composta intacta.
+Migrações 001–020 preservadas; instalação do zero e upgrade usam a mesma sequência.
+
+Durante o trabalho, o usuário perguntou se Incremente aceita sinal de menos antes
+do nome da variável. Respondido: **não**; aceita literal negativo ou referência cujo
+valor já é negativo. Alternativa: Defina auxiliar com a variável, Multiplique por
+−1 e use auxiliar em Incremente. Não houve pedido para implementar negação de
+referência; essa sintaxe permanece inalterada.
+
+47 testes unitários passaram (log `runtime/repita-ate-unit.log`), incluindo pós-teste,
+referências mutáveis, negativos/decimais, todas as combinações de laços com break,
+corpos vazios, timer, interrupção, limites e compatibilidade. Administração,
+controle_fluxo e batidas_comparacoes passaram em `runtime/repita-ate-integracao.log`.
+Nesse primeiro teste, a escolha de variável no mobile após executar encontrou o
+scroll automático ainda pendente; o popup fecha intencionalmente ao rolar. O teste
+agora aguarda os frames de rolagem antes de abrir a lista. Toda a suíte nova passou
+em `runtime/repita-ate-regressao.log`, inclusive 320/390 px, retomada após execução,
+operandos literais/variáveis, offline, biblioteca imutável e cascata. Fixtures que
+recriam comparacoes_comando reaplicam também a 021. Migrações 001–020 conferidas
+byte a byte contra a base.
+
+Imagens prontas `baborace-fisica-web:repita-ate` (`35f9d9c76a5c`) e
+`baborace-fisica-websocket:repita-ate` (`4f878fccb66c`). Backup protegido
+`/srv/backups/baborace-fisica/antes-repita-ate-20261214-171421.sql` e imagens
+anteriores com tag `antes-repita-ate-20261214`. Manifesto no live:
+`runtime/repita-ate-antes.json`. Deploy preparado em
+`runtime/repita-ate-imagens.yaml`; auditorias preparadas em
+`runtime/repita-ate-publicacao.py` e `runtime/repita-ate-publico.cjs`.
+Consulta inicial encontrou uma nova corrida ativa no Biaxial; verificar novamente
+antes de reiniciar. Publicação pendente nesta etapa.
+
+Retorno: tag anterior e imagens anteriores, mantendo DDL e dados. Depois de haver
+programas com Repita até, clientes/motores antigos não os entendem; preferir manter
+VM compatível ou correção progressiva. Não restaurar todo o banco sobre programas
+novos para reverter somente a interface.
+
+
 ## Inteiro e validação de Repete — 14/12/2026
 
 Dev `/srv/baborace-miniaturas`, branch `codex/comando-inteiro`, base `29b4502`;

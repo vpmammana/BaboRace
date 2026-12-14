@@ -24,7 +24,7 @@ async function run(p,keys){
  const browser=await chromium.launch({executablePath:'/opt/google/chrome/chrome',headless:true,args:['--no-sandbox','--disable-dev-shm-usage']}),errors=[];let page,pm;
  try{
   const context=await browser.newContext({viewport:{width:1440,height:1000}});page=await open(context);page.on('pageerror',e=>errors.push(e.message));
-  const before=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');assert.equal(before.length,20);
+  const before=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');assert.equal(before.length,21);
   let legacy=await rpc(page,'biblioteca','criar',{labirinto_id:3,operacao:randomUUID()});
   legacy=await rpc(page,'biblioteca','salvar',{...legacy,blocos:[{id:1,tipo:'definir',destino:'n',valor:7}],variaveis:[{chave:'n',nome:'n'}],operacao:randomUUID()});
   legacy=await rpc(page,'biblioteca','publicar',{id:legacy.id,revisao:legacy.revisao,operacao:randomUUID()});
@@ -93,7 +93,7 @@ async function run(p,keys){
   await source(pm,2,'decimal');await saved(pm);await pm.screenshot({path:'runtime/inteiro-mobile.png'});
   await pm.waitForFunction(()=>document.getElementById('status_offline').textContent.includes('pronto para treino offline'));await pm.waitForFunction(()=>!!navigator.serviceWorker.controller);
   await mobile.setOffline(true);await pm.reload();await ready(pm);await run(pm,keys);
-  assert.ok((await pm.evaluate(()=>caches.keys())).includes('baborace-lab-28-publico'));
+  assert.ok((await pm.evaluate(()=>caches.keys())).includes('baborace-lab-29-publico'));
   await mobile.setOffline(false);await pm.waitForFunction(()=>window.baborace.rpc.aberto);
   await pm.locator('#comando_2').getByRole('button',{name:'Apagar Inteiro',exact:true}).tap();await pm.getByRole('dialog',{name:'Quer mesmo apagar?',exact:true}).getByRole('button',{name:'Apagar',exact:true}).tap();await saved(pm);
   assert.equal(sql(`SELECT COUNT(*) n FROM argumentos_comando WHERE versao_id=${copy.id} AND comando_chave=2`)[0].n,'0');

@@ -18,7 +18,7 @@ async function bubble(p,id,expected){await p.waitForFunction(({id,expected})=>do
  const browser=await chromium.launch({executablePath:'/opt/google/chrome/chrome',headless:true,args:['--no-sandbox','--disable-dev-shm-usage']}),errors=[];let page,pm;
  try{
   const context=await browser.newContext({viewport:{width:1440,height:1000}});page=await open(context);page.on('pageerror',e=>errors.push(e.message));
-  const before=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');assert.equal(before.length,20);
+  const before=sql('SELECT versao,checksum FROM schema_migrations ORDER BY versao');assert.equal(before.length,21);
   let legacy=await rpc(page,'biblioteca','criar',{labirinto_id:3,operacao:randomUUID()});
   legacy=await rpc(page,'biblioteca','salvar',{...legacy,titulo:'Anterior ao cronômetro',blocos:[{id:1,tipo:'delay',valor:1}],operacao:randomUUID()});
   legacy=await rpc(page,'biblioteca','publicar',{id:legacy.id,revisao:legacy.revisao,operacao:randomUUID()});
@@ -105,7 +105,7 @@ async function bubble(p,id,expected){await p.waitForFunction(({id,expected})=>do
   await pm.waitForFunction(()=>document.getElementById('status_offline').textContent.includes('pronto para treino offline'));await pm.waitForFunction(()=>!!navigator.serviceWorker.controller);
   await mobile.setOffline(true);await pm.reload();await ready(pm);assert.equal(await pm.getByLabel('Texto acima do carrinho').inputValue(),'Venci 🏁');
   await pm.locator('#executar').tap();await bubble(pm,1,'Venci 🏁');await pm.waitForFunction(()=>window.baborace.editor.valores.t===1.2);
-  assert.ok((await pm.evaluate(()=>caches.keys())).includes('baborace-lab-28-publico'));
+  assert.ok((await pm.evaluate(()=>caches.keys())).includes('baborace-lab-29-publico'));
   assert.equal(sql(`DELETE FROM comandos_programa WHERE versao_id=${copy.id} AND chave=0`).erro,undefined);
   assert.equal(sql(`SELECT COUNT(*) n FROM textos_comando WHERE versao_id=${copy.id}`)[0].n,'0');assert.deepEqual(await rpc(page,'biblioteca','ler',{id:doc.id}),publication);
   assert.deepEqual(errors,[]);console.log('PASS: mobile input/clone, 320/390 px, readable upright text across zoom/rotation, fixed-decimal timer chips, offline execution, cascade and immutable publication.');

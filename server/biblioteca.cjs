@@ -3,13 +3,16 @@ const {createHash}=require('node:crypto');
 const {existsSync}=require('node:fs');
 const {join}=require('node:path');
 const shared=existsSync(join(__dirname,'programa-core.js'))?'./programa-core.js':'../html/programa-core.js';
-const {validaPrograma,validaAlvosContato,BLOCOS,PARAMETROS,VERSAO_LINGUAGEM}=require(shared);
+const {validaPrograma,validaAlvosContato,BLOCOS,CONDICIONAIS,PARAMETROS,VERSAO_LINGUAGEM}=require(shared);
 const fail=(message,code='invalido')=>{const e=new Error(message);e.code=code;throw e;};
 function positive(value) {const n=Number(value);if(!Number.isSafeInteger(n)||n<1)fail('Identificador inválido.');return n;}
 function operation(value) {if(typeof value!=='string'||!/^[a-f0-9-]{36}$/.test(value))fail('Identificador de operação inválido.');return value;}
 class Biblioteca {
   constructor(pool){this.pool=pool;this.maps=new Map();}
   cliente(request,doc){
+    const ate=nodes=>nodes.some(n=>n.tipo==='repita_ate'||(n.blocos&&ate(n.blocos)));
+    if(!(request.programa_versao>=6)&&ate(doc?.blocos||[]))
+      fail('Use Atualizar aplicativo para abrir este programa com Repita até.','atualizar_aplicativo');
     const inteiro=nodes=>nodes.some(n=>n.tipo==='inteiro'||(n.blocos&&inteiro(n.blocos)));
     if(!(request.programa_versao>=5)&&inteiro(doc?.blocos||[]))
       fail('Use Atualizar aplicativo para abrir este programa com Inteiro.','atualizar_aplicativo');
@@ -124,7 +127,7 @@ class Biblioteca {
         await db.execute('INSERT INTO comandos_programa (versao_id,chave,pai_chave,ordem,tipo_codigo) VALUES (?,?,?,?,?)',[id,n.id,parent,i,n.tipo]);
         if(n.tipo==='se_tocar')await db.execute('INSERT INTO alvos_contato_comando (versao_id,comando_chave,filtro,objeto_colocacao_id,carrinho_id) VALUES (?,?,?,?,?)',
           [id,n.id,n.alvo.tipo,n.alvo.tipo==='objeto'?n.alvo.id??null:null,n.alvo.tipo==='carrinho'?n.alvo.id??null:null]);
-        if(n.tipo==='se')await db.execute('INSERT INTO comparacoes_comando (versao_id,comando_chave,operador) VALUES (?,?,?)',[id,n.id,n.operador||'=']);
+        if(CONDICIONAIS.includes(n.tipo))await db.execute('INSERT INTO comparacoes_comando (versao_id,comando_chave,tipo_codigo,operador) VALUES (?,?,?,?)',[id,n.id,n.tipo,n.operador||'=']);
         if(n.tipo==='mostrar_texto')await db.execute('INSERT INTO textos_comando (versao_id,comando_chave,texto) VALUES (?,?,?)',[id,n.id,n.texto]);
         for(const parametro of PARAMETROS[n.tipo]){
           const valor=n[parametro];

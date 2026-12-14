@@ -119,6 +119,13 @@ desde a última verificação também são consideradas; use dentro de Loop para
 repetidamente. **Bloco** agrupa comandos executados uma vez, com + interno e sem
 contador de repetições. Ambos funcionam na biblioteca, no servidor e no treino.
 
+**Limpar eventos** descarta os toques anteriores do seu carrinho para todos os
+**Se tocar**, sem parâmetros. Contatos que ainda estão acontecendo continuam
+valendo; novos toques voltam a ser detectados. Não altera variáveis, batidas,
+cronômetro, outros jogadores nem efeitos dos objetos. Para reiniciar um percurso,
+insira **depois de Vá para X e Vá para Y**: a posição intermediária desses comandos
+pode tocar a chegada. Disponível no grupo e no treino, inclusive offline.
+
 **Sair** ou Escape abre a saída da partida. Desconexões reservam o carrinho por dez
 segundos, com contagem antes de oferecer solo. Voltar ao grupo depois de jogar solo
 exige consentimento; o percurso offline não é reproduzido no servidor. A PWA permite

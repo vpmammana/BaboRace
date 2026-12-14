@@ -118,6 +118,8 @@ anteriores. A especificação vigente está em [ESPECIFICACAO.md](ESPECIFICACAO.
 | 110 | Corrigir criação de variável bloqueada com mensagem de número/variável inválida em programa recém-publicado | Validar só declarações ao criar variável; permitir completar comandos depois, conservando a validação da gravação/execução e a publicação anterior |
 | 111 | Mostre texto precisa aceitar campo vazio para limpar o balão | Regra existente confirmada por teste de edição, gravação, publicação e execução; vazio permanece string, não é erro numérico |
 | 112 | Anotar comportamento estranho na segunda execução do programa complexo no Labirinto gigante 2 e fazer handoff, commit e push | Pendência registrada no início de HANDOFF.md; sintoma específico, IDs e modo ainda não identificados; sem reprodução ou causa confirmada |
+| 113 | Investigar chegada prematura na segunda execução do programa do Labirinto gigante — cópia, sem alterar antes de explicar | Identificados labirinto 4 e publicação 33/v4; Vá para X recria contato com a chegada na altura anterior, antes de Vá para Y. Se tocar lembra esse contato novo até sua verificação; não é fila antiga nem atraso de rede |
+| 114 | Propor zerar eventos, discutir e depois autorizar a implementação | Limpar eventos, sem parâmetros, descarta toques anteriores do próprio carrinho, preserva contatos ativos, outros jogadores, variáveis e efeitos já aplicados; inserir após os dois reposicionamentos; migração 016/linguagem 4/PWA 25 |
 
 ## Escolhas de implementação desta entrega
 

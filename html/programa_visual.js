@@ -1,4 +1,4 @@
-export const cores={Fx:'#f99a9a',Fy:'#f99a9a',va_para_x:'#9addb0',va_para_y:'#9addb0',freio:'#8ccce4',delay:'#e8edf5',repeticao:'#f0d572',loop:'#f0d572',definir:'#d3b4ee',incrementar:'#d3b4ee',multiplicar:'#d3b4ee',se:'#ffbd82',sair_laco:'#f0d572',parar:'#f99a9a',bloco:'#f0d572',se_tocar:'#ffbd82',mostrar_texto:'#9ce2dd'};
+export const cores={Fx:'#f99a9a',Fy:'#f99a9a',va_para_x:'#9addb0',va_para_y:'#9addb0',freio:'#8ccce4',delay:'#e8edf5',repeticao:'#f0d572',loop:'#f0d572',definir:'#d3b4ee',incrementar:'#d3b4ee',multiplicar:'#d3b4ee',se:'#ffbd82',sair_laco:'#f0d572',parar:'#f99a9a',bloco:'#f0d572',se_tocar:'#ffbd82',mostrar_texto:'#9ce2dd',limpar_eventos:'#ffbd82'};
 export function elemento(tag,text,attrs={}){
     const e=document.createElement(tag);if(text!==undefined)e.textContent=text;
     for(const [key,value] of Object.entries(attrs))e.setAttribute(key,value);return e;
@@ -8,6 +8,7 @@ export function criarBloco(comando,nivel=0,id=null){
     let cor=cores[comando.tipo];
     if(laco)cor='#'+cor.slice(1).match(/../g).map(c=>Math.round(parseInt(c,16)*(.96**nivel)).toString(16).padStart(2,'0')).join('');
     const bloco=elemento('li',undefined,{class:'bloco','data-tipo':comando.tipo});
+    if(comando.tipo==='limpar_eventos')bloco.title='Descarta os toques anteriores do seu carrinho. Contatos que ainda estão acontecendo continuam valendo. Use depois de reposicionar.';
     if(id)bloco.id=id;bloco.style.setProperty('--cor-do-comando',cor);
     const aba=elemento('span',window.BaboPrograma.TIPOS[comando.tipo],{class:'nome_bloco'});
     const corpo=elemento('div',undefined,{class:'corpo_bloco'}),linha=elemento('div',undefined,{class:'linha_bloco'});
@@ -15,6 +16,7 @@ export function criarBloco(comando,nivel=0,id=null){
 }
 export function criarTemplate(tipo){
     const button=elemento('button',undefined,{class:'bloco template_comando','data-tipo':tipo,'aria-pressed':'false',type:'button'});
+    if(tipo==='limpar_eventos')button.title='Descarta os toques anteriores do seu carrinho. Contatos que ainda estão acontecendo continuam valendo. Use depois de reposicionar.';
     button.style.setProperty('--cor-do-comando',cores[tipo]);
     button.append(elemento('span',window.BaboPrograma.TIPOS[tipo],{class:'nome_bloco'}),
         elemento('span',undefined,{class:'corpo_bloco','aria-hidden':'true'}));

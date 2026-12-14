@@ -280,6 +280,12 @@ class PhysicsWorld {
           // Preserve approximately the existing impulse at 60 display FPS.
           a.body.applyLinearImpulse(pl.Vec2(cmd.tipo === 'Fx' ? cmd.valor*.006 : 0,cmd.tipo === 'Fy' ? cmd.valor*.006 : 0),a.body.getWorldCenter(),true);
         } else if(cmd.tipo==='mostrar_texto'){a.texto=cmd.texto;this.contactChanged=true;}
+        else if(cmd.tipo==='limpar_eventos'){
+          // Discard this car's ended touches for every Se tocar, including branches
+          // not reached yet. Keep live contacts and the world's monotonic sequence:
+          // later touches still reach each branch, and other players are unaffected.
+          a.touches.objeto=0;a.touches.carrinho=0;a.touchesById.clear();
+        }
         else if (cmd.tipo === 'freio') { a.brakeTicks = COMMAND_TICKS; a.brake = cmd.valor; }
         else if (cmd.tipo === 'va_para_x' || cmd.tipo === 'va_para_y') {
           if (!this.place(a,cmd.tipo === 'va_para_x' ? cmd.valor : p.x,cmd.tipo === 'va_para_y' ? cmd.valor : p.y)) {

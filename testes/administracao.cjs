@@ -37,7 +37,7 @@ async function main() {
   for (const table of ['registrados', 'schema_migrations', 'admin_usuarios', 'admin_magic_tokens', 'admin_limites', 'admin_eventos', 'configuracoes_camera']) assert.ok(tables.includes(table), 'Fresh DDL missing ' + table);
   assert.equal(Number(sql('SELECT COUNT(*) n FROM registrados')[0].n), 6);
   assert.deepEqual(sql('SELECT email, papel, ativo FROM admin_usuarios'), [{ email: 'admin@example.test', papel: 'admin', ativo: '1' }]);
-  assert.equal(Number(sql('SELECT COUNT(*) n FROM schema_migrations')[0].n), 15);
+  assert.equal(Number(sql('SELECT COUNT(*) n FROM schema_migrations')[0].n), 16);
   console.log('PASS: fresh database creates game data, admin identity, tokens, audit, settings and migration history.');
 
   // Reproduce the previously deployed schema with saved settings, then upgrade.
@@ -58,7 +58,7 @@ async function main() {
   const libraryDDL = require('node:fs').readFileSync('sql/migrations/004_biblioteca_labirintos.sql','utf8');
   const libraryTables = ['textos_comando','comparacoes_comando','operadores_comparacao','alvos_contato_comando', ...[...libraryDDL.matchAll(/^CREATE TABLE (\w+)/gm)].map(m=>m[1])];
   php('$db->query("SET FOREIGN_KEY_CHECKS=0");'+libraryTables.map(t=>`$db->query("DROP TABLE ${t}");`).join('')+'$db->query("SET FOREIGN_KEY_CHECKS=1");');
-  sql("DELETE FROM schema_migrations WHERE versao IN ('004_biblioteca_labirintos.sql','005_comando_multiplicar.sql','007_controle_fluxo.sql','008_variaveis_posicao.sql','009_chegada_previa.sql','010_se_tocar_bloco.sql','011_batidas_parede.sql','012_alvos_contato_individuais.sql','013_variaveis_sistema_definiveis.sql','014_comparacoes_se.sql','015_texto_cronometro.sql')");
+  sql("DELETE FROM schema_migrations WHERE versao IN ('004_biblioteca_labirintos.sql','005_comando_multiplicar.sql','007_controle_fluxo.sql','008_variaveis_posicao.sql','009_chegada_previa.sql','010_se_tocar_bloco.sql','011_batidas_parede.sql','012_alvos_contato_individuais.sql','013_variaveis_sistema_definiveis.sql','014_comparacoes_se.sql','015_texto_cronometro.sql','016_limpar_eventos.sql')");
   sql('ALTER TABLE moveis DROP FOREIGN KEY fk_movel_perfil_fisico, DROP COLUMN perfil_fisico_id');
   sql('DROP TABLE configuracoes_fisica, perfis_fisicos');
   sql("DELETE FROM schema_migrations WHERE versao = '003_fisica_compartilhada.sql'");

@@ -1,39 +1,68 @@
-# Handoff — biblioteca, labirintos e objetos do BaboRace, 13/12/2026
+# Handoff — biblioteca, labirintos e objetos do BaboRace, 14/12/2026
 
-## Pendência para a próxima sessão: segunda execução no Labirinto gigante 2
+## Limpar eventos e diagnóstico da segunda execução — 14/12/2026
 
-**Relato do usuário:** há um “comportamento estranho na segunda execução do
-programa complexo no labirinto gigante 2”. Registrar o nome **Labirinto gigante 2**
-exatamente como informado; o ID do labirinto e a versão/publicação do programa
-ainda não foram identificados. O sintoma específico, o resultado esperado, o
-modo (grupo/treino/solo) e as condições entre a primeira e a segunda execução
-também não foram descritos. **Pendente de reprodução e diagnóstico; sem correção
-atribuída a esse relato.** O pedido desta sessão foi anotar e preparar o handoff.
+Dev `/srv/baborace-miniaturas`, branch `codex/limpar-eventos`, base `05fd2ee`.
+Retorno `rollback/antes-limpar-eventos-20261214`. PWA **25**, linguagem **4**, DDL **016**.
 
-Próxima investigação:
+O relato anteriormente registrado como **Labirinto gigante 2** foi detalhado pelo
+usuário como **Labirinto gigante — cópia**. Identificados labirinto **4**, programa
+**17**, publicação **33**, versão **4** (25 comandos, 5 variáveis). Também reproduzido
+nas publicações 30/v2 e 31/v3. Não modificar essas publicações nem seus mapas.
 
-1. Identificar o labirinto e o programa/versão exatos; preservar a publicação.
-   Confirmar o que muda na segunda execução e se houve edição, interrupção,
-   troca de partida, reconexão ou recarga entre as execuções.
-2. Reproduzir duas execuções consecutivas com o mesmo programa e registrar
-   comandos/status, variáveis e estado físico antes/depois de cada execução.
-   Usar ambiente de teste ou treino separado, preservando partidas em andamento.
-3. Distinguir estado que deve reiniciar de estado que deve persistir: variáveis
-   locais começam em zero a cada execução; batidas, cronômetro e texto do carrinho
-   persistem até os comandos apropriados ou nova ocupação. Executar novamente
-   não reinicia automaticamente posições, velocidades ou objetos do labirinto.
-   Conferir também a VM e os contatos de Se tocar. Esses são pontos de inspeção,
-   **não causas confirmadas**; não zerar todo o mundo como correção presumida.
+**Causa confirmada:** depois do primeiro percurso, o carro permanece na região
+inferior. Na segunda execução, Vá para X=10, mantendo Y aproximadamente 7,15,
+recoloca o carro sobre a chegada; Vá para Y=90 o leva ao topo 0,3 s depois.
+Se tocar lembra o contato recém-criado e o verifica ao fim do primeiro trecho
+horizontal, mostrando Chegou! e executando Pare. Não é fila remanescente da
+execução anterior: o novo toque acontece durante a inicialização da segunda.
+Esperar 60 s não muda esse mecanismo. Na reprodução local do programa publicado,
+primeira execução: 40,8 s; segunda: 6,3 s. Inverter a ordem dos dois Vá para,
+somente em uma cópia na memória, eliminou o sintoma e confirmou a causa.
 
-Estado para continuidade: dev `/srv/baborace-miniaturas`, branch
-`codex/cadastro-variaveis`; implementação mais recente `e793b84`, registro da
-publicação `46e3ca4`. Execução `/srv/baborace-biblioteca`, HEAD `46e3ca4`, URL
-`https://host.simserv.com.br/baborace-fisica/`, PWA **24**, linguagem **3**, DDL
-**015**. Backend ainda nas imagens `:texto-cronometro`; a correção de variáveis
-foi apenas de interface. Evidências e retorno estão nas seções abaixo.
-Este encerramento acrescenta documentação; produção permanece nesse commit.
-O original `/srv/baborace` permanece em `ac0bb74`, com alterações locais anteriores
-em `compose.yaml`, `deploy/seed.sql` e o backup de compose; preservá-las.
+Após discussão, o usuário autorizou **Limpar eventos** (`limpar_eventos`). É um
+comando sem operandos, inserido pela paleta, com aba/cor e prévia na biblioteca.
+Executa na ordem normal e limpa somente os registros de toques anteriores daquele
+carrinho (`touches` e `touchesById`). Mantém contatos ativos, sequência global de
+contatos, verificações independentes de Se tocar, outros jogadores, variáveis,
+batidas, cronômetro, texto, posição/velocidade e efeitos de objetos já aplicados.
+Novos contatos continuam sendo observados por todos os Se tocar correspondentes.
+Não limpa a fila de ações do mundo nem desfaz coleta/porta/objetivo.
+
+**Uso para o caso relatado:** inserir depois de Vá para X **e** Vá para Y, antes
+de começar o movimento. Não foi acrescentado automaticamente ao programa público.
+Na reprodução com cópia da publicação 33 e apenas esse comando extra, as duas
+execuções duram 41,1 s e só reconhecem a chegada na região inferior. Confirmado com
+um ou seis carros e espera de 0 ou 60 s: oito cenários, incluindo controles sem
+limpeza. Artefatos ignorados `runtime/segunda-execucao-*` e
+`runtime/limpar-eventos-regressao-publicacao.{cjs,log}` preservam o diagnóstico.
+
+Migração aditiva `016_limpar_eventos.sql` só registra o tipo simples; nenhuma
+migração anterior alterada, nenhuma nova tabela/argumento/estado físico gravado.
+Linguagem 4 bloqueia clientes 1–3 ao ler, clonar, sobrescrever ou publicar versões
+que contenham Limpar eventos, inclusive aninhado. Programas antigos seguem
+acessíveis em clientes compatíveis com seus recursos. Browser e servidor usam
+os mesmos motores; atualização de cache é necessária para mostrar o template.
+
+76 testes unitários passaram (`runtime/limpar-eventos-unit.log`). A integração
+`limpar_eventos` passou em DB/SMTP descartáveis: instalação, upgrade 015→016 e
+reaplicação, preservação de checksums/publicações, reprodução antes/depois no
+navegador, inserção pela paleta, SQL sem argumentos, publicação/prévia, clientes
+antigos, duas execuções no servidor com outro jogador, clone imutável, celular
+320/390 px, duas execuções offline e exclusão confirmada. Evidência:
+`runtime/limpar-eventos-integracao.log` e screenshots. Regressões de administração,
+biblioteca, Se tocar, texto/cronômetro e atualização PWA passaram em banco novo
+(`runtime/limpar-eventos-regressao-conferida.log`). A primeira tentativa parou
+na suíte de câmera por `UND_ERR_SOCKET` em um GET local; a execução completa
+seguinte passou sem alterar o código da câmera. A publicação será registrada
+nesta seção após verificar o ambiente público.
+
+Original `/srv/baborace` preservado, inclusive suas alterações locais anteriores.
+Execução pública ainda em `/srv/baborace-biblioteca`, commit `46e3ca4`, PWA 24,
+linguagem 3 e DDL 015 até a publicação registrada abaixo. Não reiniciar partida
+ocupada sem autorização específica; conferir vagas/jogadores/reservas antes.
+Não retornar a motor sem suporte a linguagem 4 após salvar programas novos:
+preferir correção compatível; backup/retorno devem preservar essas publicações.
 
 ## Correção: criar variável com comandos incompletos
 

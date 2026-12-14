@@ -116,6 +116,15 @@ ao motor comum e ao catálogo SQL, mantendo o mesmo endereço e checkout de exec
    Em treino não há outros carrinhos físicos; os remotos congelados no modo solo
    continuam sendo apenas referência visual. Nenhum contato precisa ser enviado
    ao navegador para decidir um programa compartilhado: o servidor faz o teste.
+   **Limpar eventos** descarta a memória dos toques anteriores com objetos e
+   carrinhos para todos os Se tocar daquele carrinho, inclusive os ainda não
+   alcançados. Não recebe parâmetros e executa na ordem normal. Contatos ainda
+   ativos continuam verdadeiros; novos toques voltam a ser registrados. Outros
+   jogadores, variáveis, batidas, cronômetro, texto e efeitos de objetos permanecem
+   intactos. Não reabre uma coleta nem desfaz uma porta aberta. Use **depois** de
+   Vá para X e Vá para Y para descartar contatos gerados na posição intermediária
+   do reposicionamento. No meio do percurso, pode descartar um toque legítimo
+   ainda não verificado: a posição do comando faz parte do programa.
    **Bloco** agrupa comandos e executa a sequência uma vez, sem contador ou pausa
    adicional. Tem + interno e o visual de Repete. Pode conter outros blocos;
    Saia do laço atravessa Bloco/Se tocar e continua saindo do Repete/Loop mais próximo.
@@ -155,7 +164,7 @@ nova, sem retroceder revisões do servidor nem alterar publicações consolidada
 ## Banco relacional e estado em memória
 
 O banco continua sendo `baboracex`, no volume experimental
-`baborace-fisica_database`. O seed e as migrações 001–015 instalam do zero. A 004
+`baborace-fisica_database`. O seed e as migrações 001–016 instalam do zero. A 004
 cria a biblioteca; a 005 acrescenta o comando de multiplicação e seus parâmetros;
 a 006 acrescenta a configuração visual e a 007 registra Se, Saia do laço e Pare
 o programa. A 007 permite operandos literais ou referências em `esquerda` e
@@ -198,6 +207,11 @@ de arredondamento. Snapshots incluem o tempo e a revisão de reset. A interpola�
 fica entre tempos já confirmados e não atravessa resets. Partidas paradas enviam
 estado a cada 100 ms para esse debug; movimentos mantêm a cadência de 50 ms,
 com eventos antecipados. Não há uma mensagem separada por relógio ou por texto.
+A 016 registra `limpar_eventos` como comando simples, sem argumentos nem nova
+tabela. AST `{id:1,tipo:'limpar_eventos'}`. O histórico de contatos continua apenas
+na simulação; limpar não reinicia o contador global de contatos. PWA 25 anuncia
+linguagem 4. Clientes 1–3 precisam atualizar antes de ler, clonar, alterar ou
+publicar programas que contenham esse comando; programas antigos seguem acessíveis.
 Migrações anteriores não foram alteradas. `schema_migrations` registra checksums.
 
 | Entidade | Tabelas e responsabilidade |

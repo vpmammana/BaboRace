@@ -4,13 +4,13 @@
     else root.BaboPrograma = factory();
 })(typeof globalThis === 'object' ? globalThis : this, function () {
     'use strict';
-    const VERSAO_LINGUAGEM=3;
+    const VERSAO_LINGUAGEM=4;
     const TIPOS = Object.freeze({Fx:'Força X', Fy:'Força Y', va_para_x:'Vá para X', va_para_y:'Vá para Y',
         freio:'Freio', delay:'Espera', repeticao:'Repete', loop:'Loop', definir:'Defina', incrementar:'Incremente', multiplicar:'Multiplique',
-        se:'Se', sair_laco:'Saia do laço', parar:'Pare o programa', bloco:'Bloco', se_tocar:'Se tocar', mostrar_texto:'Mostre texto'});
+        se:'Se', sair_laco:'Saia do laço', parar:'Pare o programa', bloco:'Bloco', se_tocar:'Se tocar', mostrar_texto:'Mostre texto', limpar_eventos:'Limpar eventos'});
     const LACOS=Object.freeze(['repeticao','loop']), BLOCOS=Object.freeze([...LACOS,'se','bloco','se_tocar']);
     const PARAMETROS=Object.freeze(Object.fromEntries(Object.keys(TIPOS).map(tipo=>[tipo,Object.freeze(
-        tipo==='se'?['esquerda','direita']:['loop','sair_laco','parar','bloco','se_tocar','mostrar_texto'].includes(tipo)?[]:['valor'])])));
+        tipo==='se'?['esquerda','direita']:['loop','sair_laco','parar','bloco','se_tocar','mostrar_texto','limpar_eventos'].includes(tipo)?[]:['valor'])])));
     const VARIAVEIS_SISTEMA=Object.freeze({
         posicao_x:Object.freeze({nome:'posição X',eixo:'x',campo:'x',definivel:false,descricao:'Coordenada do centro do seu carrinho · altere com Vá para X'}),
         posicao_y:Object.freeze({nome:'posição Y',eixo:'y',campo:'y',definivel:false,descricao:'Coordenada do centro do seu carrinho · altere com Vá para Y'}),
@@ -147,7 +147,7 @@
                 const n=f.nodes[f.index++];
                 const avaliar=valor=>limite(n.tipo,typeof valor==='number'?valor:valor.sistema?this.lerSistema(valor.sistema):this.valores[valor.variavel]);
                 if(n.tipo==='parar') {this.stack=[];this.espera=0;this.passos++;return {tipo:n.tipo,id:n.id};}
-                if(n.tipo==='mostrar_texto'){this.passos++;return {...n};}
+                if(n.tipo==='mostrar_texto'||n.tipo==='limpar_eventos'){this.passos++;return {...n};}
                 if(n.tipo==='sair_laco') {
                     // Discard the nearest loop and any conditional frames inside it.
                     const index=this.stack.findLastIndex(frame=>LACOS.includes(frame.tipo));

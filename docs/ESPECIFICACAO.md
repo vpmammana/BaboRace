@@ -125,6 +125,15 @@ O [histórico de decisões](HISTORICO_DECISOES.md) conserva a sequência da disc
   Cada comando tem verificação independente; múltiplos toques entre passagens são
   uma condição verdadeira, sem fila de interrupções. Execução nova não reutiliza
   contatos antigos já encerrados. Em Repete/Loop, reavalia a cada passagem.
+- **Limpar eventos** (`limpar_eventos`) é uma instrução sem parâmetros, executada
+  na sequência normal. Descarta os registros de toques anteriores com objetos e
+  carrinhos para todos os Se tocar do próprio carrinho. Contatos ainda ativos
+  continuam verdadeiros e contatos novos voltam a ser observados. Não interfere
+  nos outros jogadores, variáveis, batidas, cronômetro, texto ou efeitos já
+  aplicados aos objetos. Para inicialização com Vá para X/Y, colocar depois dos
+  dois comandos, pois a posição intermediária pode tocar a chegada. Não insere
+  limpeza automaticamente nem altera programas publicados. Mesmo motor em treino,
+  solo/offline e grupo; catálogo na migração 016, linguagem 4 e PWA 25.
 - **Bloco** (`bloco`) agrupa uma sequência executada uma vez, sem número de repetições.
   Reutiliza estrutura, + interno, cor, sombra, borda e escurecimento por aninhamento
   de Repete. Não introduz um novo laço para Saia do laço: esse comando atravessa
